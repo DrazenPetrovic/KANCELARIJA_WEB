@@ -261,6 +261,54 @@ export const unosUplataBlagajne = async ({ stavke, sifraRadnika }) => {
   });
 };
 
+// Gotovinske uplate koje se mogu stornirati (dozvoli_storniranje = 1), iz
+// svih blagajni.
+export const getUplateZaStorno = async () => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.execute(
+      "CALL erp.blagajna_uplate_storno_pregled()",
+    );
+    return Array.isArray(rows) && rows.length > 0 ? rows[0] : [];
+  });
+};
+
+// Storno gotovinske uplate → erp.blagajna_uplate_storno(sifra_uplate,
+// sifra_radnika). Procedura u jednoj transakciji upisuje negativnu uplatu na
+// otvorenu blagajnu, zabranjuje ponovno storniranje originala i vraća vezani
+// račun u neplaćene (racun_gl.racun_placen = 0).
+export const stornoUplateBlagajne = async ({ sifraUplate, sifraRadnika }) => {
+  const stanje = await getBlagajnaStanje();
+  if (!stanje || stanje.status !== "otvorena") {
+    const err = new Error("Blagajna nije otvorena — otvorite je u Statusu blagajne");
+    err.status = 400;
+    throw err;
+  }
+  return withConnection(async (connection) => {
+    let rows;
+    try {
+      [rows] = await connection.execute("CALL erp.blagajna_uplate_storno(?, ?)", [
+        sifraUplate,
+        sifraRadnika,
+      ]);
+    } catch (error) {
+      throw new Error(
+        error.sqlMessage || error.message || "Greška pri storniranju uplate",
+      );
+    }
+    const rezultat = Array.isArray(rows?.[0]) ? rows[0][0] : null;
+    if (!rezultat || Number(rezultat.uspjesno) !== 1) {
+      throw new Error(
+        rezultat?.poruka || "Storniranje nije uspjelo — procedura nije potvrdila storno",
+      );
+    }
+    return {
+      poruka: rezultat.poruka ?? null,
+      sifraStorna: rezultat.sifra_uplate_storno ?? null,
+      sifraVeze: rezultat.sifra_veze ?? null,
+    };
+  });
+};
+
 // Registrovani dobavljači za isplate iz blagajne: sifra, naziv_dobavljaca,
 // Adresa_dobavljaca, JIB.
 export const getIsplateDobavljaci = async () => {

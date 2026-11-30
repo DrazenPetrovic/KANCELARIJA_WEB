@@ -81,6 +81,47 @@ export const unosUplataBlagajne = async (req, res) => {
   }
 };
 
+export const getUplateZaStorno = async (req, res) => {
+  try {
+    const data = await BlagajnaService.getUplateZaStorno();
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error("getUplateZaStorno error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Greška pri učitavanju uplata za storniranje",
+    });
+  }
+};
+
+export const stornoUplateBlagajne = async (req, res) => {
+  const sifraUplate = Number(req.body?.sifra_uplate);
+  if (!Number.isInteger(sifraUplate) || sifraUplate <= 0) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Neispravna šifra uplate" });
+  }
+  const sifraRadnika = req.user?.sifraRadnika;
+  if (!sifraRadnika) {
+    return res
+      .status(401)
+      .json({ success: false, message: "Operater nije prijavljen" });
+  }
+  try {
+    const rezultat = await BlagajnaService.stornoUplateBlagajne({
+      sifraUplate,
+      sifraRadnika,
+    });
+    return res.json({ success: true, ...rezultat });
+  } catch (error) {
+    console.error("stornoUplateBlagajne error:", error);
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Greška pri storniranju uplate",
+    });
+  }
+};
+
 export const getIsplateDobavljaci = async (req, res) => {
   try {
     const data = await BlagajnaService.getIsplateDobavljaci();

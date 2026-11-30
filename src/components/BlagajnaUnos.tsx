@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useBlagajna } from "../context/BlagajnaContext";
+import { BlagajnaStornoModal } from "./BlagajnaStornoModal";
 import { formatDatum, formatKM } from "./IzvodiPregled";
 import { oznakaRacuna, type RacunKupca } from "./IzvodiUnosForma";
 
@@ -337,6 +338,7 @@ export function BlagajnaUnos() {
   const [obrada, setObrada] = useState<ObradaCuvanja | null>(null);
 
   const pretragaRef = useRef<HTMLDivElement>(null);
+  const [pokaziStorno, setPokaziStorno] = useState(false);
   const [pokaziTroskove, setPokaziTroskove] = useState(false);
   const [pretragaTroska, setPretragaTroska] = useState("");
   const kljucRef = useRef(1);
@@ -1688,6 +1690,16 @@ export function BlagajnaUnos() {
               ? "Nema nesačuvanih stavki."
               : `Nesačuvanih stavki: ${brojNovih}`}
           </span>
+          <button
+            type="button"
+            onClick={() => setPokaziStorno(true)}
+            disabled={slanje}
+            title="Storniranje gotovinske uplate"
+            className="ml-auto flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border border-red-300 dark:border-red-900 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all disabled:opacity-50"
+          >
+            <RotateCcw size={14} />
+            Storniranje uplate
+          </button>
         </div>
 
         {brojNovih === 0 &&
@@ -1865,11 +1877,21 @@ export function BlagajnaUnos() {
 
                 {sacuvaneBlagajne.map((u) => {
                   const v = vrstaPoKodu(u.vrsta_uplate);
-                  const boja = v.tip === "isplata" ? "#ef4444" : ACCENT;
+                  const jeStorno = Number(u.uplaceno) < 0;
+                  const boja =
+                    v.tip === "isplata" || jeStorno ? "#ef4444" : ACCENT;
                   return (
                     <Fragment key={`U-${u.sifra_uplate}`}>
                     <tr className="bg-[#f3eefa] dark:bg-[#2c2444]">
                       <td className="px-3 py-1 whitespace-nowrap text-[15px] font-bold text-gray-900 dark:text-white">
+                        {jeStorno && (
+                          <span
+                            title={u.napomena ?? undefined}
+                            className="mr-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300"
+                          >
+                            STORNO
+                          </span>
+                        )}
                         {u.naziv_partnera ?? `Partner #${u.sifra_partnera}`}
                       </td>
                       <td
@@ -1908,6 +1930,14 @@ export function BlagajnaUnos() {
         )}
       </div>
       </div>
+
+      {pokaziStorno && (
+        <BlagajnaStornoModal
+          sifraBlagajne={stanje.id}
+          onZatvori={() => setPokaziStorno(false)}
+          onStornirano={osvjeziSve}
+        />
+      )}
 
       {/* Izbor troška za opis računa */}
       {pokaziTroskove && (

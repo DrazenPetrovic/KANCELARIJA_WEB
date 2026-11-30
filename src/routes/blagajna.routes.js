@@ -13,6 +13,16 @@ router.post(
   BlagajnaController.unosUplataBlagajne,
 );
 router.get(
+  "/uplate-storno-pregled",
+  verifyToken,
+  BlagajnaController.getUplateZaStorno,
+);
+router.post(
+  "/uplate-storno",
+  verifyToken,
+  BlagajnaController.stornoUplateBlagajne,
+);
+router.get(
   "/isplate-dobavljaci",
   verifyToken,
   BlagajnaController.getIsplateDobavljaci,
