@@ -11,6 +11,8 @@ const ACCENT = "#595959";
 // (ista vrijednost kao na žiralnom, vidi RacunA4.tsx).
 const MJESTO_IZDAVANJA = "Ložionička bb, 78000 Banja Luka";
 
+const STOPA_PDV = 0.17;
+
 export interface RacunA5Zaglavlje {
   broj_racuna: string;
   datum_racuna: string;
@@ -76,8 +78,19 @@ function broj(v: number | string | null | undefined) {
   return isNaN(n) ? "0.00" : n.toFixed(2);
 }
 
+function iznosKm(n: number) {
+  return `${n.toLocaleString("bs-BA", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} KM`;
+}
+
 export function RacunA5({ racun, stavke }: Props) {
   const ukupno = Number(racun.ukupno) || 0;
+  // Polazi se od UKUPNO (sa PDV-om): osnova = ukupno / 1.17, a PDV je razlika —
+  // tako osnova + PDV uvijek tačno daju UKUPNO.
+  const osnova = Math.round((ukupno / (1 + STOPA_PDV)) * 100) / 100;
+  const pdv = Math.round((ukupno - osnova) * 100) / 100;
   const barkodRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -267,8 +280,8 @@ export function RacunA5({ racun, stavke }: Props) {
                   style={{
                     ...cell,
                     textAlign: "right",
-                    fontWeight: 700,
-                    color: ACCENT,
+                    fontWeight: 800,
+                    color: PRIMARY,
                   }}
                 >
                   {broj(s.prodajna_vrednost)}
@@ -287,14 +300,35 @@ export function RacunA5({ racun, stavke }: Props) {
                   color: PRIMARY,
                 }}
               >
-                <span style={{ fontSize: 18, marginRight: 12 }}>UKUPNO:</span>
-                <span style={{ fontSize: 18 }}>
-                  {ukupno.toLocaleString("bs-BA", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  KM
-                </span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-end",
+                    gap: 24,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "auto auto",
+                      columnGap: 8,
+                      rowGap: 2,
+                      fontSize: 11,
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span>OSNOVA:</span>
+                    <span>{iznosKm(osnova)}</span>
+                    <span>PDV (17%):</span>
+                    <span>{iznosKm(pdv)}</span>
+                  </div>
+                  <div style={{ fontSize: 18 }}>
+                    <span style={{ marginRight: 12 }}>UKUPNO:</span>
+                    <span>{iznosKm(ukupno)}</span>
+                  </div>
+                </div>
               </td>
             </tr>
           </tfoot>
