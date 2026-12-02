@@ -55,6 +55,8 @@ const jeStorno = (v: number) => Number(v) === 1;
 const jeProizvod = (kategorija: string) =>
   kategorija.toLowerCase().includes("proizv");
 const jeRoba = (kategorija: string) => kategorija.toLowerCase().includes("rob");
+const jeUsluga = (kategorija: string) =>
+  kategorija.toLowerCase().includes("uslug");
 
 const pronadjiCeliju = (
   stavke: MjesecniPrihodiPregledRed[],
@@ -238,6 +240,8 @@ export function MjesecniPrihodiTemplate({
         const robaNormal = pronadjiCeliju(g.stavke, jeRoba, false);
         const proizvodStorno = pronadjiCeliju(g.stavke, jeProizvod, true);
         const robaStorno = pronadjiCeliju(g.stavke, jeRoba, true);
+        const uslugaNormal = pronadjiCeliju(g.stavke, jeUsluga, false);
+        const uslugaStorno = pronadjiCeliju(g.stavke, jeUsluga, true);
 
         return (
           <div
@@ -295,6 +299,14 @@ export function MjesecniPrihodiTemplate({
                     Roba — storno
                   </td>
                   <RedCelije v={robaStorno} storno />
+                </tr>
+                <tr>
+                  <td style={{ ...cellStyle, fontWeight: 700 }}>Usluga</td>
+                  <RedCelije v={uslugaNormal} />
+                  <td style={{ ...cellStyle, fontWeight: 700, color: "#666" }}>
+                    Usluga — storno
+                  </td>
+                  <RedCelije v={uslugaStorno} storno />
                 </tr>
               </tbody>
             </table>

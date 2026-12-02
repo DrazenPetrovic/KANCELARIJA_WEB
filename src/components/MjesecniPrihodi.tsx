@@ -62,6 +62,10 @@ const jeStorno = (v: number) => Number(v) === 1;
 const jeProizvod = (kategorija: string) =>
   kategorija.toLowerCase().includes("proizv");
 const jeRoba = (kategorija: string) => kategorija.toLowerCase().includes("rob");
+// Usluge — računi iz podgrupa 20–30 (i stare vrste 5/6); u gotovinsku ili
+// žiralnu grupu idu po vrsta_racuna_novi (1/3 gotovinski, 2/4 žiralni).
+const jeUsluga = (kategorija: string) =>
+  kategorija.toLowerCase().includes("uslug");
 
 // Nalazi red za konkretnu kombinaciju kategorije i storno flaga unutar grupe
 // (svaka kombinacija je jedinstvena — sp_mjesecni_prihodi grupiše po njoj).
@@ -560,72 +564,83 @@ export function MjesecniPrihodi() {
                   </div>
                 </div>
 
-                {/* Tabela grupe — Proizvod/Roba, prvo redovni podaci pa storno u nastavku reda */}
+                {/* Tabela grupe — vertikalno: redovi su kategorije
+                    (Proizvod/Roba/Usluga), a dvije kolone su promet i storno. */}
                 {(() => {
-                  const proizvodNormal = pronadjiCeliju(
-                    g.stavke,
-                    jeProizvod,
-                    false,
-                  );
-                  const robaNormal = pronadjiCeliju(g.stavke, jeRoba, false);
-                  const proizvodStorno = pronadjiCeliju(
-                    g.stavke,
-                    jeProizvod,
-                    true,
-                  );
-                  const robaStorno = pronadjiCeliju(g.stavke, jeRoba, true);
                   const STORNO_BOJA = "#f59e0b";
+                  const kategorije = [
+                    { naziv: "Proizvod", test: jeProizvod },
+                    { naziv: "Roba", test: jeRoba },
+                    { naziv: "Usluga", test: jeUsluga },
+                  ].map((k) => ({
+                    naziv: k.naziv,
+                    normal: pronadjiCeliju(g.stavke, k.test, false),
+                    storno: pronadjiCeliju(g.stavke, k.test, true),
+                  }));
+                  const zbir = (kljuc: "normal" | "storno") =>
+                    kategorije.reduce(
+                      (s, k) => ({
+                        ukupno: s.ukupno + k[kljuc].ukupno,
+                        pdv: s.pdv + k[kljuc].pdv,
+                        rabat: s.rabat + k[kljuc].rabat,
+                        vpc: s.vpc + k[kljuc].vpc,
+                      }),
+                      praznaCelija,
+                    );
                   return (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="bg-[#faf9fc] dark:bg-[#1e1a2d]">
                             <th
-                              colSpan={4}
-                              className={`text-center px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide ${razdvajac}`}
-                              style={{ color: boja }}
+                              rowSpan={2}
+                              className={`text-left px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-400 dark:text-[#5f5878] ${razdvajac}`}
                             >
-                              Proizvod
-                            </th>
-                            <th
-                              colSpan={4}
-                              className={`text-center px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide ${razdvajac}`}
-                              style={{ color: STORNO_BOJA }}
-                            >
-                              Proizvod — storno
+                              Kategorija
                             </th>
                             <th
                               colSpan={4}
                               className={`text-center px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide ${razdvajac}`}
                               style={{ color: boja }}
                             >
-                              Roba
+                              Promet
                             </th>
                             <th
                               colSpan={4}
                               className="text-center px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide"
                               style={{ color: STORNO_BOJA }}
                             >
-                              Roba — storno
+                              Storno (KO)
                             </th>
                           </tr>
-                          <tr className="border-t border-gray-100 dark:border-[#2d2648]">
-                            <PodnasloviCelije separator />
-                            <PodnasloviCelije separator />
+                          <tr className="bg-[#faf9fc] dark:bg-[#1e1a2d]">
                             <PodnasloviCelije separator />
                             <PodnasloviCelije />
                           </tr>
                         </thead>
                         <tbody>
-                          <tr className="border-t border-gray-50 dark:border-[#2d2648]">
-                            <CelijeRed v={proizvodNormal} boja={boja} separator />
-                            <CelijeRed
-                              v={proizvodStorno}
-                              boja={STORNO_BOJA}
-                              separator
-                            />
-                            <CelijeRed v={robaNormal} boja={boja} separator />
-                            <CelijeRed v={robaStorno} boja={STORNO_BOJA} />
+                          {kategorije.map((k) => (
+                            <tr
+                              key={k.naziv}
+                              className="border-t border-gray-100 dark:border-[#2d2648]"
+                            >
+                              <td
+                                className={`px-3 py-2.5 font-semibold text-gray-700 dark:text-[#ede9f6] whitespace-nowrap ${razdvajac}`}
+                              >
+                                {k.naziv}
+                              </td>
+                              <CelijeRed v={k.normal} boja={boja} separator />
+                              <CelijeRed v={k.storno} boja={STORNO_BOJA} />
+                            </tr>
+                          ))}
+                          <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d]">
+                            <td
+                              className={`px-3 py-2.5 font-bold uppercase text-[11px] text-gray-700 dark:text-[#ede9f6] ${razdvajac}`}
+                            >
+                              Ukupno
+                            </td>
+                            <CelijeRed v={zbir("normal")} boja={boja} separator />
+                            <CelijeRed v={zbir("storno")} boja={STORNO_BOJA} />
                           </tr>
                         </tbody>
                       </table>
