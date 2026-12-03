@@ -4,13 +4,23 @@ import { CalendarDays, Loader2, RefreshCcw } from "lucide-react";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
 const ACCENT = "#8FC74A";
+// Boja hedera kad je bar jedna podgrupa isključena — da se odmah vidi da
+// iznosi nisu kompletni.
+const FILTER_BOJA = "#D9822B";
 
 // Red vraćen sa erp.poslovanje_mjesecni_pregled() — tekuća + dvije prethodne
-// godine, najviše 36 redova.
+// godine, po jedan red za svaku godinu/mjesec/podgrupu računa.
 interface MjesecniRed {
   godina: number;
   mjesec: number;
+  vrsta_racuna_pod: number | string | null;
   ukupno: number | string;
+}
+
+// Isti izvor/oblik kao u PoslovanjeDnevno.tsx (GET /api/racuni/podgrupe).
+interface RacunPodgrupa {
+  sifra_podgrupe: number;
+  opis_podgrupe: string;
 }
 
 const NAZIVI_MJESECI = [
@@ -60,13 +70,15 @@ function Razlika({ v }: { v: number | null }) {
 const TH = ({
   children,
   right,
+  boja = PRIMARY,
 }: {
   children: React.ReactNode;
   right?: boolean;
+  boja?: string;
 }) => (
   <th
     className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
-    style={{ background: PRIMARY }}
+    style={{ background: boja }}
   >
     {children}
   </th>
@@ -143,17 +155,51 @@ export function PoslovanjeMjesecno() {
 
   useEffect(ucitaj, []);
 
-  // Godine od najnovije ka starijoj; mapa "godina-mjesec" -> ukupno.
+  // Podgrupe računa (ziralni.racuni_podgrupe) — check box po podgrupi;
+  // isključena podgrupa se ne sabira u tabelu ni u rekapitulaciju.
+  const [podgrupe, setPodgrupe] = useState<RacunPodgrupa[]>([]);
+  const [iskljucene, setIskljucene] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/racuni/podgrupe`, { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) =>
+        setPodgrupe(
+          [...((json?.data ?? []) as RacunPodgrupa[])].sort(
+            (a, b) => Number(a.sifra_podgrupe) - Number(b.sifra_podgrupe),
+          ),
+        ),
+      )
+      .catch(() => setPodgrupe([]));
+  }, []);
+
+  const hederBoja = iskljucene.size > 0 ? FILTER_BOJA : PRIMARY;
+
+  const prebaciPodgrupu = (sifra: number) =>
+    setIskljucene((prev) => {
+      const s = new Set(prev);
+      if (s.has(sifra)) s.delete(sifra);
+      else s.add(sifra);
+      return s;
+    });
+
+  // Godine od najnovije ka starijoj; mapa "godina-mjesec" -> zbir čekiranih
+  // podgrupa. Godina ostaje u koloni i kad su sve njene podgrupe isključene.
   const { godine, iznosi } = useMemo(() => {
     const iznosi = new Map<string, number>();
     const skup = new Set<number>();
     for (const r of redovi) {
       const g = Number(r.godina);
       skup.add(g);
-      iznosi.set(`${g}-${Number(r.mjesec)}`, Number(r.ukupno || 0));
+      const k = `${g}-${Number(r.mjesec)}`;
+      const ukljucen = !iskljucene.has(Number(r.vrsta_racuna_pod ?? 0));
+      iznosi.set(
+        k,
+        (iznosi.get(k) ?? 0) + (ukljucen ? Number(r.ukupno || 0) : 0),
+      );
     }
     return { godine: [...skup].sort((a, b) => b - a), iznosi };
-  }, [redovi]);
+  }, [redovi, iskljucene]);
 
   const iznos = (g: number, m: number) => iznosi.get(`${g}-${m}`);
 
@@ -221,18 +267,21 @@ export function PoslovanjeMjesecno() {
         // ekranu, rekapitulacija apsolutno gore lijevo (xl+).
         <div className="relative flex flex-col gap-4 xl:block">
           <div>
-            <div className="w-fit max-w-full xl:max-w-[calc(100%-36rem)] mx-auto bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-x-auto">
-              <table className="table-auto text-base">
+            {/* Stalna širina (ne zavisi od iznosa) — ~15% šire od prirodne.
+                Osvježi stoji desno od tabele, u visini hedera (xl+). */}
+            <div className="relative w-[55rem] max-w-full xl:max-w-[calc(100%-36rem)] mx-auto">
+            <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-x-auto">
+              <table className="w-full table-auto text-base">
                 <thead>
                   <tr>
-                    <TH>Mjesec</TH>
+                    <TH boja={hederBoja}>Mjesec</TH>
                     {godine.map((g) => (
-                      <TH key={g} right>
+                      <TH key={g} right boja={hederBoja}>
                         {g}
                       </TH>
                     ))}
                     {poredjenja.map((g) => (
-                      <TH key={g} right>
+                      <TH key={g} right boja={hederBoja}>
                         {tekuca} / {g}
                       </TH>
                     ))}
@@ -276,43 +325,60 @@ export function PoslovanjeMjesecno() {
                 </tbody>
                 {godine.length > 0 && (
                   <tfoot>
-                    <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d] [&>td]:py-3">
-                      <TD bold>Ukupno</TD>
+                    {/* Ukupno — obojena traka u boji hedera da se izdvoji. */}
+                    <tr
+                      className="[&>td]:py-3.5 [&>td]:text-[1.05rem]"
+                      style={{
+                        background: `${hederBoja}1a`,
+                        borderTop: `3px solid ${hederBoja}`,
+                      }}
+                    >
+                      <td
+                        className="px-4 whitespace-nowrap text-left font-extrabold uppercase tracking-wide"
+                        style={{ color: hederBoja }}
+                      >
+                        Ukupno
+                      </td>
                       {godine.map((g) => (
-                        <TD key={g} right bold>
+                        <td
+                          key={g}
+                          className="px-4 whitespace-nowrap text-right font-extrabold text-gray-900 dark:text-white"
+                        >
                           {formatIznos(zbirGodine(g))}
-                        </TD>
+                        </td>
                       ))}
                       {poredjenja.map((g) => (
-                        <TD key={g} right bold>
+                        <td
+                          key={g}
+                          className="px-4 whitespace-nowrap text-right font-extrabold"
+                        >
                           <Razlika v={istiPeriod(g)} />
-                        </TD>
+                        </td>
                       ))}
                     </tr>
                   </tfoot>
                 )}
               </table>
             </div>
+            <button
+              type="button"
+              onClick={ucitaj}
+              title="Osvježi"
+              className="mt-2 xl:mt-0 xl:absolute xl:top-0 xl:left-full xl:ml-2 rounded-xl px-2.5 py-2.5 text-white hover:brightness-110"
+              style={{ background: hederBoja }}
+            >
+              <RefreshCcw size={14} />
+            </button>
+            </div>
           </div>
 
           {/* Rekapitulacija — ukupno po godini, gore lijevo (xl+) */}
           <div className="flex flex-col gap-3 w-full xl:w-64 flex-shrink-0 mt-4 xl:mt-[5%] xl:absolute xl:top-0 xl:left-[3%] origin-top-left xl:scale-90">
-            <div className="flex items-center gap-2">
-              <div
-                className="flex-1 rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
-                style={{ background: PRIMARY }}
-              >
-                Rekapitulacija
-              </div>
-              <button
-                type="button"
-                onClick={ucitaj}
-                title="Osvježi"
-                className="rounded-xl px-2.5 py-2 text-white hover:brightness-110"
-                style={{ background: PRIMARY }}
-              >
-                <RefreshCcw size={14} />
-              </button>
+            <div
+              className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
+              style={{ background: hederBoja }}
+            >
+              Rekapitulacija
             </div>
             {godine.map((g, gi) => (
               <StatTile
@@ -323,6 +389,45 @@ export function PoslovanjeMjesecno() {
                 boja={gi === 0 ? ACCENT : PRIMARY}
               />
             ))}
+          </div>
+
+          {/* Podgrupe računa — gore desno, u visini vrha tabele (xl+) */}
+          <div className="flex flex-col gap-3 w-full xl:w-64 flex-shrink-0 xl:absolute xl:top-0 xl:right-[3%] origin-top-right xl:scale-90">
+            <div
+              className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
+              style={{ background: hederBoja }}
+            >
+              Podgrupe računa
+            </div>
+            <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm py-2">
+              {podgrupe.length === 0 ? (
+                <div className="px-4 py-3 text-sm text-gray-400 dark:text-[#5f5878]">
+                  Nema podgrupa.
+                </div>
+              ) : (
+                podgrupe.map((p) => {
+                  const sifra = Number(p.sifra_podgrupe);
+                  return (
+                    <label
+                      key={sifra}
+                      className="flex items-center gap-2.5 px-4 py-1.5 cursor-pointer hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d] text-sm text-gray-700 dark:text-[#c5bfd8]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={!iskljucene.has(sifra)}
+                        onChange={() => prebaciPodgrupu(sifra)}
+                        className="w-4 h-4 cursor-pointer"
+                        style={{ accentColor: PRIMARY }}
+                      />
+                      <span className="truncate">{p.opis_podgrupe}</span>
+                      <span className="ml-auto text-xs text-gray-400 dark:text-[#5f5878]">
+                        {sifra}
+                      </span>
+                    </label>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}
