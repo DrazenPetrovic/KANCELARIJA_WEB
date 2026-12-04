@@ -37,6 +37,20 @@ export const getPartneriSintetika = async (req, res) => {
   }
 };
 
+export const getPartneriDugovanja = async (req, res) => {
+  try {
+    const sifra = Number(req.query.sifra ?? 0);
+    if (!Number.isInteger(sifra) || sifra < -1) {
+      return res.status(400).json({ success: false, error: "Neispravan filter dugovanja" });
+    }
+    const data = await PartneriService.getPartneriDugovanjaZbirno(sifra);
+    return res.json({ success: true, data, count: data.length });
+  } catch (error) {
+    console.error("Dugovanja partnera error:", error);
+    return res.status(500).json({ success: false, error: "Greška pri učitavanju dugovanja partnera" });
+  }
+};
+
 export const getSintetikaPlaceniDokumenti = async (req, res) => {
   try {
     const data = await PartneriService.getSintetikaPlaceniDokumenti(

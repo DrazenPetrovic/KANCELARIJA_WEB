@@ -10,7 +10,8 @@ router.get(
   "/sintetika/:id/placeni",
   PartneriController.getSintetikaPlaceniDokumenti,
 );
-router.post("/razni", PartneriController.createPartnerRazni);
+router.get("/dugovanja", PartneriController.getPartneriDugovanja);
+router.post("/razni",PartneriController.createPartnerRazni);
 router.get("/izuzetci", PartneriController.getPartneriIzuzetci);
 router.post("/izuzetci", PartneriController.sacuvajPartnerIzuzetak);
 router.put("/razni/:sifra", PartneriController.updatePartnerRazni);

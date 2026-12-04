@@ -30,6 +30,7 @@ import { NivelacijePregled } from "./NivelacijePregled";
 import { UgovoreneCijenePregled } from "./UgovoreneCijenePregled";
 import { KarticaPartnera } from "./KarticaPartnera";
 import { SintetikaPartnera } from "./SintetikaPartnera";
+import { PartneriDugovanja } from "./PartneriDugovanja";
 import { KarticaProizvoda } from "./KarticaProizvoda";
 import { TrgovackaKnjigaVeleprodaja } from "./TrgovackaKnjigaVeleprodaja";
 import { MjesecniPrihodi } from "./MjesecniPrihodi";
@@ -179,6 +180,7 @@ type MenuSection =
   | "partneri-razni"
   | "partneri-kartica"
   | "partneri-sintetika"
+  | "partneri-dugovanja"
   | "partneri-drzave-gradovi"
   | "artikli-unos"
   | "artikli-pregled"
@@ -244,6 +246,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "ugovorene-cijene": "Ugovorene cijene",
   "partneri-kartica": "Kartica partnera",
   "partneri-sintetika": "Sintetika partnera",
+  "partneri-dugovanja": "Dugovanja sva",
   "partneri-drzave-gradovi": "Unos država - gradova",
   "artikli-kartica": "Kartica artikla",
   "artikli-lager-liste": "Lager liste",
@@ -1531,6 +1534,44 @@ export function Dashboard({
                             />
                           </span>
                           Sintetika partnera
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            handleSectionChange("partneri-dugovanja")
+                          }
+                          className={dropdownItemClass(
+                            activeSection === "partneri-dugovanja",
+                          )}
+                          style={
+                            activeSection === "partneri-dugovanja"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${
+                              activeSection === "partneri-dugovanja"
+                                ? ""
+                                : "bg-[#ede8f5] dark:bg-[#312a50]"
+                            }`}
+                            style={
+                              activeSection === "partneri-dugovanja"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <CreditCard
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "partneri-dugovanja"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Dugovanja sva
                         </button>
 
                         <button
@@ -3416,6 +3457,7 @@ export function Dashboard({
                       activeSection === "ulazi-kalkulacija-storno" ||
                       activeSection === "analitika-kuf" ||
                       activeSection === "partneri-sintetika" ||
+                      activeSection === "partneri-dugovanja" ||
                       activeSection === "analitika-ios" ||
                       activeSection === "analitika-ios-pregled" ||
                       activeSection === "finansije-blagajna-unos"
@@ -3557,6 +3599,8 @@ export function Dashboard({
           )}
 
           {activeSection === "partneri-sintetika" && <SintetikaPartnera />}
+
+          {activeSection === "partneri-dugovanja" && <PartneriDugovanja />}
 
           {activeSection === "partneri-drzave-gradovi" && (
             <DrzaveGradoviUnos />

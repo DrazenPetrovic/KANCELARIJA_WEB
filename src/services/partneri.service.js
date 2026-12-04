@@ -38,6 +38,18 @@ export const getPartneriSintetika = async (datum) => {
   });
 };
 
+// Zbirna dugovanja kupaca po starosti duga. Vidi erp.partneri_dugovanja_zbirno:
+// 0 = svi dužnici, -1 = 20 najvećih dužnika, pozitivan broj = dužnici radnika.
+export const getPartneriDugovanjaZbirno = async (sifra) => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.execute(
+      "CALL erp.partneri_dugovanja_zbirno(?)",
+      [sifra],
+    );
+    return Array.isArray(rows) && rows.length > 0 ? rows[0] : [];
+  });
+};
+
 // Šifre plaćenih dokumenata partnera iz stare baze — za kupca (konto 1) računi,
 // za dobavljača (konto 2) kalkulacije i KUF. Šifre odgovaraju izvor_id stavki
 // iz erp.kartica_partnera_pregled.

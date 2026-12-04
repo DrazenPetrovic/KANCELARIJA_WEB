@@ -91,7 +91,8 @@ export function IosTemplate({
       />
 
       <div style={{ padding: "5mm 12mm", boxSizing: "border-box" }}>
-        {/* Kupac (dužnik) i podaci o dokumentu */}
+        {/* Podaci o dokumentu (lijevo) i kupac (desno — vidi se kroz prozor
+            koverte) */}
         <div
           style={{
             display: "flex",
@@ -101,11 +102,26 @@ export function IosTemplate({
             marginBottom: 10,
           }}
         >
+          <div style={{ fontSize: 10, lineHeight: 1.6 }}>
+            {broj && <IosBarkod vrijednost={broj} />}
+            {broj && (
+              <div>
+                Broj: <b>{broj}</b>
+              </div>
+            )}
+            <div>
+              Mjesto i datum: <b>{mjesto ? `${mjesto}, ` : ""}{datumIzdavanja}</b>
+            </div>
+            <div>
+              Stanje na dan: <b>{naDan}</b>
+            </div>
+          </div>
           <div
             style={{
               border: "1px solid #000",
               padding: "6px 10px 8px",
-              minWidth: "85mm",
+              width: "85mm",
+              boxSizing: "border-box",
               fontSize: 10,
               lineHeight: 1.45,
             }}
@@ -120,20 +136,6 @@ export function IosTemplate({
               JIB: {partner.jib} &nbsp;·&nbsp; PIB: {partner.pib}
             </div>
             <div style={{ fontSize: 8, color: "#444" }}>Šifra: {partner.sifra}</div>
-          </div>
-          <div style={{ textAlign: "right", fontSize: 10, lineHeight: 1.6 }}>
-            {broj && <IosBarkod vrijednost={broj} />}
-            {broj && (
-              <div>
-                Broj: <b>{broj}</b>
-              </div>
-            )}
-            <div>
-              Mjesto i datum: <b>{mjesto ? `${mjesto}, ` : ""}{datumIzdavanja}</b>
-            </div>
-            <div>
-              Stanje na dan: <b>{naDan}</b>
-            </div>
           </div>
         </div>
 
@@ -168,7 +170,7 @@ export function IosTemplate({
           </thead>
           <tbody>
             {stavke.map((s) => (
-              <tr key={s.rb} style={{ pageBreakInside: "avoid" }}>
+              <tr key={s.rb} data-pdf-red="" style={{ pageBreakInside: "avoid" }}>
                 <td style={{ ...cellStyle, textAlign: "right", color: "#555" }}>{s.rb}</td>
                 <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{s.datum}</td>
                 <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{s.vrsta}</td>
@@ -200,7 +202,7 @@ export function IosTemplate({
             )}
           </tbody>
           <tfoot>
-            <tr>
+            <tr data-pdf-red="">
               <td colSpan={4} style={footStyle}>
                 Ukupno
               </td>
@@ -212,6 +214,7 @@ export function IosTemplate({
         </table>
 
         <div
+          data-pdf-red=""
           style={{
             marginTop: 10,
             border: "2px solid #000",
@@ -229,7 +232,7 @@ export function IosTemplate({
         </div>
 
         {/* Odgovor kupca */}
-        <div style={{ marginTop: 14, fontSize: 9.5, lineHeight: 1.6, pageBreakInside: "avoid" }}>
+        <div data-pdf-red="" style={{ marginTop: 14, fontSize: 9.5, lineHeight: 1.6, pageBreakInside: "avoid" }}>
           <div style={{ fontWeight: 700, textTransform: "uppercase", fontSize: 9, marginBottom: 4 }}>
             Odgovor kupca (popunjava kupac)
           </div>
@@ -255,6 +258,7 @@ export function IosTemplate({
 
         {/* Potpisi */}
         <div
+          data-pdf-red=""
           style={{
             display: "flex",
             justifyContent: "space-between",
@@ -270,7 +274,7 @@ export function IosTemplate({
         </div>
 
         {/* Tekst u dnu */}
-        <div style={{ marginTop: 18, fontSize: 10, lineHeight: 1.6, pageBreakInside: "avoid" }}>
+        <div data-pdf-red="" style={{ marginTop: 18, fontSize: 10, lineHeight: 1.6, pageBreakInside: "avoid" }}>
           <p style={{ margin: 0 }}>
             Vaš račun prema našim poslovnim knjigama na dan{" "}
             <u>{naDanBezTacke}</u>.god. pokazuje SALDO od <u>{saldoBroj}</u> KM,
@@ -309,7 +313,7 @@ function IosBarkod({ vrijednost }: { vrijednost: string }) {
   return (
     <canvas
       ref={ref}
-      style={{ display: "block", marginLeft: "auto", marginBottom: 4 }}
+      style={{ display: "block", marginBottom: 4 }}
     />
   );
 }
