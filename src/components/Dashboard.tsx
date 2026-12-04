@@ -37,6 +37,8 @@ import { Kif } from "./Kif";
 import { PoslovanjeDnevno } from "./PoslovanjeDnevno";
 import { PoslovanjeMjesecno } from "./PoslovanjeMjesecno";
 import { Kuf } from "./Kuf";
+import { IosPartnera } from "./IosPartnera";
+import { IosPregled } from "./IosPregled";
 import { KalkulacijePregled } from "./KalkulacijePregled";
 import { KalkulacijaUnos } from "./KalkulacijaUnos";
 import { KalkulacijaStorno } from "./KalkulacijaStorno";
@@ -217,6 +219,8 @@ type MenuSection =
   | "analitika-kuf"
   | "analitika-poslovanje-dnevno"
   | "analitika-poslovanje-mjesecno"
+  | "analitika-ios"
+  | "analitika-ios-pregled"
   | null;
 
 const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
@@ -271,6 +275,8 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "analitika-kuf": "Knjiga ulaznih faktura",
   "analitika-poslovanje-dnevno": "Poslovanje – dnevno",
   "analitika-poslovanje-mjesecno": "Poslovanje – mjesečno",
+  "analitika-ios": "Izvod otvorenih stavki (IOS)",
+  "analitika-ios-pregled": "IOS – pregled",
 };
 
 export function Dashboard({
@@ -3261,6 +3267,70 @@ export function Dashboard({
                           Knjiga ulaznih faktura
                         </button>
 
+                        <button
+                          onClick={() => handleSectionChange("analitika-ios")}
+                          className={dropdownItemClass(
+                            activeSection === "analitika-ios",
+                          )}
+                          style={
+                            activeSection === "analitika-ios"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${activeSection === "analitika-ios" ? "" : "bg-[#ede8f5] dark:bg-[#312a50]"}`}
+                            style={
+                              activeSection === "analitika-ios"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <FileText
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "analitika-ios"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Izvod otvorenih stavki (IOS)
+                        </button>
+
+                        <button
+                          onClick={() => handleSectionChange("analitika-ios-pregled")}
+                          className={dropdownItemClass(
+                            activeSection === "analitika-ios-pregled",
+                          )}
+                          style={
+                            activeSection === "analitika-ios-pregled"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${activeSection === "analitika-ios-pregled" ? "" : "bg-[#ede8f5] dark:bg-[#312a50]"}`}
+                            style={
+                              activeSection === "analitika-ios-pregled"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <ClipboardList
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "analitika-ios-pregled"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          IOS – pregled
+                        </button>
+
                         {/* Poslovanje toggle */}
                         <button
                           onClick={() => setPoslovanjeExpanded((p) => !p)}
@@ -3346,6 +3416,8 @@ export function Dashboard({
                       activeSection === "ulazi-kalkulacija-storno" ||
                       activeSection === "analitika-kuf" ||
                       activeSection === "partneri-sintetika" ||
+                      activeSection === "analitika-ios" ||
+                      activeSection === "analitika-ios-pregled" ||
                       activeSection === "finansije-blagajna-unos"
                     ? "pt-[10px] pb-8"
                     : activeSection === "trgovacke-knjige-veleprodaja"
@@ -3607,6 +3679,10 @@ export function Dashboard({
           {activeSection === "analitika-poslovanje-mjesecno" && (
             <PoslovanjeMjesecno />
           )}
+
+          {activeSection === "analitika-ios" && <IosPartnera />}
+
+          {activeSection === "analitika-ios-pregled" && <IosPregled />}
         </main>
       </BazaContext.Provider>
 

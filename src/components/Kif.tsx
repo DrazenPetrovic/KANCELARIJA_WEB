@@ -64,7 +64,7 @@ const prviDanMjeseca = () => {
 const danas = () => formatDatumISO(new Date());
 
 const formatSifru = (v: string | number | null | undefined): string =>
-  v && String(v) !== "0" ? String(v) : "-";
+  v && String(v) !== "0" ? String(v) : "";
 
 const RABAT_BOJA = "#f59e0b";
 
@@ -158,7 +158,7 @@ const TH = ({
   center?: boolean;
 }) => (
   <th
-    className={`px-[13px] py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : center ? "text-center" : "text-left"}`}
+    className={`px-[10px] py-2 text-[10px] font-bold uppercase tracking-wide whitespace-normal leading-tight text-white ${right ? "text-right" : center ? "text-center" : "text-left"}`}
     style={{ background: PRIMARY }}
   >
     {children}
@@ -187,7 +187,7 @@ const TD = ({
   boja?: string;
 }) => (
   <td
-    className={`px-[13px] py-2.5 whitespace-nowrap ${right ? "text-right" : center ? "text-center" : "text-left"} ${bold ? "font-bold" : "text-gray-600 dark:text-[#c5bfd8]"}`}
+    className={`px-[10px] py-2.5 whitespace-nowrap overflow-hidden text-ellipsis${right ? "text-right" : center ? "text-center" : "text-left"} ${bold ? "font-bold" : "text-gray-600 dark:text-[#c5bfd8]"}`}
     style={boja ? { color: boja } : undefined}
   >
     {children}
@@ -207,7 +207,10 @@ export function Kif() {
   const [greska, setGreska] = useState<string | null>(null);
   const datumOdRef = useRef<HTMLInputElement>(null);
   const datumDoRef = useRef<HTMLInputElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  // Element u state-u (callback ref), ne useRef — kontejner se unmount-uje
+  // tokom učitavanja, pa efekat mora ponovo vezati scroll listener na novi
+  // element; inače ostaje stari scrollTop i vide se samo zadnji redovi.
+  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [visinaKontejnera, setVisinaKontejnera] = useState(600);
 
@@ -259,21 +262,32 @@ export function Kif() {
 
   const jeVirtualizovano = redoviFiltrirano.length > PRAG_VIRTUALIZACIJE;
 
+  // Tabela se pruža do dna ekrana (operater što manje skroluje) — visina se
+  // računa od vrha tabele do dna prozora, uz mali razmak.
+  const izracunajVisinu = (el: HTMLElement) =>
+    Math.max(300, window.innerHeight - el.getBoundingClientRect().top - 16);
+
   useEffect(() => {
-    if (!jeVirtualizovano) return;
-    const el = scrollRef.current;
+    const el = scrollEl;
     if (!el) return;
-    setVisinaKontejnera(el.clientHeight);
-    setScrollTop(el.scrollTop);
+    el.scrollTop = 0;
+    setVisinaKontejnera(izracunajVisinu(el));
+    setScrollTop(0);
     const naScroll = () => setScrollTop(el.scrollTop);
-    const naResize = () => setVisinaKontejnera(el.clientHeight);
+    const naResize = () => setVisinaKontejnera(izracunajVisinu(el));
     el.addEventListener("scroll", naScroll, { passive: true });
     window.addEventListener("resize", naResize);
     return () => {
       el.removeEventListener("scroll", naScroll);
       window.removeEventListener("resize", naResize);
     };
-  }, [jeVirtualizovano]);
+  }, [jeVirtualizovano, scrollEl]);
+
+  // Novi podaci (Prikaži) — vrati tabelu na vrh.
+  useEffect(() => {
+    if (scrollEl) scrollEl.scrollTop = 0;
+    setScrollTop(0);
+  }, [redoviFiltrirano, scrollEl]);
 
   let startIndex = 0;
   let endIndex = redoviFiltrirano.length;
@@ -308,10 +322,6 @@ export function Kif() {
     () => redoviFiltrirano.reduce((s, r) => s + Number(r.rabat_km || 0), 0),
     [redoviFiltrirano],
   );
-  const ukupnoVrijednost = useMemo(
-    () => redoviFiltrirano.reduce((s, r) => s + Number(r.vrednost || 0), 0),
-    [redoviFiltrirano],
-  );
   const ukupnoUkupno = useMemo(
     () => redoviFiltrirano.reduce((s, r) => s + Number(r.ukupno || 0), 0),
     [redoviFiltrirano],
@@ -328,47 +338,12 @@ export function Kif() {
   );
 
   return (
-    <div className="space-y-4">
-      {/* Naslov */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]">
-          <BookMarked size={20} style={{ color: PRIMARY }} />
-        </div>
-        <div className="flex-1">
-          <h2 className="text-xl font-bold" style={{ color: PRIMARY }}>
-            KIF
-          </h2>
-          <p className="text-xs text-gray-400 dark:text-[#5f5878]">
-            Knjiga izlaznih faktura za izabrani period
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            openPrint({
-              title: `KIF ${formatDatumDMY(primenjeniOd) ?? ""} - ${formatDatumDMY(primenjeniDo) ?? ""}`,
-              orientation: "portrait",
-              format: "A4",
-              component: (
-                <KifPregledTemplate
-                  redovi={redoviFiltrirano}
-                  datumOd={primenjeniOd}
-                  datumDo={primenjeniDo}
-                />
-              ),
-            })
-          }
-          disabled={loading || redoviFiltrirano.length === 0}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-40"
-          style={{ background: PRIMARY }}
-        >
-          <Printer size={15} />
-          Štampaj
-        </button>
-      </div>
-
+    // Raspored: lijevo filter (do kraja dugmeta Prikaži) + rekapitulacija ispod,
+    // u sredini tabela, desno Štampaj — sve poravnato po vrhu.
+    <div className="flex flex-col xl:flex-row gap-4 items-start">
+      <div className="flex flex-col gap-3 w-full xl:w-fit shrink-0">
       {/* Filteri */}
-      <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-4">
+      <div className="w-fit bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <span className="block text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-[#5f5878] mb-1">
@@ -430,9 +405,9 @@ export function Kif() {
         </div>
       </div>
 
-      {/* Statistika — isti raspored kao u Mjesečnim prihodima */}
-      {!loading && !greska && (
-        <div className="flex flex-wrap gap-3">
+      {/* Rekapitulacija — ispod filtera */}
+      {!loading && !greska && redoviFiltrirano.length > 0 && (
+        <div className="flex flex-col gap-3">
           <StatTile
             icon={<TrendingUp size={16} />}
             vrijednost={formatIznos(ukupnoUkupno)}
@@ -467,7 +442,10 @@ export function Kif() {
           />
         </div>
       )}
+      </div>
 
+      {/* Centar — tabela / stanja učitavanja */}
+      <div className="flex-1 min-w-0 w-full">
       {loading && (
         <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm flex items-center justify-center py-20 gap-3">
           <Loader2 size={22} className="animate-spin" style={{ color: PRIMARY }} />
@@ -501,30 +479,55 @@ export function Kif() {
       )}
 
       {!loading && !greska && redoviFiltrirano.length > 0 && (
-        <div className="w-fit max-w-full mx-auto bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
+        <div className="w-[1120px] max-w-full mx-auto bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
           <div
-            ref={jeVirtualizovano ? scrollRef : undefined}
-            className="overflow-x-auto"
-            style={
-              jeVirtualizovano
-                ? { maxHeight: "70vh", overflowY: "auto" }
-                : undefined
-            }
+            ref={setScrollEl}
+            // Bez slajdera — horizontalni je prekrivao red "Ukupno"; vertikalni
+            // je samo sakriven (skrol točkićem i dalje radi).
+            style={{
+              maxHeight: visinaKontejnera,
+              overflowY: "auto",
+              overflowX: "hidden",
+              scrollbarWidth: "none",
+            }}
           >
-            <table className="table-auto w-auto text-sm">
+            {/* Fiksna širina tabele/kolona — ne mijenja se u zavisnosti od
+                sadržaja; Partner uzima ostatak i skraćuje se sa "…". */}
+            <table className="table-fixed w-full text-sm">
+              <colgroup>
+                <col style={{ width: 55 }} />
+                <col style={{ width: 95 }} />
+                <col style={{ width: 110 }} />
+                <col />
+                <col style={{ width: 115 }} />
+                <col style={{ width: 75 }} />
+                <col style={{ width: 85 }} />
+                <col style={{ width: 125 }} />
+                <col style={{ width: 125 }} />
+                <col style={{ width: 120 }} />
+              </colgroup>
               <thead>
                 <tr
-                  className={`border-b border-gray-100 dark:border-[#2d2648] ${jeVirtualizovano ? "sticky top-0 z-10" : ""}`}
+                  className={`border-b border-gray-100 dark:border-[#2d2648] sticky top-0 z-10`}
                 >
                   <TH>#</TH>
                   <TH>Datum</TH>
                   <TH center>Broj računa</TH>
                   <TH>Partner</TH>
-                  <TH center>JIB / PIB</TH>
+                  <TH center>
+                    <div>JIB</div>
+                    <div>PIB</div>
+                  </TH>
                   <TH center>Entitet</TH>
                   <TH>Tip</TH>
-                  <TH right>Vrijednost / Rabat</TH>
-                  <TH right>Osnovica / PDV</TH>
+                  <TH center>
+                    <div>Vrijednost</div>
+                    <div>Rabat</div>
+                  </TH>
+                  <TH center>
+                    <div>Osnovica</div>
+                    <div>PDV</div>
+                  </TH>
                   <TH right>Ukupno</TH>
                 </tr>
               </thead>
@@ -544,7 +547,7 @@ export function Kif() {
                 {vidljiviRedovi.map((r) => (
                   <tr
                     key={r.sifra_kif}
-                    className="border-b border-gray-50 dark:border-[#2d2648] hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d] transition-colors"
+                    className="border-b border-gray-200 dark:border-[#3a3158] hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d] transition-colors"
                   >
                     <TD>{r.sifra_kif}</TD>
                     <TD>
@@ -562,10 +565,13 @@ export function Kif() {
                       </div>
                     </TD>
                     <TD>
-                      <div className="font-semibold text-gray-800 dark:text-[#ede9f6]">
+                      <div
+                        className="font-semibold text-gray-800 dark:text-[#ede9f6] truncate"
+                        title={r.naziv_partnera}
+                      >
                         {r.naziv_partnera}
                       </div>
-                      <div className="text-[10px] text-gray-400 dark:text-[#5f5878]">
+                      <div className="text-[10px] text-gray-400 dark:text-[#5f5878] truncate">
                         {[r.adresa_partnera, r.naziv_grada]
                           .filter(Boolean)
                           .join(", ")}
@@ -609,36 +615,36 @@ export function Kif() {
                   </tr>
                 )}
               </tbody>
-              <tfoot>
-                <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d]">
-                  <TD bold>Ukupno</TD>
-                  <TD>{""}</TD>
-                  <TD>{""}</TD>
-                  <TD>{""}</TD>
-                  <TD>{""}</TD>
-                  <TD>{""}</TD>
-                  <TD>{""}</TD>
-                  <TD right>
-                    <div className="font-bold" style={{ color: PRIMARY }}>
-                      {formatIznos(ukupnoVrijednost)}
-                    </div>
-                    <RabatVrijednost iznos={ukupnoRabat} />
-                  </TD>
-                  <TD right>
-                    <div className="font-bold">{formatIznos(ukupnoOsnovica)}</div>
-                    <div className="text-[10px] text-gray-400 dark:text-[#5f5878]">
-                      {formatIznos(ukupnoPdv)}
-                    </div>
-                  </TD>
-                  <TD right bold>
-                    {formatIznos(ukupnoUkupno)}
-                  </TD>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </div>
       )}
+      </div>
+
+      {/* Desno — Štampaj */}
+      <button
+        type="button"
+        onClick={() =>
+          openPrint({
+            title: `KIF ${formatDatumDMY(primenjeniOd) ?? ""} - ${formatDatumDMY(primenjeniDo) ?? ""}`,
+            orientation: "portrait",
+            format: "A4",
+            component: (
+              <KifPregledTemplate
+                redovi={redoviFiltrirano}
+                datumOd={primenjeniOd}
+                datumDo={primenjeniDo}
+              />
+            ),
+          })
+        }
+        disabled={loading || redoviFiltrirano.length === 0}
+        className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-40"
+        style={{ background: PRIMARY }}
+      >
+        <Printer size={15} />
+        Štampaj
+      </button>
     </div>
   );
 }

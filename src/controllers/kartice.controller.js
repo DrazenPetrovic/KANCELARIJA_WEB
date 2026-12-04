@@ -11,7 +11,25 @@ export const getKarticaPartnera = async (req, res) => {
   }
 };
 
-export const getKarticaProizvoda = async (req, res) => {
+export const getIosPartnera = async (req, res) => {
+  try {
+    const partnerId = Number(req.params.id);
+    if (!Number.isInteger(partnerId) || partnerId <= 0) {
+      return res.status(400).json({ success: false, error: "Neispravna šifra partnera" });
+    }
+    const naDan = String(req.query.naDan ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(naDan)) {
+      return res.status(400).json({ success: false, error: "Neispravan datum stanja" });
+    }
+    const data = await KarticeService.getIosPartnera(partnerId, naDan);
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error("IOS partnera error:", error);
+    return res.status(500).json({ success: false, error: "Greška pri učitavanju IOS-a" });
+  }
+};
+
+export const getKarticaProizvoda =async (req, res) => {
   try {
     const data = await ArtikliService.getKarticaProizvoda(req.params.id);
     return res.json({ success: true, data });
