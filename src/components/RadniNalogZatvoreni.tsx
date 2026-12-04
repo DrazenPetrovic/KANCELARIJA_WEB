@@ -218,6 +218,10 @@ export function RadniNalogZatvoreni() {
   const [statusProizvodnje, setStatusProizvodnje] = useState<0 | 1>(0);
   const [masinaFilter, setMasinaFilter] = useState("");
   const [radnikFilter, setRadnikFilter] = useState("");
+  const [samoNeprenesene, setSamoNeprenesene] = useState(false);
+
+  // broj_rn > 0 => proizvodi su preneseni u robno knjigovodstvo
+  const jePrenesen = (n: ZatvoreniNalog) => Number(n.broj_rn) > 0;
 
   const brojPoStatusu = useMemo(() => {
     const b = { 0: 0, 1: 0 };
@@ -267,12 +271,13 @@ export function RadniNalogZatvoreni() {
         return false;
       if (masinaFilter && String(n.sifra_masine) !== masinaFilter) return false;
       if (radnikFilter && String(n.sifra_radinka) !== radnikFilter) return false;
+      if (samoNeprenesene && jePrenesen(n)) return false;
       if (!q) return true;
       return [n.sifra_naloga, n.broj_rn, n.naziv_proizvoda, n.Naziv_radnika, n.sifra_sirovine]
         .map((v) => String(v ?? "").toLowerCase())
         .some((v) => v.includes(q));
     });
-  }, [data, search, statusProizvodnje, masinaFilter, radnikFilter]);
+  }, [data, search, statusProizvodnje, masinaFilter, radnikFilter, samoNeprenesene]);
 
   return (
     <div className="space-y-4">
@@ -361,6 +366,22 @@ export function RadniNalogZatvoreni() {
             </option>
           ))}
         </select>
+        <label className="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-xl border border-gray-200 dark:border-[#3a3158] text-gray-700 dark:text-[#c5bfd8] bg-white dark:bg-[#1e1a2d] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={samoNeprenesene}
+            onChange={(e) => {
+              setSamoNeprenesene(e.target.checked);
+              setOtvoren(null);
+            }}
+            className="accent-[#785E9E]"
+          />
+          Samo neprenesene u robno
+        </label>
+        <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-[#9a92b4]">
+          <span className="inline-block w-3 h-3 rounded bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-800" />
+          prenesen u robno (RN)
+        </span>
         </div>
       </div>
 
@@ -417,12 +438,12 @@ export function RadniNalogZatvoreni() {
                         onClick={() =>
                           setOtvoren(jeOtvoren ? null : n.sifra_naloga)
                         }
-                        className={`cursor-pointer border-b border-gray-200 dark:border-[#3a3158] transition-colors hover:bg-purple-50/60 dark:hover:bg-[#2d2648] ${
+                        className={`cursor-pointer border-b border-gray-200 dark:border-[#3a3158] transition-colors ${
                           jeOtvoren
                             ? "bg-purple-50 dark:bg-[#2d2648]"
-                            : i % 2 === 1
-                              ? "bg-[#fcfbfe] dark:bg-[#2a2240]"
-                              : ""
+                            : jePrenesen(n)
+                              ? "bg-green-100 dark:bg-green-900/30 hover:bg-green-200/70 dark:hover:bg-green-900/50"
+                              : `hover:bg-purple-50/60 dark:hover:bg-[#2d2648] ${i % 2 === 1 ? "bg-[#fcfbfe] dark:bg-[#2a2240]" : ""}`
                         }`}
                       >
                         <TD>
@@ -434,8 +455,8 @@ export function RadniNalogZatvoreni() {
                         </TD>
                         <TD bold>
                           <span style={{ color: PRIMARY }}>{n.sifra_naloga}</span>
-                          {Number(n.broj_rn) !== 0 && (
-                            <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-[#5f5878]">
+                          {jePrenesen(n) && (
+                            <span className="ml-2 text-[10px] font-semibold text-green-700 dark:text-green-400">
                               RN {n.broj_rn}
                             </span>
                           )}
