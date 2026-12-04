@@ -344,29 +344,47 @@ export function BlagajnaPregled() {
 
   return (
     <div className="space-y-4 w-[90%] mx-auto">
-      {/* Naslov */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]">
-          <Banknote size={20} style={{ color: PRIMARY }} />
+      {/* Filteri */}
+      <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-80">
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#5f5878]"
+            />
+            <input
+              type="text"
+              placeholder="Pretraga po šifri blagajne..."
+              value={pretraga}
+              onChange={(e) => setPretraga(e.target.value)}
+              className="pl-8 pr-3 py-2 text-sm border border-gray-200 dark:border-[#3a3158] rounded-xl w-full focus:outline-none focus:border-[#785E9E] transition-colors bg-white dark:bg-[#1e1a2d] text-gray-800 dark:text-[#ede9f6] placeholder:text-gray-400 dark:placeholder:text-[#5f5878]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={sveProsireno ? skupiSve : prosiriSve}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all"
+          >
+            {sveProsireno ? (
+              <ChevronsDownUp size={14} />
+            ) : (
+              <ChevronsUpDown size={14} />
+            )}
+            {sveProsireno ? "Skupi sve" : "Proširi sve"}
+          </button>
+
+          <button
+            type="button"
+            onClick={ucitaj}
+            disabled={loading}
+            title="Osvježi"
+            className="ml-auto flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all disabled:opacity-50"
+          >
+            <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
+            Osvježi
+          </button>
         </div>
-        <div className="flex-1">
-          <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">
-            Pregled blagajne
-          </h2>
-          <p className="text-xs text-gray-400 dark:text-[#5f5878]">
-            Nalozi blagajne i uplate po nalogu
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={ucitaj}
-          disabled={loading}
-          title="Osvježi"
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all disabled:opacity-50"
-        >
-          <RefreshCcw size={13} className={loading ? "animate-spin" : ""} />
-          Osvježi
-        </button>
       </div>
 
       {/* Statistika */}
@@ -398,44 +416,6 @@ export function BlagajnaPregled() {
           />
         </div>
       )}
-
-      {/* Filteri */}
-      <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-80">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#5f5878]"
-            />
-            <input
-              type="text"
-              placeholder="Pretraga po šifri blagajne..."
-              value={pretraga}
-              onChange={(e) => setPretraga(e.target.value)}
-              className="pl-8 pr-3 py-2 text-sm border border-gray-200 dark:border-[#3a3158] rounded-xl w-full focus:outline-none focus:border-[#785E9E] transition-colors bg-white dark:bg-[#1e1a2d] text-gray-800 dark:text-[#ede9f6] placeholder:text-gray-400 dark:placeholder:text-[#5f5878]"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={sveProsireno ? skupiSve : prosiriSve}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all"
-          >
-            {sveProsireno ? (
-              <ChevronsDownUp size={14} />
-            ) : (
-              <ChevronsUpDown size={14} />
-            )}
-            {sveProsireno ? "Skupi sve" : "Proširi sve"}
-          </button>
-        </div>
-
-        {!loading && !greska && (
-          <p className="mt-3 text-xs text-gray-400 dark:text-[#5f5878]">
-            Prikazano {sortirane.length} / {blagajne.length} naloga
-          </p>
-        )}
-      </div>
 
       {/* Lista naloga blagajne */}
       <div className="w-[92%] mx-auto bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">

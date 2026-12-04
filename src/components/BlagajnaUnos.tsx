@@ -638,6 +638,10 @@ export function BlagajnaUnos() {
       setGreskaForme("Unesite datum računa");
       return;
     }
+    if (!opis.trim()) {
+      setGreskaForme("Unesite opis računa ili izaberite trošak");
+      return;
+    }
     const uk = broj(ukupnoIsp);
     if (!Number.isFinite(uk) || uk <= 0) {
       setGreskaForme("Ukupno mora biti veće od 0");

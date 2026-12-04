@@ -358,6 +358,8 @@ export const unosIsplataBlagajne = async ({ isplate }) => {
       throw new Error(`Isplata ${redBr}: dobavljač nije izabran`);
     }
     if (!brojRacuna) throw new Error(`Isplata ${redBr}: unesite broj računa`);
+    const opis = String(s.opis ?? "").trim();
+    if (!opis) throw new Error(`Isplata ${redBr}: unesite opis računa`);
     if (!ISO_DATUM.test(datum)) {
       throw new Error(`Isplata ${redBr}: neispravan datum računa`);
     }
@@ -374,7 +376,7 @@ export const unosIsplataBlagajne = async ({ isplate }) => {
       sifra_dobavljaca: dobavljac,
       sifra_blagajne: Number(stanje.id),
       datum_racuna: `${datum} 00:00:00`,
-      opis: String(s.opis ?? "").trim(),
+      opis,
       broj_racuna: brojRacuna,
       iskazani_pdv: iskazani,
       ulazni_pdv: ulazni,
