@@ -3,9 +3,7 @@ import {
   BadgeCheck,
   ClipboardList,
   Factory,
-  Filter,
   HelpCircle,
-  Layers,
   Loader2,
   Printer,
   Search,
@@ -69,9 +67,9 @@ const STATUS_CONFIG: Record<
     label: "Kancelarija potvrdila naplatu",
   },
   3: {
-    bg: "#edf7e0",
-    border: "#86efac",
-    text: "#15803d",
+    bg: "#16a34a",
+    border: "#15803d",
+    text: "#ffffff",
     icon: <BadgeCheck size={13} />,
     label: "Potvrđena cijena i površina",
   },
@@ -108,8 +106,8 @@ const TH = ({
   sub?: boolean;
 }) => (
   <th
-    className={`px-3 ${sub ? "py-1.5 border-b-2 border-[#d9d0e8] dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#231d36]" : "pt-2 pb-1 bg-[#f4f1f9] dark:bg-[#2a2340]"} text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${center ? "text-center" : "text-left"}`}
-    style={{ color: PRIMARY }}
+    className={`px-3 ${sub ? "pt-0.5 pb-2 text-white/80" : "pt-2 pb-0.5 text-white"} text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${center ? "text-center" : "text-left"}`}
+    style={{ background: PRIMARY }}
   >
     {children}
   </th>
@@ -193,55 +191,9 @@ export function KlisePregled() {
   return (
     <div className="space-y-4">
       {/* Naslov */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]"
-          >
-            <Layers size={20} style={{ color: PRIMARY }} />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">Pregled kliša</h2>
-            {!loading && !error && (
-              <p className="text-xs text-gray-400 dark:text-[#5f5878]">
-                Ukupno: {filtered.length} / {data.length}
-              </p>
-            )}
-          </div>
-        </div>
-        <button
-          onClick={() =>
-            openPrint({
-              title: `Pregled klišea${godina ? ` — Arhiva ${godina}` : ""}`,
-              component: (
-                <KlisePregledTemplate
-                  data={filtered}
-                  godina={godina}
-                />
-              ),
-            })
-          }
-          disabled={loading || filtered.length === 0}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-40"
-          style={{ background: PRIMARY }}
-        >
-          <Printer size={15} />
-          Štampaj
-        </button>
-      </div>
-
       {/* Filter zona */}
       <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Filter size={14} style={{ color: PRIMARY }} />
-          <span
-            className="text-xs font-bold uppercase tracking-wider"
-            style={{ color: PRIMARY }}
-          >
-            Filteri
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
             <Search
               size={14}
@@ -274,6 +226,26 @@ export function KlisePregled() {
           >
             + filteri
           </div>
+
+          <button
+          onClick={() =>
+            openPrint({
+              title: `Pregled klišea${godina ? ` — Arhiva ${godina}` : ""}`,
+              component: (
+                <KlisePregledTemplate
+                  data={filtered}
+                  godina={godina}
+                />
+              ),
+            })
+          }
+          disabled={loading || filtered.length === 0}
+          className="ml-auto flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-40"
+          style={{ background: PRIMARY }}
+        >
+          <Printer size={15} />
+          Štampaj
+        </button>
         </div>
       </div>
 
@@ -331,10 +303,17 @@ export function KlisePregled() {
               </thead>
               {filtered.map((k, i) => {
                 const hasPending = k.broj_nepopunjenih_polja > 0;
-                const hoverBg = hasPending
+                const hoverBg = k.primljen_u_proizvodnju === 3
+                  ? "hover:bg-green-200 dark:hover:bg-green-900/50"
+                  : hasPending
                   ? "hover:bg-amber-50 dark:hover:bg-amber-950/20"
                   : "hover:bg-purple-50/40 dark:hover:bg-[#271f40]/40";
-                const stripe = i % 2 === 1 ? "bg-[#fcfbfe] dark:bg-[#2a2240]" : "";
+                const potvrdjen = k.primljen_u_proizvodnju === 3;
+                const stripe = potvrdjen
+                  ? "bg-green-100 dark:bg-green-900/30"
+                  : i % 2 === 1
+                    ? "bg-[#fcfbfe] dark:bg-[#2a2240]"
+                    : "";
                 const ceka = (v: string) => (v === "ceka" ? "čeka" : v);
                 return (
                   <tbody
@@ -357,7 +336,7 @@ export function KlisePregled() {
                       </TD>
                       <TD>{k.dimenzija_za_stampu}</TD>
                       <TD center>{k.cijena_klisea}</TD>
-                      <TD className="!whitespace-normal min-w-[180px] max-w-[260px] text-xs !text-gray-500 dark:!text-[#7d7498]">
+                      <TD className="!whitespace-normal min-w-[390px] max-w-[390px] text-xs !text-gray-500 dark:!text-[#7d7498]">
                         {k.napomena || "–"}
                       </TD>
                       <TD pending={k.dobavljac_klisea === "ceka"}>

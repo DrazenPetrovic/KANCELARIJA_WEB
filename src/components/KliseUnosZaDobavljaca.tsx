@@ -156,18 +156,6 @@ export function KliseUnosZaDobavljaca() {
 
   return (
     <div className="space-y-6">
-      {/* Naslov */}
-      <div className="flex items-center gap-3 justify-center">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]"
-        >
-          <Truck size={20} style={{ color: PRIMARY }} />
-        </div>
-        <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">
-          Unos podataka od dobavljača
-        </h2>
-      </div>
-
       <div className="flex gap-6 items-start">
         {/* Lijeva kolona — lista klišea sa statusom 2 */}
         <div className="flex-1 min-w-0 bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
@@ -179,7 +167,7 @@ export function KliseUnosZaDobavljaca() {
               className="text-xs font-bold uppercase tracking-wider"
               style={{ color: PRIMARY }}
             >
-              Gotovi klišei
+              Unos podataka dobijenih od dobavljača klišea
             </span>
             {!loading && (
               <span className="ml-auto text-xs text-gray-400 dark:text-[#5f5878]">
