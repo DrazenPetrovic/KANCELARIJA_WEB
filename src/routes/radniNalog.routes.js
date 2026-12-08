@@ -7,6 +7,7 @@ router.get("/magacin-1", RadniNalogController.getMagacin1);
 router.get("/magacin-2", RadniNalogController.getMagacin2);
 router.get("/unos-podaci", RadniNalogController.getUnosPodaci);
 router.post("/prenos",RadniNalogController.prenosMagacin1Magacin2);
+router.post("/unos-magacin-1", RadniNalogController.unosMagacin1);
 router.get("/zatvoreni",RadniNalogController.getZatvoreniRadniNalozi);
 router.get("/zatvoreni/:sifra", RadniNalogController.getZatvoreniRadniNalogDetalji);
 

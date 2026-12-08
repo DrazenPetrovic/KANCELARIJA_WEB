@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ChevronRight, Filter, Loader2, Search } from "lucide-react";
+import { ArrowRightCircle, ChevronRight, Filter, Loader2, Search } from "lucide-react";
+import type { UvozNaloga, UvozNalogaStavka } from "./radniNalogTipovi";
 import { formatDatum } from "./IzvodiPregled";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
@@ -24,6 +25,7 @@ interface ZatvoreniNalog {
   sirina_rolne: number | string;
   tezina_sirovine_nakon_rada: number | string;
   tezina_sirovine: number | string;
+  broj_proizvoda?: number; // broj stavki u detaljima (uneseni proizvodi)
 }
 
 interface NalogDetalj {
@@ -209,7 +211,11 @@ function Detalji({ sifra }: { sifra: number }) {
   );
 }
 
-export function RadniNalogZatvoreni() {
+export function RadniNalogZatvoreni({
+  onPrebaciUM1,
+}: {
+  onPrebaciUM1?: (u: UvozNaloga) => void;
+}) {
   const [data, setData] = useState<ZatvoreniNalog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -221,7 +227,60 @@ export function RadniNalogZatvoreni() {
   const [samoNeprenesene, setSamoNeprenesene] = useState(false);
 
   // broj_rn > 0 => proizvodi su preneseni u robno knjigovodstvo
+  const [prebacuje, setPrebacuje] = useState<number | null>(null);
+  const [greskaPrebacivanja, setGreskaPrebacivanja] = useState<string | null>(null);
+
+  // Žuti nalog -> učitaj detalje, saberi prihvaćene količine po proizvodu i pošalji u Unos u M1
+  const prebaciUM1 = async (n: ZatvoreniNalog) => {
+    if (!onPrebaciUM1) return;
+    setPrebacuje(n.sifra_naloga);
+    try {
+      const res = await fetch(`${API_URL}/api/radni-nalog/zatvoreni/${n.sifra_naloga}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Greška pri učitavanju detalja naloga");
+      const json = await res.json();
+      const detalji: NalogDetalj[] = json.data || [];
+
+      const poProizvodu = new Map<string, UvozNalogaStavka>();
+      for (const d of detalji) {
+        const k = String(d.sifra_proizvoda);
+        const s = poProizvodu.get(k) ?? {
+          sifra_proizvoda: k,
+          naziv_proizvoda: d.naziv_proizvoda,
+          kolicina: 0,
+          sifre_magacin: [],
+        };
+        s.kolicina += Number(d.prihvacena_kolicina) || 0;
+        s.sifre_magacin.push(Number(d.sifra_tabele_magacin));
+        poProizvodu.set(k, s);
+      }
+      if (poProizvodu.size === 0) throw new Error(`Nalog ${n.sifra_naloga} nema unesenih proizvoda.`);
+
+      onPrebaciUM1({
+        sifra_naloga: n.sifra_naloga,
+        sirovina: n.naziv_proizvoda,
+        sifra_sirovine: n.sifra_sirovine,
+        tezina_utrosena:
+          (Number(n.tezina_sirovine) || 0) - (Number(n.tezina_sirovine_nakon_rada) || 0),
+        otpad: Number(n.tezina_otpada) || 0,
+        radnik: n.Naziv_radnika,
+        stavke: Array.from(poProizvodu.values()).map((s) => ({
+          ...s,
+          kolicina: Math.round(s.kolicina * 1000) / 1000,
+        })),
+      });
+    } catch (err) {
+      setGreskaPrebacivanja(err instanceof Error ? err.message : "Nepoznata greška");
+    } finally {
+      setPrebacuje(null);
+    }
+  };
+
   const jePrenesen = (n: ZatvoreniNalog) => Number(n.broj_rn) > 0;
+  // Ako server još ne vraća broj_proizvoda (nije restartovan), ne označavamo crveno.
+  const imaProizvode = (n: ZatvoreniNalog) =>
+    n.broj_proizvoda === undefined || Number(n.broj_proizvoda) > 0;
 
   const brojPoStatusu = useMemo(() => {
     const b = { 0: 0, 1: 0 };
@@ -378,12 +437,39 @@ export function RadniNalogZatvoreni() {
           />
           Samo neprenesene u robno
         </label>
-        <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-[#9a92b4]">
-          <span className="inline-block w-3 h-3 rounded bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-800" />
-          prenesen u robno (RN)
-        </span>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-[#9a92b4]">
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-3 h-3 rounded bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-800" />
+            prenesen u robno (RN)
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-3 h-3 rounded bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-800" />
+            nije prenesen — ima proizvode
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-3 h-3 rounded bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800" />
+            nije prenesen — bez proizvoda
+          </span>
+        </div>
         </div>
       </div>
+
+      {greskaPrebacivanja && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#261f38] shadow-2xl border-2 border-red-300 p-6 space-y-4">
+            <p className="text-sm text-red-600 dark:text-red-400">{greskaPrebacivanja}</p>
+            <div className="flex justify-end">
+              <button
+                onClick={() => setGreskaPrebacivanja(null)}
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-white"
+                style={{ background: PRIMARY }}
+              >
+                U redu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tabela */}
       <div className="w-fit max-w-full mx-auto bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
@@ -430,7 +516,7 @@ export function RadniNalogZatvoreni() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((n, i) => {
+                {filtered.map((n) => {
                   const jeOtvoren = otvoren === n.sifra_naloga;
                   return (
                     <Fragment key={n.sifra_naloga}>
@@ -443,8 +529,15 @@ export function RadniNalogZatvoreni() {
                             ? "bg-purple-50 dark:bg-[#2d2648]"
                             : jePrenesen(n)
                               ? "bg-green-100 dark:bg-green-900/30 hover:bg-green-200/70 dark:hover:bg-green-900/50"
-                              : `hover:bg-purple-50/60 dark:hover:bg-[#2d2648] ${i % 2 === 1 ? "bg-[#fcfbfe] dark:bg-[#2a2240]" : ""}`
+                              : imaProizvode(n)
+                                ? "bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                                : "bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/50"
                         }`}
+                        style={
+                          !jeOtvoren && !jePrenesen(n)
+                            ? { boxShadow: `inset 3px 0 0 ${imaProizvode(n) ? "#f59e0b" : "#ef4444"}` }
+                            : undefined
+                        }
                       >
                         <TD>
                           <ChevronRight
@@ -460,6 +553,40 @@ export function RadniNalogZatvoreni() {
                               RN {n.broj_rn}
                             </span>
                           )}
+                          {!jePrenesen(n) && n.broj_proizvoda !== undefined && (
+                            <span
+                              className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold align-middle ${
+                                imaProizvode(n)
+                                  ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
+                                  : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400"
+                              }`}
+                            >
+                              {imaProizvode(n) ? `${n.broj_proizvoda} PROIZV.` : "BEZ PROIZVODA"}
+                            </span>
+                          )}
+                          {onPrebaciUM1 &&
+                            !jePrenesen(n) &&
+                            Number(n.status_proizvonje_0_1) === 0 &&
+                            Number(n.broj_proizvoda) > 0 && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  prebaciUM1(n);
+                                }}
+                                disabled={prebacuje !== null}
+                                title="Prebaci proizvode ovog naloga u Unos u Magacin 1"
+                                className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold text-white align-middle hover:brightness-110 disabled:opacity-50"
+                                style={{ background: "#0d9488" }}
+                              >
+                                {prebacuje === n.sifra_naloga ? (
+                                  <Loader2 size={11} className="animate-spin" />
+                                ) : (
+                                  <ArrowRightCircle size={11} />
+                                )}
+                                M1
+                              </button>
+                            )}
                         </TD>
                         <TD bold>
                           {n.naziv_proizvoda}

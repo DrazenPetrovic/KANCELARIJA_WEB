@@ -88,6 +88,53 @@ export const prenosMagacin1Magacin2 = async (req, res) => {
   }
 };
 
+export const unosMagacin1 = async (req, res) => {
+  try {
+    const stavkeUlaz = Array.isArray(req.body?.stavke) ? req.body.stavke : [];
+    const stavke = stavkeUlaz.map((s) => ({
+      sifra_proizvoda: parseInt(s?.sifra_proizvoda),
+      kolicina: Number(s?.kolicina),
+      sirovine: (Array.isArray(s?.sirovine) ? s.sirovine : []).map((x) => ({
+        sifra_sirovine: parseInt(x?.sifra_sirovine),
+        kolicina: Number(x?.kolicina),
+      })),
+    }));
+    const nalozi_proizvodnje = (
+      Array.isArray(req.body?.nalozi_proizvodnje) ? req.body.nalozi_proizvodnje : []
+    )
+      .map((n) => parseInt(n))
+      .filter((n) => Number.isFinite(n) && n > 0);
+
+    const ispravno =
+      stavke.length > 0 &&
+      stavke.every(
+        (s) =>
+          Number.isFinite(s.sifra_proizvoda) &&
+          s.kolicina > 0 &&
+          s.sirovine.length > 0 &&
+          s.sirovine.every((x) => Number.isFinite(x.sifra_sirovine) && x.kolicina > 0),
+      );
+    if (!ispravno) {
+      return res.status(400).json({
+        success: false,
+        message: "Neispravni podaci za unos u magacin 1",
+      });
+    }
+
+    const result = await RadniNalogService.unosMagacin1({ nalozi_proizvodnje, stavke });
+    return res.json(result);
+  } catch (error) {
+    console.error("unosMagacin1 error:", error);
+    if (error?.sqlState === "45000") {
+      return res.status(400).json({ success: false, message: error.sqlMessage });
+    }
+    return res.status(500).json({
+      success: false,
+      message: "Greška pri unosu u magacin 1",
+    });
+  }
+};
+
 export const getZatvoreniRadniNalogDetalji =async (req, res) => {
   try {
     const sifra = parseInt(req.params.sifra);

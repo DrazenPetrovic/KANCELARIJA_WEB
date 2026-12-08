@@ -1583,12 +1583,15 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
     setOdabranaPodgrupa(podrazumijevana);
   };
 
-  // Potvrda promjene na podgrupu koja ne obračunava PDV — briše sve trenutno
-  // uneseno (da ne ostanu stavke sa "starim" PDV obračunom) i tek onda mijenja
-  // podgrupu. Otkazivanje ostavlja podgrupu nepromijenjenu.
+  // Potvrda promjene na podgrupu koja ne obračunava PDV — briše samo stavke
+  // (da ne ostanu stavke sa "starim" PDV obračunom); partner, teren i napomena
+  // ostaju. Otkazivanje ostavlja podgrupu nepromijenjenu.
   const handlePotvrdiPromjenuGrupe = () => {
     if (!podgrupaZaPotvrdu) return;
-    ocistiRacun();
+    setStavke([]);
+    setSifreTabeleZaStampano([]);
+    setSpremanjeGreska(null);
+    setSpremanjeUpozorenje(null);
     setOdabranaPodgrupa(podgrupaZaPotvrdu);
     setPodgrupaZaPotvrdu(null);
   };
@@ -5832,8 +5835,7 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
                 <p className="text-sm text-gray-700 dark:text-[#c5bfd8]">
                   Podgrupa <b>{podgrupaZaPotvrdu.opis_podgrupe}</b> ne
                   obračunava PDV. Promjena na ovu podgrupu će obrisati sve
-                  trenutno uneseno (partner, stavke, teren, napomena). Da li
-                  želiš da nastaviš?
+                  unesene stavke (partner ostaje). Da li želiš da nastaviš?
                 </p>
               </div>
               <div className="flex gap-3 px-6 pb-5">

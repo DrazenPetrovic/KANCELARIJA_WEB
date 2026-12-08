@@ -6,7 +6,21 @@ export const getZatvoreniRadniNalozi = async () => {
       "CALL erp.radni_nalog_zatvoreni_pregled()",
     );
 
-    const nalozi = rows?.[0] || [];
+    // Broj unesenih proizvoda po nalogu (isti izvor kao radni_nalog_zatvoreni_detalji_pregled),
+    // jednim upitom umjesto poziva procedure za svaki nalog.
+    const [brojRows] = await connection.query(
+      `SELECT sifra_radnog_naloga, COUNT(*) AS broj
+         FROM aplikacija_kese.q_magacin_uneseni_proizvodi
+        GROUP BY sifra_radnog_naloga`,
+    );
+    const brojProizvoda = new Map(
+      brojRows.map((r) => [Number(r.sifra_radnog_naloga), Number(r.broj)]),
+    );
+
+    const nalozi = (rows?.[0] || []).map((n) => ({
+      ...n,
+      broj_proizvoda: brojProizvoda.get(Number(n.sifra_naloga)) ?? 0,
+    }));
 
     return {
       success: true,
@@ -86,6 +100,18 @@ export const prenosMagacin1Magacin2 = async (payload) => {
   return withConnection(async (connection) => {
     const [rows] = await connection.query(
       "CALL erp.radni_nalog_magacin_1_magacin_2_prenos(?)",
+      [JSON.stringify(payload)],
+    );
+    return { success: true, data: rows?.[0]?.[0] ?? null };
+  });
+};
+
+// Unos proizvoda u magacin 1 (više stavki sa sirovinama).
+// payload: { nalozi_proizvodnje: number[], stavke: [{ sifra_proizvoda, kolicina, sirovine: [{ sifra_sirovine, kolicina }] }] }
+export const unosMagacin1 = async (payload) => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.query(
+      "CALL erp.proizvodi_unos_podataka_magacin_1(?)",
       [JSON.stringify(payload)],
     );
     return { success: true, data: rows?.[0]?.[0] ?? null };

@@ -3,6 +3,7 @@ import { FilePlus, PackageCheck, Truck } from "lucide-react";
 import { RadniNalogZatvoreni } from "./RadniNalogZatvoreni";
 import { RadniNalogPrenos } from "./RadniNalogPrenos";
 import { RadniNalogUnos } from "./RadniNalogUnos";
+import type { UvozNaloga } from "./radniNalogTipovi";
 
 type Sekvenca = "unos" | "prenos" | "zatvoreni";
 
@@ -12,13 +13,15 @@ const SEKVENCE: {
   icon: React.ReactNode;
   boja: string;
 }[] = [
-  { key: "unos", label: "Unos novog radnog naloga", icon: <FilePlus size={14} />, boja: "#0d9488" },
-  { key: "prenos", label: "Prenos proizvoda", icon: <Truck size={14} />, boja: "#d97706" },
+  { key: "unos", label: "Unos u Magacin 1", icon: <FilePlus size={14} />, boja: "#0d9488" },
+  { key: "prenos", label: "Prenos M1 na M2", icon: <Truck size={14} />, boja: "#d97706" },
   { key: "zatvoreni", label: "Zatvoreni radni nalozi", icon: <PackageCheck size={14} />, boja: "#2563eb" },
 ];
 
 export function RadniNalog() {
   const [aktivna, setAktivna] = useState<Sekvenca>("zatvoreni");
+  // Nalog prebačen iz "Zatvoreni" u "Unos u Magacin 1"
+  const [uvoz, setUvoz] = useState<UvozNaloga | null>(null);
 
   return (
     <div className="space-y-4">
@@ -44,11 +47,21 @@ export function RadniNalog() {
         })}
       </div>
 
-      {aktivna === "zatvoreni" && <RadniNalogZatvoreni />}
+      {aktivna === "zatvoreni" && (
+        <RadniNalogZatvoreni
+          onPrebaciUM1={(u) => {
+            setUvoz(u);
+            setAktivna("unos");
+          }}
+        />
+      )}
 
       {aktivna === "prenos" && <RadniNalogPrenos />}
 
-      {aktivna === "unos" && <RadniNalogUnos />}
+      {/* Unos ostaje montiran da se lista stavki ne izgubi pri promjeni taba */}
+      <div className={aktivna === "unos" ? "" : "hidden"}>
+        <RadniNalogUnos uvoz={uvoz} onUvozObradjen={() => setUvoz(null)} />
+      </div>
     </div>
   );
 }
