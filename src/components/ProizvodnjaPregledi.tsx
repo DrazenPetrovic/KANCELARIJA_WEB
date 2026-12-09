@@ -1,5 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Loader2, RefreshCw, Search } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Loader2,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 
 // Pregledi proizvodnje sa finansijama:
 //  - PregledRnM1: prenos iz radnog naloga u magacin 1 (sirovine -> proizvod, cijena koštanja)
@@ -89,7 +95,13 @@ const razlikaKlasa = (v: number) =>
   v < 0 ? "text-red-500" : "text-[#5f8f2a] dark:text-[#8FC74A]";
 
 // ── Zajedničke komponente (STIL_PREGLEDA.md) ───────────────────────────
-const TH = ({ children, right }: { children?: React.ReactNode; right?: boolean }) => (
+const TH = ({
+  children,
+  right,
+}: {
+  children?: React.ReactNode;
+  right?: boolean;
+}) => (
   <th
     className={`sticky top-0 z-10 px-3 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
     style={{ background: PRIMARY }}
@@ -120,7 +132,13 @@ const TD = ({
 );
 
 // Vrijednost je yyyy-MM-dd, prikaz dd.MM.yyyy; klik bilo gdje otvara kalendar.
-function DatumPolje({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function DatumPolje({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
   const ref = useRef<HTMLInputElement>(null);
   const otvoriPicker = () => {
     const input = ref.current;
@@ -148,7 +166,15 @@ function DatumPolje({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-function Kartica({ naziv, vrijednost, boja }: { naziv: string; vrijednost: string; boja?: string }) {
+function Kartica({
+  naziv,
+  vrijednost,
+  boja,
+}: {
+  naziv: string;
+  vrijednost: string;
+  boja?: string;
+}) {
   return (
     <div className="flex-1 min-w-[160px] rounded-2xl border border-gray-100 dark:border-[#2d2648] bg-white dark:bg-[#261f38] shadow-sm px-4 py-3">
       <div className="text-[10px] font-bold uppercase tracking-wide text-gray-400 dark:text-[#5f5878]">
@@ -181,7 +207,8 @@ function usePeriodPodaci<T>(putanja: string) {
         { credentials: "include" },
       );
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message || "Greška pri učitavanju");
+      if (!res.ok || !json?.success)
+        throw new Error(json?.message || "Greška pri učitavanju");
       setData(json.data || []);
     } catch (err) {
       setData([]);
@@ -191,10 +218,12 @@ function usePeriodPodaci<T>(putanja: string) {
     }
   };
 
+  // Učitava se samo pri otvaranju; promjena datuma ne učitava ništa dok se ne
+  // klikne dugme "Prikaži".
   useEffect(() => {
     void ucitaj();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [od, doDatuma]);
+  }, []);
 
   return { od, setOd, doDatuma, setDoDatuma, data, loading, error, ucitaj };
 }
@@ -228,6 +257,16 @@ function Filter({
       <DatumPolje value={od} onChange={setOd} />
       <span className="text-gray-400">–</span>
       <DatumPolje value={doDatuma} onChange={setDoDatuma} />
+      <button
+        type="button"
+        onClick={ucitaj}
+        disabled={loading}
+        className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
+        style={{ background: PRIMARY }}
+      >
+        <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+        Prikaži
+      </button>
       <div className="relative flex-1 min-w-[200px]">
         <Search
           size={14}
@@ -241,25 +280,23 @@ function Filter({
           className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 dark:border-[#3a3158] rounded-xl focus:outline-none focus:border-[#785E9E] transition-colors bg-white dark:bg-[#1e1a2d] text-gray-800 dark:text-[#ede9f6] placeholder:text-gray-400 dark:placeholder:text-[#5f5878]"
         />
       </div>
-      <button
-        type="button"
-        onClick={ucitaj}
-        disabled={loading}
-        className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
-        style={{ background: PRIMARY }}
-      >
-        <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-        Osvježi
-      </button>
     </div>
   );
 }
 
-const Stanje = ({ loading, error }: { loading: boolean; error: string | null }) =>
+const Stanje = ({
+  loading,
+  error,
+}: {
+  loading: boolean;
+  error: string | null;
+}) =>
   loading ? (
     <div className="flex items-center justify-center py-16 gap-3">
       <Loader2 size={20} className="animate-spin" style={{ color: PRIMARY }} />
-      <span className="text-sm text-gray-500 dark:text-[#7d7498]">Učitavanje...</span>
+      <span className="text-sm text-gray-500 dark:text-[#7d7498]">
+        Učitavanje...
+      </span>
     </div>
   ) : error ? (
     <p className="py-16 text-center text-sm text-red-500">{error}</p>
@@ -291,7 +328,12 @@ export function PregledRnM1() {
     const aktivni = filtrirani.filter((n) => !n.storniran);
     const vrijednost = aktivni.reduce((s, n) => s + n.vrijednost, 0);
     const transferna = aktivni.reduce((s, n) => s + n.vrijednost_transferna, 0);
-    return { vrijednost, transferna, razlika: transferna - vrijednost, broj: aktivni.length };
+    return {
+      vrijednost,
+      transferna,
+      razlika: transferna - vrijednost,
+      broj: aktivni.length,
+    };
   }, [filtrirani]);
 
   return (
@@ -305,8 +347,14 @@ export function PregledRnM1() {
 
       <div className="flex flex-wrap gap-3">
         <Kartica naziv="Broj naloga" vrijednost={String(zbir.broj)} />
-        <Kartica naziv="Nabavna vrijednost (sirovine)" vrijednost={fmt(zbir.vrijednost)} />
-        <Kartica naziv="Transferna vrijednost" vrijednost={fmt(zbir.transferna)} />
+        <Kartica
+          naziv="Nabavna vrijednost (sirovine)"
+          vrijednost={fmt(zbir.vrijednost)}
+        />
+        <Kartica
+          naziv="Transferna vrijednost"
+          vrijednost={fmt(zbir.transferna)}
+        />
         <Kartica
           naziv="Razlika transferna − nabavna"
           vrijednost={fmt(zbir.razlika)}
@@ -347,7 +395,9 @@ export function PregledRnM1() {
                   return (
                     <Fragment key={n.sifra_naloga}>
                       <tr
-                        onClick={() => setOtvoren(jeOtvoren ? null : n.sifra_naloga)}
+                        onClick={() =>
+                          setOtvoren(jeOtvoren ? null : n.sifra_naloga)
+                        }
                         className={`cursor-pointer border-b border-gray-200 dark:border-[#3a3158] transition-colors ${
                           jeOtvoren
                             ? "bg-purple-50 dark:bg-[#2d2648]"
@@ -355,7 +405,11 @@ export function PregledRnM1() {
                         } ${n.storniran ? "opacity-50" : ""}`}
                       >
                         <TD className="w-6 !px-2">
-                          {jeOtvoren ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                          {jeOtvoren ? (
+                            <ChevronDown size={14} />
+                          ) : (
+                            <ChevronRight size={14} />
+                          )}
                         </TD>
                         <TD bold>
                           {n.sifra_naloga}
@@ -379,7 +433,10 @@ export function PregledRnM1() {
                       </tr>
                       {jeOtvoren && (
                         <tr>
-                          <td colSpan={6} className="px-4 py-3 bg-[#faf9fc] dark:bg-[#1e1a2d]">
+                          <td
+                            colSpan={6}
+                            className="px-4 py-3 bg-[#faf9fc] dark:bg-[#1e1a2d]"
+                          >
                             <div className="rounded-xl border-2 border-red-500 overflow-hidden">
                               <div className="rounded-xl border border-gray-100 dark:border-[#2d2648] overflow-x-auto">
                                 <table className="w-full text-sm">
@@ -398,12 +455,15 @@ export function PregledRnM1() {
                                   <tbody className="bg-white dark:bg-[#261f38]">
                                     {n.stavke.map((s) => {
                                       const kljuc = `${n.sifra_naloga}-${s.sifra_tabele}`;
-                                      const sOtvorena = otvorenaStavka === kljuc;
+                                      const sOtvorena =
+                                        otvorenaStavka === kljuc;
                                       return (
                                         <Fragment key={kljuc}>
                                           <tr
                                             onClick={() =>
-                                              setOtvorenaStavka(sOtvorena ? null : kljuc)
+                                              setOtvorenaStavka(
+                                                sOtvorena ? null : kljuc,
+                                              )
                                             }
                                             className="cursor-pointer border-b border-gray-200 dark:border-[#3a3158] [&>td]:py-1 hover:bg-purple-50/60 dark:hover:bg-[#2d2648]"
                                           >
@@ -431,7 +491,9 @@ export function PregledRnM1() {
                                                 ? fmt(s.transferna_cijena, 5)
                                                 : "–"}
                                             </TD>
-                                            <TD right>{fmt(s.vrijednost_transferna)}</TD>
+                                            <TD right>
+                                              {fmt(s.vrijednost_transferna)}
+                                            </TD>
                                           </tr>
                                           {sOtvorena &&
                                             s.sirovine.map((x, i) => (
@@ -447,8 +509,12 @@ export function PregledRnM1() {
                                                   </span>
                                                 </TD>
                                                 <TD>{x.jm}</TD>
-                                                <TD right>{fmt(x.kolicina, 3)}</TD>
-                                                <TD right>{fmt(x.cijena, 5)}</TD>
+                                                <TD right>
+                                                  {fmt(x.kolicina, 3)}
+                                                </TD>
+                                                <TD right>
+                                                  {fmt(x.cijena, 5)}
+                                                </TD>
                                                 <TD right>{fmt(x.iznos)}</TD>
                                                 <TD />
                                                 <TD />
@@ -527,8 +593,14 @@ export function PregledM1M2() {
   }, [p.data, pretraga]);
 
   const zbir = useMemo(() => {
-    const proizvodna = filtrirani.reduce((s, r) => s + r.vrijednost_proizvodna, 0);
-    const transferna = filtrirani.reduce((s, r) => s + r.vrijednost_transferna, 0);
+    const proizvodna = filtrirani.reduce(
+      (s, r) => s + r.vrijednost_proizvodna,
+      0,
+    );
+    const transferna = filtrirani.reduce(
+      (s, r) => s + r.vrijednost_transferna,
+      0,
+    );
     const vpc = filtrirani.reduce((s, r) => s + r.vrijednost_vpc, 0);
     return { proizvodna, transferna, vpc, razlika: transferna - proizvodna };
   }, [filtrirani]);
@@ -542,110 +614,131 @@ export function PregledM1M2() {
         placeholder="Broj RN, šifra ili naziv proizvoda..."
       />
 
-      <div className="flex flex-wrap gap-3">
-        <Kartica naziv="Broj prenosa" vrijednost={String(filtrirani.length)} />
-        <Kartica naziv="Vrijednost po proizvodnoj" vrijednost={fmt(zbir.proizvodna)} />
-        <Kartica naziv="Vrijednost po transfernoj" vrijednost={fmt(zbir.transferna)} />
-        <Kartica naziv="Vrijednost po VPC" vrijednost={fmt(zbir.vpc)} />
-        <Kartica
-          naziv="Razlika transferna − proizvodna"
-          vrijednost={fmt(zbir.razlika)}
-          boja={zbir.razlika < 0 ? "#ef4444" : "#5f8f2a"}
-        />
-      </div>
+      <div className="flex items-start gap-4">
+        {/* Rekapitulacija — lijevo od tabele */}
+        <div className="w-60 shrink-0 flex flex-col gap-3">
+          <Kartica
+            naziv="Broj prenosa"
+            vrijednost={String(filtrirani.length)}
+          />
+          <Kartica
+            naziv="Vrijednost po proizvodnoj"
+            vrijednost={fmt(zbir.proizvodna)}
+          />
+          <Kartica
+            naziv="Vrijednost po transfernoj"
+            vrijednost={fmt(zbir.transferna)}
+          />
+          <Kartica naziv="Vrijednost po VPC" vrijednost={fmt(zbir.vpc)} />
+          <Kartica
+            naziv="Razlika transferna − proizvodna"
+            vrijednost={fmt(zbir.razlika)}
+            boja={zbir.razlika < 0 ? "#ef4444" : "#5f8f2a"}
+          />
+        </div>
 
-      <div className="rounded-2xl border border-gray-100 dark:border-[#2d2648] bg-white dark:bg-[#261f38] shadow-sm overflow-hidden">
-        {p.loading || p.error ? (
-          <Stanje loading={p.loading} error={p.error} />
-        ) : (
-          <div className="overflow-auto max-h-[70vh]">
-            <table className="w-full text-sm">
-              <thead>
-                <tr>
-                  <TH>Datum</TH>
-                  <TH>RN</TH>
-                  <TH>Proizvod</TH>
-                  <TH>JM</TH>
-                  <TH right>Količina</TH>
-                  <TH right>Proizv. cijena</TH>
-                  <TH right>Vrij. proizv.</TH>
-                  <TH right>Transf. cijena</TH>
-                  <TH right>Vrij. transf.</TH>
-                  <TH right>VPC</TH>
-                  <TH right>Vrij. VPC</TH>
-                  <TH right>Razlika</TH>
-                </tr>
-              </thead>
-              <tbody>
-                {filtrirani.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={12}
-                      className="px-3 py-8 text-center text-sm text-gray-400 dark:text-[#5f5878]"
-                    >
-                      Nema prenosa u periodu.
-                    </td>
-                  </tr>
-                )}
-                {filtrirani.map((r) => {
-                  const razlika = r.vrijednost_transferna - r.vrijednost_proizvodna;
-                  return (
-                    <tr
-                      key={r.sifra_tabele}
-                      className="border-b border-gray-200 dark:border-[#3a3158] [&>td]:py-1 hover:bg-purple-50/60 dark:hover:bg-[#2d2648]"
-                    >
-                      <TD>{formatDatum(r.datum_prebacivanja)}</TD>
-                      <TD bold>{r.brojevi_rn || "–"}</TD>
-                      <TD bold className="!whitespace-normal">
-                        {r.naziv_proizvoda}
-                        <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-[#5f5878]">
-                          {r.sifra_proizvoda}
-                        </span>
-                      </TD>
-                      <TD>{r.jm}</TD>
-                      <TD right>{fmt(r.kolicina, 3)}</TD>
-                      <TD right>{fmt(r.proizvodna_cijena, 5)}</TD>
-                      <TD right>{fmt(r.vrijednost_proizvodna)}</TD>
-                      <TD right>{fmt(r.transferna_cijena, 5)}</TD>
-                      <TD right>{fmt(r.vrijednost_transferna)}</TD>
-                      <TD right>{fmt(r.vpc)}</TD>
-                      <TD right>{fmt(r.vrijednost_vpc)}</TD>
-                      <TD right bold className={razlikaKlasa(razlika)}>
-                        {fmt(razlika)}
-                      </TD>
+        <div className="flex-1 min-w-0">
+          <div
+            className={`rounded-2xl border border-gray-100 dark:border-[#2d2648] bg-white dark:bg-[#261f38] shadow-sm overflow-hidden`}
+          >
+            {p.loading || p.error ? (
+              <Stanje loading={p.loading} error={p.error} />
+            ) : (
+              <div className="overflow-auto max-h-[70vh]">
+                {/* table-auto na punoj širini prostora desno od rekapitulacije; uži razmak (px-1.5) */}
+                <table className="w-full table-auto text-sm [&_th]:px-1.5 [&_td]:px-1.5">
+                  <thead>
+                    <tr>
+                      <TH>Datum</TH>
+                      <TH>RN</TH>
+                      <TH>Proizvod</TH>
+                      <TH>JM</TH>
+                      <TH right>Količina</TH>
+                      <TH right>Proizv. cijena</TH>
+                      <TH right>Vrij. proizv.</TH>
+                      <TH right>Transf. cijena</TH>
+                      <TH right>Vrij. transf.</TH>
+                      <TH right>VPC</TH>
+                      <TH right>Vrij. VPC</TH>
+                      <TH right>Razlika</TH>
                     </tr>
-                  );
-                })}
-              </tbody>
-              {filtrirani.length > 0 && (
-                <tfoot>
-                  <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d]">
-                    <TD bold>Ukupno</TD>
-                    <TD />
-                    <TD />
-                    <TD />
-                    <TD />
-                    <TD />
-                    <TD right bold>
-                      {fmt(zbir.proizvodna)}
-                    </TD>
-                    <TD />
-                    <TD right bold>
-                      {fmt(zbir.transferna)}
-                    </TD>
-                    <TD />
-                    <TD right bold>
-                      {fmt(zbir.vpc)}
-                    </TD>
-                    <TD right bold className={razlikaKlasa(zbir.razlika)}>
-                      {fmt(zbir.razlika)}
-                    </TD>
-                  </tr>
-                </tfoot>
-              )}
-            </table>
+                  </thead>
+                  <tbody>
+                    {filtrirani.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={12}
+                          className="px-3 py-8 text-center text-sm text-gray-400 dark:text-[#5f5878]"
+                        >
+                          Nema prenosa u periodu.
+                        </td>
+                      </tr>
+                    )}
+                    {filtrirani.map((r) => {
+                      const razlika =
+                        r.vrijednost_transferna - r.vrijednost_proizvodna;
+                      return (
+                        <tr
+                          key={r.sifra_tabele}
+                          className="border-b border-gray-200 dark:border-[#3a3158] [&>td]:py-1 hover:bg-purple-50/60 dark:hover:bg-[#2d2648]"
+                        >
+                          <TD>{formatDatum(r.datum_prebacivanja)}</TD>
+                          {/* RN se lomi u više redova kad ima više naloga; Proizvod uzima višak širine */}
+                          <TD bold className="!whitespace-normal min-w-[90px]">
+                            {r.brojevi_rn || "–"}
+                          </TD>
+                          <TD bold className="!whitespace-normal w-full">
+                            {r.naziv_proizvoda}
+                            <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-[#5f5878]">
+                              {r.sifra_proizvoda}
+                            </span>
+                          </TD>
+                          <TD>{r.jm}</TD>
+                          <TD right>{fmt(r.kolicina, 3)}</TD>
+                          <TD right>{fmt(r.proizvodna_cijena, 5)}</TD>
+                          <TD right>{fmt(r.vrijednost_proizvodna)}</TD>
+                          <TD right>{fmt(r.transferna_cijena, 5)}</TD>
+                          <TD right>{fmt(r.vrijednost_transferna)}</TD>
+                          <TD right>{fmt(r.vpc)}</TD>
+                          <TD right>{fmt(r.vrijednost_vpc)}</TD>
+                          <TD right bold className={razlikaKlasa(razlika)}>
+                            {fmt(razlika)}
+                          </TD>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  {filtrirani.length > 0 && (
+                    <tfoot>
+                      <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d]">
+                        <TD bold>Ukupno</TD>
+                        <TD />
+                        <TD />
+                        <TD />
+                        <TD />
+                        <TD />
+                        <TD right bold>
+                          {fmt(zbir.proizvodna)}
+                        </TD>
+                        <TD />
+                        <TD right bold>
+                          {fmt(zbir.transferna)}
+                        </TD>
+                        <TD />
+                        <TD right bold>
+                          {fmt(zbir.vpc)}
+                        </TD>
+                        <TD right bold className={razlikaKlasa(zbir.razlika)}>
+                          {fmt(zbir.razlika)}
+                        </TD>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
