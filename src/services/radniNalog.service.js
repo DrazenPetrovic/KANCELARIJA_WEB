@@ -41,7 +41,10 @@ export const getMagacin1 = async () => {
   });
 };
 
-// Magacin 2 — aktuelni artikli (isti izvor kao kod računa), samo grupe 1 i 2.
+// Grupe proizvoda koje idu kroz proizvodnju: 1 Papirne kese, 2 Kartonske kutije, 21 Food-to-go.
+const GRUPE_PROIZVODNJE = ["1", "2", "21"];
+
+// Magacin 2 — aktuelni artikli (isti izvor kao kod računa), samo grupe proizvodnje.
 // artikli_bez_sirovine_pregled već izbacuje sirovine (sirovina_da = 0).
 export const getMagacin2 = async () => {
   return withConnection(async (connection) => {
@@ -49,7 +52,7 @@ export const getMagacin2 = async () => {
       "CALL erp.artikli_bez_sirovine_pregled()",
     );
     const data = (rows?.[0] || []).filter((a) =>
-      ["1", "2"].includes(String(a.grupa_proizvoda)),
+      GRUPE_PROIZVODNJE.includes(String(a.grupa_proizvoda)),
     );
     return { success: true, data, count: data.length };
   });
@@ -57,7 +60,7 @@ export const getMagacin2 = async () => {
 
 // Unos radnog naloga — sve što ekran treba u jednom pozivu:
 //  - sirovine: artikli sa sirovina = 1
-//  - proizvodi: grupe 1 i 2, bez sirovina; uz svaki stanje_m1 (magacin 1) i ima_normativ
+//  - proizvodi: grupe proizvodnje (1, 2, 21), bez sirovina; uz svaki stanje_m1 (magacin 1) i ima_normativ
 //  - normativi: sve stavke normativa (sastav se na frontu puni po izabranom proizvodu)
 export const getUnosPodaci = async () => {
   return withConnection(async (connection) => {
@@ -82,7 +85,8 @@ export const getUnosPodaci = async () => {
     const proizvodi = svi
       .filter(
         (a) =>
-          Number(a.sirovina) !== 1 && ["1", "2"].includes(String(a.grupa_proizvoda)),
+          Number(a.sirovina) !== 1 &&
+          GRUPE_PROIZVODNJE.includes(String(a.grupa_proizvoda)),
       )
       .map((a) => ({
         ...a,
