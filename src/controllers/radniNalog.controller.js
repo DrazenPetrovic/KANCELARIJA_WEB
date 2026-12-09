@@ -138,22 +138,6 @@ export const unosMagacin1 = async (req, res) => {
 // Period za preglede: ?od=yyyy-MM-dd&do=yyyy-MM-dd
 const jeDatum = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-export const getPregledRnM1 = async (req, res) => {
-  try {
-    const { od, do: doDatuma } = req.query;
-    if (!jeDatum(od) || !jeDatum(doDatuma)) {
-      return res.status(400).json({ success: false, message: "Neispravan period" });
-    }
-    return res.json(await RadniNalogService.getPregledRnM1(od, doDatuma));
-  } catch (error) {
-    console.error("getPregledRnM1 error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Greška pri preuzimanju pregleda RN → M1",
-    });
-  }
-};
-
 export const getPregledM1M2 = async (req, res) => {
   try {
     const { od, do: doDatuma } = req.query;

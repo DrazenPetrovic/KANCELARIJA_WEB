@@ -4,7 +4,7 @@ import { KliseNaplataOdKupca } from "./KliseNaplataOdKupca";
 import { KliseUnosNovog } from "./KliseUnosNovog";
 import { KliseUnosZaDobavljaca } from "./KliseUnosZaDobavljaca";
 import { RadniNalog } from "./RadniNalog";
-import { PregledRnM1, PregledM1M2 } from "./ProizvodnjaPregledi";
+import { PregledM1M2 } from "./ProizvodnjaPregledi";
 import { OrdersList } from "./OrdersList.tsx";
 import { NarudzbeUnosTeren } from "./NarudzbeUnosTeren";
 import { NarudzbeUnosLokalno } from "./NarudzbeUnosLokalno";
@@ -212,7 +212,6 @@ type MenuSection =
   | "klise-dobavljac"
   | "klise-pregled"
   | "proizvodnja-radni-nalog"
-  | "proizvodnja-pregled-rn-m1"
   | "proizvodnja-pregled-m1-m2"
   | "racuni-gotovinski"
   | "racuni-virmanski"
@@ -271,7 +270,6 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "klise-dobavljac": "Unos podataka od dobavljača",
   "klise-pregled": "Kliše – pregled",
   "proizvodnja-radni-nalog": "Radni nalog",
-  "proizvodnja-pregled-rn-m1": "Pregled – prenos RN → M1",
   "proizvodnja-pregled-m1-m2": "Pregled – prenos M1 → M2",
   "racuni-gotovinski": "Gotovinski račun",
   "racuni-virmanski": "Virmanski račun",
@@ -3188,11 +3186,6 @@ export function Dashboard({
                           >
                             {[
                               {
-                                key: "proizvodnja-pregled-rn-m1" as MenuSection,
-                                label: "Prenos RN → M1",
-                                icon: <Banknote size={13} />,
-                              },
-                              {
                                 key: "proizvodnja-pregled-m1-m2" as MenuSection,
                                 label: "Prenos M1 → M2",
                                 icon: <Banknote size={13} />,
@@ -3758,7 +3751,6 @@ export function Dashboard({
 
           {activeSection === "proizvodnja-radni-nalog" && <RadniNalog />}
 
-          {activeSection === "proizvodnja-pregled-rn-m1" && <PregledRnM1 />}
 
           {activeSection === "proizvodnja-pregled-m1-m2" && <PregledM1M2 />}
 
