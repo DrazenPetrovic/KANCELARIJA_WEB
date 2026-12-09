@@ -183,28 +183,6 @@ function Detalji({ sifra }: { sifra: number }) {
               </tr>
             ))}
           </tbody>
-          {data.length > 0 && (
-            <tfoot>
-              <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d] [&>td]:py-1">
-                <TD bold>Ukupno</TD>
-                <TD />
-                <TD />
-                <TD />
-                <TD right bold>
-                  {fmtBroj(data.reduce((s, d) => s + (Number(d.trazena_kolicina) || 0), 0))}
-                </TD>
-                <TD right bold>
-                  {fmtBroj(data.reduce((s, d) => s + (Number(d.uradjena_kolicina) || 0), 0))}
-                </TD>
-                <TD right bold>
-                  {fmtBroj(data.reduce((s, d) => s + (Number(d.prihvacena_kolicina) || 0), 0))}
-                </TD>
-                <TD />
-                <TD />
-                <TD />
-              </tr>
-            </tfoot>
-          )}
         </table>
       </div>
     </div>

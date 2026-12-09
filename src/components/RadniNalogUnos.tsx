@@ -303,6 +303,17 @@ export function RadniNalogUnos({
   const stanjeSirovine = (sifra: string) =>
     Number(sirovineMapa.get(sifra)?.kolicina_proizvoda) || 0;
 
+  // Cijena sirovine = erp.artikli.cijena_bez (nabavna_cijena) — ista kao u proceduri unosa
+  const cijenaSirovine = (sifra: string) =>
+    Number(sirovineMapa.get(sifra)?.nabavna_cijena) || 0;
+
+  // Finansijska vrijednost stavke = Σ količina sirovine × cijena sirovine
+  const vrijednostStavke = (s: StavkaM1) =>
+    s.sastav.reduce((sum, x) => {
+      const k = uBroj(x.kolicina);
+      return sum + (k > 0 ? k * cijenaSirovine(x.sifra_sirovine) : 0);
+    }, 0);
+
   const normativZa = (sifraProizvoda: string, kolProizvoda: string): SastavStavka[] =>
     normativi
       .filter((n) => String(n.sifra_proizvoda) === String(sifraProizvoda))
@@ -967,6 +978,9 @@ export function RadniNalogUnos({
               {stavke.map((s, i) => {
                 const greska = greske[i];
                 const uIzmjeni = s.id === urediId;
+                const vrijednost = vrijednostStavke(s);
+                const kolProizvoda = uBroj(s.kolicina);
+                const kostanje = kolProizvoda > 0 ? vrijednost / kolProizvoda : 0;
                 return (
                   <div
                     key={s.id}
@@ -1005,14 +1019,23 @@ export function RadniNalogUnos({
                         )}
                       </div>
                       <div className="text-right whitespace-nowrap">
-                        <div className="text-sm font-bold text-gray-800 dark:text-[#ede9f6]">
-                          {fmt(uBroj(s.kolicina), 3)}
+                        <div className="flex items-center justify-end gap-2">
+                          {s.nalog && (
+                            <span className="[&>*]:ml-0">
+                              <NalogOznaka nalog={s.nalog} />
+                            </span>
+                          )}
+                          <span className="text-sm font-bold text-gray-800 dark:text-[#ede9f6]">
+                            {fmt(kolProizvoda, 3)}
+                          </span>
                         </div>
-                        {s.nalog && (
-                          <div className="-mt-0.5 [&>*]:ml-0">
-                            <NalogOznaka nalog={s.nalog} />
-                          </div>
-                        )}
+                        <div
+                          className="text-[10px] text-gray-500 dark:text-[#9a92b4]"
+                          title="Ukupna vrijednost sirovina / količina proizvoda"
+                        >
+                          Cij. koštanja{" "}
+                          <b className="text-gray-800 dark:text-[#ede9f6]">{fmt(kostanje, 5)}</b>
+                        </div>
                       </div>
                       <div className="whitespace-nowrap">
                         <button
@@ -1047,6 +1070,8 @@ export function RadniNalogUnos({
                             <tr className="text-[10px] uppercase text-gray-400 dark:text-[#7d7498]">
                               <th className="text-left font-semibold px-1">Sirovina</th>
                               <th className="text-right font-semibold px-1">Količina</th>
+                              <th className="text-right font-semibold px-1">Cijena</th>
+                              <th className="text-right font-semibold px-1">Iznos</th>
                               <th className="text-right font-semibold px-1">Stanje</th>
                               <th className="text-right font-semibold px-1">Nedostaje</th>
                             </tr>
@@ -1070,6 +1095,12 @@ export function RadniNalogUnos({
                                   <td className="text-right whitespace-nowrap">
                                     {bezKol ? "–" : `${fmt(kol, 3)} ${x.jm}`}
                                   </td>
+                                  <td className="text-right whitespace-nowrap">
+                                    {fmt(cijenaSirovine(x.sifra_sirovine), 5)}
+                                  </td>
+                                  <td className="text-right whitespace-nowrap">
+                                    {bezKol ? "–" : fmt(kol * cijenaSirovine(x.sifra_sirovine), 2)}
+                                  </td>
                                   <td className="text-right whitespace-nowrap">{fmt(stanje, 3)}</td>
                                   <td className="text-right whitespace-nowrap">
                                     {nedostaje > 0 ? (
@@ -1085,6 +1116,13 @@ export function RadniNalogUnos({
                               );
                             })}
                           </tbody>
+                          <tfoot>
+                            <tr className="border-t-2 border-gray-200 dark:border-[#3a3158] [&>td]:px-1 [&>td]:py-0.5 font-bold text-gray-800 dark:text-[#ede9f6]">
+                              <td colSpan={3}>Ukupno sirovine</td>
+                              <td className="text-right whitespace-nowrap">{fmt(vrijednost, 2)}</td>
+                              <td colSpan={2} />
+                            </tr>
+                          </tfoot>
                         </table>
                       )}
                     </div>
