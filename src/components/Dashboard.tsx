@@ -4,6 +4,7 @@ import { KliseNaplataOdKupca } from "./KliseNaplataOdKupca";
 import { KliseUnosNovog } from "./KliseUnosNovog";
 import { KliseUnosZaDobavljaca } from "./KliseUnosZaDobavljaca";
 import { RadniNalog } from "./RadniNalog";
+import { PregledRnM1, PregledM1M2 } from "./ProizvodnjaPregledi";
 import { OrdersList } from "./OrdersList.tsx";
 import { NarudzbeUnosTeren } from "./NarudzbeUnosTeren";
 import { NarudzbeUnosLokalno } from "./NarudzbeUnosLokalno";
@@ -211,6 +212,8 @@ type MenuSection =
   | "klise-dobavljac"
   | "klise-pregled"
   | "proizvodnja-radni-nalog"
+  | "proizvodnja-pregled-rn-m1"
+  | "proizvodnja-pregled-m1-m2"
   | "racuni-gotovinski"
   | "racuni-virmanski"
   | "racuni-izvjestaj-teren"
@@ -268,6 +271,8 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "klise-dobavljac": "Unos podataka od dobavljača",
   "klise-pregled": "Kliše – pregled",
   "proizvodnja-radni-nalog": "Radni nalog",
+  "proizvodnja-pregled-rn-m1": "Pregled – prenos RN → M1",
+  "proizvodnja-pregled-m1-m2": "Pregled – prenos M1 → M2",
   "racuni-gotovinski": "Gotovinski račun",
   "racuni-virmanski": "Virmanski račun",
   "racuni-izvjestaj-teren": "Izvještaj teren",
@@ -364,6 +369,8 @@ export function Dashboard({
   >(null);
   const [archiveExpanded, setArchiveExpanded] = useState(false);
   const [kliseExpanded, setKliseExpanded] = useState(false);
+  const [proizvodnjaPreglediExpanded, setProizvodnjaPreglediExpanded] =
+    useState(false);
   const [trgovackeKnjigeExpanded, setTrgovackeKnjigeExpanded] =
     useState(false);
   const [izvodiExpanded, setIzvodiExpanded] = useState(false);
@@ -3023,7 +3030,7 @@ export function Dashboard({
                     !!(
                       openMenu === "proizvodnja" ||
                       activeSection?.startsWith("klise-") ||
-                      activeSection === "proizvodnja-radni-nalog"
+                      activeSection?.startsWith("proizvodnja-")
                     ),
                   )}
                   onMouseEnter={() => setHoveredBtn("proizvodnja")}
@@ -3154,6 +3161,69 @@ export function Dashboard({
                           </span>
                           Radni nalog
                         </button>
+
+                        {/* Pregledi toggle */}
+                        <button
+                          onClick={() =>
+                            setProizvodnjaPreglediExpanded((p) => !p)
+                          }
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 dark:text-[#c5bfd8] hover:bg-purple-50 dark:hover:bg-[#2d2648] transition-all"
+                        >
+                          <span className="flex items-center gap-3">
+                            <span className="flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 bg-[#ede8f5] dark:bg-[#312a50]">
+                              <Eye size={13} style={{ color: PRIMARY }} />
+                            </span>
+                            Pregledi
+                          </span>
+                          <ChevronRight
+                            size={14}
+                            className={`transition-transform duration-200 text-gray-400 dark:text-[#5f5878] ${proizvodnjaPreglediExpanded ? "rotate-90" : ""}`}
+                          />
+                        </button>
+
+                        {proizvodnjaPreglediExpanded && (
+                          <div
+                            className="ml-4 pl-3 space-y-0.5 border-l-2"
+                            style={{ borderColor: PRIMARY }}
+                          >
+                            {[
+                              {
+                                key: "proizvodnja-pregled-rn-m1" as MenuSection,
+                                label: "Prenos RN → M1",
+                                icon: <Banknote size={13} />,
+                              },
+                              {
+                                key: "proizvodnja-pregled-m1-m2" as MenuSection,
+                                label: "Prenos M1 → M2",
+                                icon: <Banknote size={13} />,
+                              },
+                            ].map(({ key, label, icon }) => {
+                              const isActive = activeSection === key;
+                              return (
+                                <button
+                                  key={key}
+                                  onClick={() => handleSectionChange(key)}
+                                  className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-all ${
+                                    isActive
+                                      ? "font-bold"
+                                      : "text-gray-600 dark:text-[#9e96b8] hover:bg-purple-50 dark:hover:bg-[#2d2648]"
+                                  }`}
+                                  style={isActive ? { color: PRIMARY } : {}}
+                                >
+                                  <span
+                                    className="flex-shrink-0"
+                                    style={{
+                                      color: isActive ? PRIMARY : "#9ca3af",
+                                    }}
+                                  >
+                                    {icon}
+                                  </span>
+                                  {label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     </div>,
                     document.body,
@@ -3687,6 +3757,10 @@ export function Dashboard({
           {activeSection === "klise-pregled" && <KlisePregled />}
 
           {activeSection === "proizvodnja-radni-nalog" && <RadniNalog />}
+
+          {activeSection === "proizvodnja-pregled-rn-m1" && <PregledRnM1 />}
+
+          {activeSection === "proizvodnja-pregled-m1-m2" && <PregledM1M2 />}
 
           {activeSection === "racuni-gotovinski" && (
             <GotovinskiRacuni
