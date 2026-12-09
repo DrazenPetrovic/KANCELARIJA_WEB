@@ -15,6 +15,7 @@ export interface PrenosM1M2PrintStavka {
   vpc: string;
   vrijednostVpc: string;
   razlika: string;
+  razlikaVpc: string;
 }
 
 export interface PrenosM1M2PrintGrupa {
@@ -25,6 +26,7 @@ export interface PrenosM1M2PrintGrupa {
   vrijednostTransferna: string;
   vrijednostVpc: string;
   razlika: string;
+  razlikaVpc: string;
   stavke: PrenosM1M2PrintStavka[];
 }
 
@@ -41,6 +43,7 @@ interface Props {
     transferna: string;
     vpc: string;
     razlika: string;
+    razlikaVpc: string;
   };
 }
 
@@ -56,7 +59,8 @@ const KOLONE: { naslov: string; right?: boolean }[] = [
   { naslov: "Vrij. transf.", right: true },
   { naslov: "VPC", right: true },
   { naslov: "Vrij. VPC", right: true },
-  { naslov: "Razlika", right: true },
+  { naslov: "Razl. T − P", right: true },
+  { naslov: "Razl. VPC − T", right: true },
 ];
 
 export function PrenosM1M2Template({
@@ -170,6 +174,9 @@ export function PrenosM1M2Template({
                 <td style={{ ...footStyle, textAlign: "right" }}>
                   {ukupno.razlika}
                 </td>
+                <td style={{ ...footStyle, textAlign: "right" }}>
+                  {ukupno.razlikaVpc}
+                </td>
               </tr>
             </tfoot>
           )}
@@ -212,6 +219,7 @@ function GrupaRedovi({ g }: { g: PrenosM1M2PrintGrupa }) {
         <td style={grupaStyle} />
         <td style={{ ...grupaStyle, ...desno }}>{g.vrijednostVpc}</td>
         <td style={{ ...grupaStyle, ...desno }}>{g.razlika}</td>
+        <td style={{ ...grupaStyle, ...desno }}>{g.razlikaVpc}</td>
       </tr>
       {g.stavke.map((s, i) => (
         <tr key={i}>
@@ -232,6 +240,7 @@ function GrupaRedovi({ g }: { g: PrenosM1M2PrintGrupa }) {
           <td style={{ ...cellStyle, ...desno }}>{s.vpc}</td>
           <td style={{ ...cellStyle, ...desno }}>{s.vrijednostVpc}</td>
           <td style={{ ...cellStyle, ...desno }}>{s.razlika}</td>
+          <td style={{ ...cellStyle, ...desno }}>{s.razlikaVpc}</td>
         </tr>
       ))}
     </>

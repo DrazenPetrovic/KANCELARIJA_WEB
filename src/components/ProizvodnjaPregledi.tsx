@@ -313,7 +313,13 @@ export function PregledM1M2() {
       0,
     );
     const vpc = filtrirani.reduce((s, r) => s + r.vrijednost_vpc, 0);
-    return { proizvodna, transferna, vpc, razlika: transferna - proizvodna };
+    return {
+      proizvodna,
+      transferna,
+      vpc,
+      razlika: transferna - proizvodna,
+      razlikaVpc: vpc - transferna,
+    };
   }, [filtrirani]);
 
   // Grupisanje po RN (prenosi bez RN se grupišu po datumu)
@@ -377,6 +383,7 @@ export function PregledM1M2() {
             vrijednostTransferna: fmt(g.transferna),
             vrijednostVpc: fmt(g.vpc),
             razlika: fmt(g.transferna - g.proizvodna),
+            razlikaVpc: fmt(g.vpc - g.transferna),
             stavke: g.stavke.map((r) => ({
               naziv: r.naziv_proizvoda,
               sifra: String(r.sifra_proizvoda),
@@ -389,6 +396,7 @@ export function PregledM1M2() {
               vpc: fmt(r.vpc),
               vrijednostVpc: fmt(r.vrijednost_vpc),
               razlika: fmt(r.vrijednost_transferna - r.vrijednost_proizvodna),
+              razlikaVpc: fmt(r.vrijednost_vpc - r.vrijednost_transferna),
             })),
           }))}
           ukupno={{
@@ -396,6 +404,7 @@ export function PregledM1M2() {
             transferna: fmt(zbir.transferna),
             vpc: fmt(zbir.vpc),
             razlika: fmt(zbir.razlika),
+            razlikaVpc: fmt(zbir.razlikaVpc),
           }}
         />
       ),
@@ -434,6 +443,11 @@ export function PregledM1M2() {
             vrijednost={fmt(zbir.razlika)}
             boja={zbir.razlika < 0 ? "#ef4444" : "#5f8f2a"}
           />
+          <Kartica
+            naziv="Razlika VPC − transferna"
+            vrijednost={fmt(zbir.razlikaVpc)}
+            boja={zbir.razlikaVpc < 0 ? "#ef4444" : "#5f8f2a"}
+          />
         </div>
 
         <div className="flex-1 min-w-0">
@@ -459,14 +473,15 @@ export function PregledM1M2() {
                       <TH right>Vrij. transf.</TH>
                       <TH right>VPC</TH>
                       <TH right>Vrij. VPC</TH>
-                      <TH right>Razlika</TH>
+                      <TH right>Razl. T − P</TH>
+                      <TH right>Razl. VPC − T</TH>
                     </tr>
                   </thead>
                   <tbody>
                     {filtrirani.length === 0 && (
                       <tr>
                         <td
-                          colSpan={12}
+                          colSpan={13}
                           className="px-3 py-8 text-center text-sm text-gray-400 dark:text-[#5f5878]"
                         >
                           Nema prenosa u periodu.
@@ -475,6 +490,7 @@ export function PregledM1M2() {
                     )}
                     {grupe.map((g) => {
                       const razlikaG = g.transferna - g.proizvodna;
+                      const razlikaVpcG = g.vpc - g.transferna;
                       return (
                         <Fragment key={g.kljuc}>
                           {/* Red grupe (RN) — naglašen; proizvodi su uvijek prikazani ispod */}
@@ -510,6 +526,13 @@ export function PregledM1M2() {
                             <TD right bold className={razlikaKlasa(razlikaG)}>
                               {fmt(razlikaG)}
                             </TD>
+                            <TD
+                              right
+                              bold
+                              className={razlikaKlasa(razlikaVpcG)}
+                            >
+                              {fmt(razlikaVpcG)}
+                            </TD>
                           </tr>
                           {g.stavke.map((r) => {
                             const razlika =
@@ -537,6 +560,16 @@ export function PregledM1M2() {
                                 <TD right>{fmt(r.vrijednost_vpc)}</TD>
                                 <TD right className={razlikaKlasa(razlika)}>
                                   {fmt(razlika)}
+                                </TD>
+                                <TD
+                                  right
+                                  className={razlikaKlasa(
+                                    r.vrijednost_vpc - r.vrijednost_transferna,
+                                  )}
+                                >
+                                  {fmt(
+                                    r.vrijednost_vpc - r.vrijednost_transferna,
+                                  )}
                                 </TD>
                               </tr>
                             );
@@ -567,6 +600,13 @@ export function PregledM1M2() {
                         </TD>
                         <TD right bold className={razlikaKlasa(zbir.razlika)}>
                           {fmt(zbir.razlika)}
+                        </TD>
+                        <TD
+                          right
+                          bold
+                          className={razlikaKlasa(zbir.razlikaVpc)}
+                        >
+                          {fmt(zbir.razlikaVpc)}
                         </TD>
                       </tr>
                     </tfoot>
