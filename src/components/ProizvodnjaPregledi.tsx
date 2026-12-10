@@ -11,6 +11,7 @@ const PRIMARY = "#785E9E";
 
 // ── Tipovi ─────────────────────────────────────────────────────────────
 interface PrenosM1M2 {
+  kljuc?: string; // prenos podijeljen po RN: "sifra_tabele-RN"
   sifra_tabele: number;
   sifra_proizvoda: number;
   naziv_proizvoda: string;
@@ -358,8 +359,19 @@ export function PregledM1M2() {
       g.transferna += r.vrijednost_transferna;
       g.vpc += r.vrijednost_vpc;
     }
-    return Array.from(m.values());
+    // svaki RN je posebna grupa: novije prvo, pa veći broj RN
+    return Array.from(m.values()).sort(
+      (a, b) =>
+        b.datum.localeCompare(a.datum) ||
+        (Number(b.rn) || 0) - (Number(a.rn) || 0),
+    );
   }, [filtrirani]);
+
+  // broj stvarnih prenosa (jedan prenos može biti podijeljen na više RN)
+  const brojPrenosa = useMemo(
+    () => new Set(filtrirani.map((r) => r.sifra_tabele)).size,
+    [filtrirani],
+  );
 
   const { openPrint } = usePrint();
   const stampaj = () => {
@@ -374,7 +386,7 @@ export function PregledM1M2() {
           od={od}
           do={doD}
           filter={pretraga.trim() ? `Pretraga: "${pretraga.trim()}"` : ""}
-          brojPrenosa={filtrirani.length}
+          brojPrenosa={brojPrenosa}
           grupe={grupe.map((g) => ({
             datum: formatDatum(g.datum),
             rn: g.rn || "bez RN",
@@ -427,7 +439,7 @@ export function PregledM1M2() {
           <Kartica naziv="Broj RN grupa" vrijednost={String(grupe.length)} />
           <Kartica
             naziv="Broj prenosa"
-            vrijednost={String(filtrirani.length)}
+            vrijednost={String(brojPrenosa)}
           />
           <Kartica
             naziv="Vrijednost po proizvodnoj"
@@ -539,7 +551,7 @@ export function PregledM1M2() {
                               r.vrijednost_transferna - r.vrijednost_proizvodna;
                             return (
                               <tr
-                                key={r.sifra_tabele}
+                                key={r.kljuc ?? r.sifra_tabele}
                                 className="border-b border-gray-100 dark:border-[#2d2648] [&>td]:py-0.5 text-xs hover:bg-purple-50/60 dark:hover:bg-[#2d2648]"
                               >
                                 <TD />

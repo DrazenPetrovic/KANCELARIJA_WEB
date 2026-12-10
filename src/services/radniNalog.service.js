@@ -157,42 +157,50 @@ export const getPregledM1M2 = async (od, doDatuma) => {
       }
 
       const [rnRows] = await connection.query(
-        `SELECT DISTINCT rp.sifra_proizvoda, g.sifra_naloga, g.vreme_naloga
+        `SELECT rp.sifra_proizvoda, g.sifra_naloga, g.vreme_naloga,
+                SUM(rp.kolicina_proizvoda) AS kolicina
            FROM ziralni.radni_nalog_po_proizvod rp
            JOIN ziralni.radni_nalog_gl g ON g.sifra_naloga = rp.sifra_naloga
           WHERE rp.sifra_proizvoda IN (?) AND g.storniran = 0
-            AND g.vreme_naloga < DATE_ADD(?, INTERVAL 1 DAY)`,
+            AND g.vreme_naloga < DATE_ADD(?, INTERVAL 1 DAY)
+          GROUP BY rp.sifra_proizvoda, g.sifra_naloga, g.vreme_naloga`,
         [proizvodi, doDatuma],
       );
       for (const r of rnRows) {
         const lista = rnPoProizvodu.get(r.sifra_proizvoda) ?? [];
-        lista.push({ sifra_naloga: Number(r.sifra_naloga), vreme: r.vreme_naloga });
+        lista.push({
+          sifra_naloga: Number(r.sifra_naloga),
+          vreme: r.vreme_naloga,
+          kolicina: Number(r.kolicina) || 0,
+        });
         rnPoProizvodu.set(r.sifra_proizvoda, lista);
       }
     }
 
     // datumi su stringovi "yyyy-MM-dd HH:mm:ss" (dateStrings), pa se porede kao tekst
-    const brojeviRn = (r) => {
+    const rnZaPrenos = (r) => {
       const od = prethodni.get(r.sifra_tabele) ?? "";
       return (rnPoProizvodu.get(r.sifra_proizvoda) ?? [])
         .filter((x) => x.vreme > od && x.vreme <= r.datum_prebacivanja)
-        .map((x) => x.sifra_naloga)
-        .sort((a, b) => a - b)
-        .join(", ");
+        .sort((a, b) => a.sifra_naloga - b.sifra_naloga);
     };
 
-    const data = rows.map((r) => {
-      const kol = Number(r.kolicina_proizvoda) || 0;
+    // Prenos se dijeli po RN: svaki RN dobija svoju količinu (od najstarijeg,
+    // najviše do prenesene količine); ostatak bez RN ide u poseban red.
+    const zaok = (v) => Math.round(v * 1000) / 1000;
+    const data = rows.flatMap((r) => {
+      const ukupno = Number(r.kolicina_proizvoda) || 0;
       const proizvodna = Number(r.proizvodna_cijena) || 0;
       const transferna = Number(r.transferna_cijena) || 0;
       const vpc = Number(r.vpc) || 0;
-      return {
+      const red = (kljuc, rn, kol) => ({
+        kljuc,
         sifra_tabele: r.sifra_tabele,
         sifra_proizvoda: r.sifra_proizvoda,
         naziv_proizvoda: r.naziv_proizvoda ?? "",
         jm: r.jm ?? "",
         datum_prebacivanja: r.datum_prebacivanja,
-        brojevi_rn: brojeviRn(r),
+        brojevi_rn: rn,
         kolicina: kol,
         proizvodna_cijena: proizvodna,
         transferna_cijena: transferna,
@@ -200,7 +208,20 @@ export const getPregledM1M2 = async (od, doDatuma) => {
         vrijednost_proizvodna: kol * proizvodna,
         vrijednost_transferna: kol * transferna,
         vrijednost_vpc: kol * vpc,
-      };
+      });
+
+      const dijelovi = [];
+      let ostatak = ukupno;
+      for (const x of rnZaPrenos(r)) {
+        if (ostatak <= 0) break;
+        const kol = zaok(Math.min(x.kolicina, ostatak));
+        if (kol <= 0) continue;
+        dijelovi.push(red(`${r.sifra_tabele}-${x.sifra_naloga}`, String(x.sifra_naloga), kol));
+        ostatak = zaok(ostatak - kol);
+      }
+      if (ostatak > 0 || dijelovi.length === 0)
+        dijelovi.push(red(`${r.sifra_tabele}-bez`, "", dijelovi.length ? ostatak : ukupno));
+      return dijelovi;
     });
     return { success: true, data, count: data.length };
   });
