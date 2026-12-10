@@ -20,5 +20,6 @@ router.get(
 );
 router.post("/unos", KalkulacijeController.unosKalkulacije);
 router.post("/storno", KalkulacijeController.stornoKalkulacije);
+router.post("/storno-stavke", KalkulacijeController.stornoStavkiKalkulacije);
 
 export default router;

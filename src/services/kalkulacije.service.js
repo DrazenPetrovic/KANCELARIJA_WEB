@@ -104,6 +104,26 @@ export const stornoKalkulacije = async (sifraKalkulacije) => {
   });
 };
 
+// Storno pojedinačnih stavki — operater unosi dokument dobavljača i
+// stornirane proizvode (ista forma kao unos, bez ZT). JSON je isti kao za
+// unos; procedura upisuje KO (tip 06) sa okrenutim predznacima, skida robu sa
+// lagera i vraća cijena_bez, kao erp.kalkulacija_unos_storno. Vraća red sa
+// storno_kalkulacija, broj_storniranih_stavki, poruka.
+// Vidi docs/kalkulacija_unos_storno_stavke.sql.
+const PROCEDURA_STORNO_STAVKI = "erp.kalkulacija_unos_storno_stavke";
+
+export const stornoStavkiKalkulacije = async (jsonTekst) => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.query(
+      `CALL ${PROCEDURA_STORNO_STAVKI}(?)`,
+      [jsonTekst],
+    );
+    const rezultat =
+      Array.isArray(rows) && Array.isArray(rows[0]) ? rows[0] : [];
+    return rezultat[0] ?? null;
+  });
+};
+
 // Redni broj u KUF-u koji operater upisuje na fakturu dobavljača. Procedura
 // broji q_kalkulacija_gl + q_kuf, pa se poziva tek nakon uspješnog upisa
 // kalkulacije (nova kalkulacija je tada već uračunata). Vraća broj ili null.

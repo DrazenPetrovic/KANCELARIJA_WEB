@@ -191,6 +191,7 @@ type MenuSection =
   | "artikli-nivelacija-pregled"
   | "ulazi-kalkulacija-unos"
   | "ulazi-kalkulacija-storno"
+  | "ulazi-kalkulacija-storno-stavke"
   | "pregledi-racuna"
   | "pregled-kalkulacija"
   | "ugovorene-cijene"
@@ -243,6 +244,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "artikli-nivelacija-pregled": "Pregled nivelacija",
   "ulazi-kalkulacija-unos": "Unos kalkulacija",
   "ulazi-kalkulacija-storno": "Storniranje kalkulacija",
+  "ulazi-kalkulacija-storno-stavke": "Storno stavki kalkulacije",
   "pregledi-racuna": "Pregledi računa",
   "pregled-kalkulacija": "Pregled kalkulacija",
   "ugovorene-cijene": "Ugovorene cijene",
@@ -2195,6 +2197,44 @@ export function Dashboard({
                           </span>
                           Storniranje kalkulacija
                         </button>
+                        <button
+                          onClick={() =>
+                            handleSectionChange("ulazi-kalkulacija-storno-stavke")
+                          }
+                          className={dropdownItemClass(
+                            activeSection === "ulazi-kalkulacija-storno-stavke",
+                          )}
+                          style={
+                            activeSection === "ulazi-kalkulacija-storno-stavke"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${
+                              activeSection === "ulazi-kalkulacija-storno-stavke"
+                                ? ""
+                                : "bg-[#ede8f5] dark:bg-[#312a50]"
+                            }`}
+                            style={
+                              activeSection === "ulazi-kalkulacija-storno-stavke"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <RotateCcw
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection ===
+                                  "ulazi-kalkulacija-storno-stavke"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Storno stavki kalkulacije
+                        </button>
                       </div>
                     </div>,
                     document.body,
@@ -3508,7 +3548,8 @@ export function Dashboard({
           className={`mx-[10px] px-[10px] ${
             activeSection === "racuni-gotovinski"
               ? "pt-[10px] pb-0"
-              : activeSection === "ulazi-kalkulacija-unos"
+              : activeSection === "ulazi-kalkulacija-unos" ||
+                  activeSection === "ulazi-kalkulacija-storno-stavke"
                 ? "pt-[10px] pb-8"
                 : activeSection === "racuni-virmanski"
                 ? "pt-[5px] pb-0"
@@ -3687,6 +3728,9 @@ export function Dashboard({
 
           {activeSection === "ulazi-kalkulacija-unos" && <KalkulacijaUnos />}
           {activeSection === "ulazi-kalkulacija-storno" && <KalkulacijaStorno />}
+          {activeSection === "ulazi-kalkulacija-storno-stavke" && (
+            <KalkulacijaUnos key="storno-stavke" storno />
+          )}
 
           {activeSection === "pregledi-racuna" && <RacuniPregled />}
 

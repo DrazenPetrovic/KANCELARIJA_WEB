@@ -1165,7 +1165,12 @@ function VezaniRacunModal({
   );
 }
 
-export function KalkulacijaUnos() {
+// storno = "Storno stavki kalkulacije": ista forma, ali bez vezanih troškova;
+// operater unosi dokument dobavljača i stornirane proizvode. VPC se ne
+// mijenja (uvijek iz šifarnika), količina ne smije preći stanje, a upis ide
+// na POST /api/kalkulacije/storno-stavke (erp.kalkulacija_unos_storno_stavke
+// — KO, tip 06, roba se skida sa lagera kao kod storna cijele kalkulacije).
+export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
   const [partneri, setPartneri] = useState<Partner[]>([]);
   const [drzave, setDrzave] = useState<Drzava[]>([]);
   const [artikli, setArtikli] = useState<Artikal[]>([]);
@@ -1184,6 +1189,21 @@ export function KalkulacijaUnos() {
   // Kad operater ručno upiše valutu, više se ne preračunava iz datuma.
   const [valutaRucno, setValutaRucno] = useState(false);
   const [vrsta, setVrsta] = useState<VrstaKalkulacije>("sirovina");
+  // Storno: šifra KALK kalkulacije na koju se storno odnosi (ide u
+  // kalkulacija_gl.veza) — samo za praćenje; "" = nije vezano. Original se
+  // NE označava kao storniran, jer nije storniran u potpunosti.
+  const [vezaKalk, setVezaKalk] = useState("");
+  const [kalkulacijeZaVezu, setKalkulacijeZaVezu] = useState<
+    {
+      sifra_kalkulacije: number;
+      datum_kalkulacije: string;
+      sifra_dobavljaca: number;
+      broj_racuna: string | null;
+      ukupno_km: number;
+      vrsta_kalkulacije: string | null;
+      kalkulacija_stornirana: string | number | null;
+    }[]
+  >([]);
 
   // Unos stavke
   const [pretraga, setPretraga] = useState("");
@@ -1237,6 +1257,9 @@ export function KalkulacijaUnos() {
     poruka: string;
     dugme: string;
     akcija: () => void;
+    // Dodatni sadržaj za provjeru (npr. pregled storna) i upozorenje.
+    detalji?: React.ReactNode;
+    upozorenje?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -1324,7 +1347,36 @@ export function KalkulacijaUnos() {
       .catch((err) =>
         setGreska(err instanceof Error ? err.message : "Nepoznata greška"),
       );
+    // Storno: lista kalkulacija za polje "Odnosi se na kalkulaciju".
+    if (storno)
+      dohvati<(typeof kalkulacijeZaVezu)[number]>(
+        "/api/kalkulacije/glavni",
+        "Greška pri učitavanju kalkulacija",
+      )
+        .then(setKalkulacijeZaVezu)
+        .catch((err) =>
+          setGreska(err instanceof Error ? err.message : "Nepoznata greška"),
+        );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Nestornirane KALK kalkulacije izabranog dobavljača, najnovije prve.
+  const ponudjeneZaVezu = useMemo(
+    () =>
+      partner
+        ? kalkulacijeZaVezu
+            .filter(
+              (k) =>
+                (k.vrsta_kalkulacije ?? "").trim().toUpperCase() === "KALK" &&
+                Number(k.kalkulacija_stornirana ?? 0) === 0 &&
+                Number(k.sifra_dobavljaca) === partner.partner_id,
+            )
+            .sort(
+              (a, b) => Number(b.sifra_kalkulacije) - Number(a.sifra_kalkulacije),
+            )
+        : [],
+    [kalkulacijeZaVezu, partner],
+  );
 
   // Partnerova država stiže kao slobodan tekst — prevodi se u šifru preko
   // liste država (isti princip kao u racuniZiralni). Partner bez upisane ili
@@ -1352,9 +1404,14 @@ export function KalkulacijaUnos() {
     return lista.slice(0, 60);
   }, [partneri, partnerPretraga]);
 
+  // Storno: nude se samo artikli sa stanjem — bez robe nema šta da se skine.
   const artikliVrste = useMemo(
-    () => artikli.filter((a) => jeSirovina(a) === (vrsta === "sirovina")),
-    [artikli, vrsta],
+    () =>
+      artikli.filter(
+        (a) =>
+          jeSirovina(a) === (vrsta === "sirovina") && (!storno || imaStanje(a)),
+      ),
+    [artikli, vrsta, storno],
   );
 
   const filtrirani = useMemo(() => {
@@ -1372,7 +1429,9 @@ export function KalkulacijaUnos() {
 
   // VPC robe operater smije mijenjati samo kad artikla nema na stanju; dok
   // ima robe, ostaje VPC iz šifarnika (erp.artikli_pregled_sve).
-  const vpcZakljucana = vrsta === "roba" && !!odabrani && imaStanje(odabrani);
+  // Storno ne mijenja VPC — uvijek ostaje iz šifarnika.
+  const vpcZakljucana =
+    vrsta === "roba" && !!odabrani && (storno || imaStanje(odabrani));
 
   // Ista boja kao izabrano dugme Sirovina/Roba u "Podacima o kalkulaciji".
   const bojaVrste = vrsta === "sirovina" ? SIROVINA_BOJA : PRIMARY;
@@ -1609,6 +1668,13 @@ export function KalkulacijaUnos() {
       kolicinaRef.current?.focus();
       return;
     }
+    if (storno && kol > broj(odabrani.kolicina_proizvoda)) {
+      setGreska(
+        `Storno količina (${formatBroj(kol, 3)}) je veća od stanja na zalihi (${formatBroj(broj(odabrani.kolicina_proizvoda), 3)} ${odabrani.jm ?? ""}).`,
+      );
+      kolicinaRef.current?.focus();
+      return;
+    }
     if (!(cij > 0)) {
       setGreska("Unesite cijenu.");
       cijenaRef.current?.focus();
@@ -1789,6 +1855,7 @@ export function KalkulacijaUnos() {
     setDatumKalkulacije("");
     setDatumValute("");
     setValutaRucno(false);
+    setVezaKalk("");
     setStavke([]);
     setGreska(null);
     ponistiOdabir(false);
@@ -1813,6 +1880,8 @@ export function KalkulacijaUnos() {
     ukupno_rab: ukupnoRabat,
     ukupno_pdv: ukupnoPdv,
     vp_vrednost: ukupnoVp,
+    // Samo storno: KALK na koju se odnosi (-> kalkulacija_gl.veza), 0 = nema.
+    ...(storno ? { veza: Number(vezaKalk) || 0 } : {}),
     stavke: stavke.map((s) => ({
       sifra_proizvoda: s.sifra_proizvoda,
       kolicina: s.kolicina,
@@ -1875,12 +1944,100 @@ export function KalkulacijaUnos() {
           .map((t) => `${t.nazivPartnera}: ${t.nazivVrste}`)
           .join(", ")}) — izmijenite taj račun.`,
       );
-    setPotvrda({
-      naslov: "Zaključenje kalkulacije",
-      poruka: `Zaključiti kalkulaciju po fakturi br. ${brojKalkulacije.trim()} (${stavke.length} stavki)?`,
-      dugme: "Zaključi",
-      akcija: () => void izvrsiZakljucenje(),
-    });
+    setPotvrda(
+      storno
+        ? {
+            naslov: "Provjera prije storna",
+            poruka:
+              "Provjerite podatke. Roba se skida sa lagera, a nabavna cijena se vraća. Akcija se ne može poništiti.",
+            dugme: "Potvrdi storno",
+            akcija: () => void izvrsiStornoStavki(),
+            upozorenje: vezaKalk
+              ? undefined
+              : "Nije izabrana kalkulacija na koju se storno odnosi — storno neće biti vezan ni za jednu kalkulaciju.",
+            detalji: (
+              <div className="rounded-xl bg-[#f4f1f9] dark:bg-[#1c1828] px-3 py-2.5 space-y-2 text-sm text-gray-700 dark:text-[#c5bfd8]">
+                <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                  <span className="text-gray-500 dark:text-[#9e96b8]">Dobavljač:</span>
+                  <b>{partner.naziv}</b>
+                  <span className="text-gray-500 dark:text-[#9e96b8]">Dokument:</span>
+                  <b>
+                    {brojKalkulacije.trim()} ·{" "}
+                    {formatDatumDMY(datumKalkulacije) ?? "–"}
+                  </b>
+                  <span className="text-gray-500 dark:text-[#9e96b8]">Odnosi se na:</span>
+                  <b className={vezaKalk ? "" : "text-amber-600 dark:text-amber-400"}>
+                    {vezaKalk ? `kalkulaciju ${vezaKalk}` : "— nije vezano —"}
+                  </b>
+                </div>
+                <div className="max-h-48 overflow-y-auto border-t border-gray-200 dark:border-[#453a68] pt-1.5 space-y-0.5">
+                  {stavke.map((s) => (
+                    <div key={s.id} className="flex justify-between gap-3">
+                      <span className="truncate">
+                        {s.sifra_proizvoda} – {s.naziv_proizvoda}
+                      </span>
+                      <span className="flex-shrink-0 tabular-nums">
+                        {formatBroj(s.kolicina, 3)} {s.jm} ·{" "}
+                        {formatBroj(vrijednost(s))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between gap-3 border-t border-gray-200 dark:border-[#453a68] pt-1.5 font-bold text-gray-800 dark:text-[#ede9f6]">
+                  <span>Ukupno ({stavke.length} stavki)</span>
+                  <span className="tabular-nums">
+                    {formatBroj(round2(ukupnoOsnovica + ukupnoPdv))}
+                  </span>
+                </div>
+              </div>
+            ),
+          }
+        : {
+            naslov: "Zaključenje kalkulacije",
+            poruka: `Zaključiti kalkulaciju po fakturi br. ${brojKalkulacije.trim()} (${stavke.length} stavki)?`,
+            dugme: "Zaključi",
+            akcija: () => void izvrsiZakljucenje(),
+          },
+    );
+  };
+
+  // Storno stavki — bez KUF modala i bez preuzimanja JSON-a; greška ostaje
+  // na ekranu, a unos se ne briše da se može ispraviti.
+  const izvrsiStornoStavki = async () => {
+    setZakljucivanje(true);
+    setGreska(null);
+    try {
+      const podaci = pripremiPodatke();
+      const res = await fetch(`${API_URL}/api/kalkulacije/storno-stavke`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ podaci_json: uJsonSaDecimalama(podaci) }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(
+          json?.error || `Greška pri storniranju stavki (HTTP ${res.status})`,
+        );
+      }
+      const d = json.data ?? {};
+      ponistiSve();
+      setUspjeh(
+        `Storno je upisan${
+          d.storno_kalkulacija ? ` (storno br. ${d.storno_kalkulacija})` : ""
+        }. Stornirano stavki: ${d.broj_storniranih_stavki ?? stavke.length}.`,
+      );
+      fetch(`${API_URL}/api/artikli/pregled-sve`, { credentials: "include" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => j?.data && setArtikli(j.data))
+        .catch(() => {});
+    } catch (err) {
+      setGreska(
+        `Storno NIJE upisan: ${err instanceof Error ? err.message : "Nepoznata greška"}`,
+      );
+    } finally {
+      setZakljucivanje(false);
+    }
   };
 
   const izvrsiZakljucenje = async () => {
@@ -2003,7 +2160,7 @@ export function KalkulacijaUnos() {
           onMouseDown={() => setPotvrda(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#261f38] border border-gray-100 dark:border-[#2d2648] shadow-2xl p-6 space-y-4"
+            className={`w-full ${potvrda.detalji ? "max-w-xl" : "max-w-md"} rounded-2xl bg-white dark:bg-[#261f38] border border-gray-100 dark:border-[#2d2648] shadow-2xl p-6 space-y-4`}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -2017,6 +2174,13 @@ export function KalkulacijaUnos() {
             <p className="text-sm text-gray-600 dark:text-[#c5bfd8]">
               {potvrda.poruka}
             </p>
+            {potvrda.detalji}
+            {potvrda.upozorenje && (
+              <div className="flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/50 dark:bg-amber-900/20 dark:text-amber-300">
+                <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
+                {potvrda.upozorenje}
+              </div>
+            )}
             <div className="flex justify-end gap-3">
               <button
                 type="button"
@@ -2162,7 +2326,7 @@ export function KalkulacijaUnos() {
       <div className="grid grid-cols-1 xl:grid-cols-[500px_minmax(0,1fr)_minmax(0,1fr)] gap-4">
           {/* Partner */}
           <div
-            className={`${karticaClass} ${nedostajePartner ? nedostajeClass : ""}`}
+            className={`${karticaClass} ${storno ? "!py-4 !space-y-2" : ""} ${nedostajePartner ? nedostajeClass : ""}`}
           >
             <span
               className="text-xs font-bold uppercase tracking-wider"
@@ -2297,23 +2461,34 @@ export function KalkulacijaUnos() {
             )}
           </div>
 
-          {/* Zaglavlje kalkulacije */}
+          {/* Zaglavlje kalkulacije — u stornu nema kartice vezanih troškova,
+              pa zauzima i njeno mjesto. */}
           <div
-            className={`${karticaClass} ${nedostajeZaglavlje ? nedostajeClass : ""}`}
+            className={`${karticaClass} ${storno ? "xl:col-span-2" : ""} ${nedostajeZaglavlje ? nedostajeClass : ""}`}
           >
             <span
               className="text-xs font-bold uppercase tracking-wider"
-              style={{ color: PRIMARY }}
+              style={{ color: storno ? "#ef4444" : PRIMARY }}
             >
-              Podaci o kalkulaciji
+              {storno
+                ? "Storno stavki — podaci sa dokumenta dobavljača"
+                : "Podaci o kalkulaciji"}
             </span>
             {!partner && (
               <p className="text-xs text-gray-500 dark:text-[#9e96b8]">
                 Prvo izaberite partnera.
               </p>
             )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label="Broj fakture" className="sm:col-span-2">
+            {/* Storno: kartica je široka (dvije kolone), pa su broj i datumi u
+                jednom redu, a veza i vrsta u drugom — niži red, pa "Nova
+                stavka" ide više. */}
+            <div
+              className={`grid grid-cols-1 gap-3 ${storno ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
+            >
+              <Field
+                label={storno ? "Broj dokumenta" : "Broj fakture"}
+                className={storno ? "" : "sm:col-span-2"}
+              >
                 <input
                   ref={brojRef}
                   type="text"
@@ -2324,7 +2499,7 @@ export function KalkulacijaUnos() {
                   className={`${inputClass} ${okvir("broj")}`}
                 />
               </Field>
-              <Field label="Datum fakture">
+              <Field label={storno ? "Datum dokumenta" : "Datum fakture"}>
                 <DatumPolje polje="datumKal" okvir={okvir("datumKal")}
                   value={datumKalkulacije}
                   disabled={!partner}
@@ -2342,6 +2517,35 @@ export function KalkulacijaUnos() {
                 />
               </Field>
             </div>
+
+            <div
+              className={
+                storno ? "grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-3" : ""
+              }
+            >
+              {storno && (
+                <Field label="Odnosi se na kalkulaciju (opciono)">
+                  <select
+                    value={vezaKalk}
+                    disabled={!partner}
+                    onChange={(e) => setVezaKalk(e.target.value)}
+                    className={inputClass}
+                  >
+                    <option value="">— nije vezano —</option>
+                    {ponudjeneZaVezu.map((k) => (
+                      <option
+                        key={k.sifra_kalkulacije}
+                        value={k.sifra_kalkulacije}
+                      >
+                        {k.sifra_kalkulacije} · fakt. {k.broj_racuna || "–"} ·{" "}
+                        {formatDatumDMY(String(k.datum_kalkulacije).slice(0, 10)) ??
+                          "–"}{" "}
+                        · {formatBroj(broj(k.ukupno_km))} KM
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
 
             <Field label="Vrsta kalkulacije">
               <div className="grid grid-cols-2 gap-2">
@@ -2372,10 +2576,12 @@ export function KalkulacijaUnos() {
                 ))}
               </div>
             </Field>
+            </div>
           </div>
 
 
-          {/* Vezani troškovi */}
+          {/* Vezani troškovi — ne postoje u stornu stavki */}
+          {!storno && (
           <div className={karticaClass}>
             <div className="flex items-center justify-between gap-3">
               <span
@@ -2511,6 +2717,7 @@ export function KalkulacijaUnos() {
               </>
             )}
           </div>
+          )}
         {/* Nova stavka — iste širine kao partner */}
         <div className="space-y-4 self-start">
           {/* Stavka — pozadina u boji izabrane vrste (dugme Sirovina/Roba) */}
@@ -2770,7 +2977,9 @@ export function KalkulacijaUnos() {
                   {vrsta === "roba" && (
                     <Field
                       label={
-                        vpcZakljucana
+                        storno
+                          ? "VPC — iz šifarnika (storno ne mijenja VPC)"
+                          : vpcZakljucana
                           ? `VPC — zaključana (na stanju ${formatBroj(broj(odabrani.kolicina_proizvoda), 3)} ${odabrani.jm ?? ""})`
                           : "VPC"
                       }
@@ -3046,6 +3255,16 @@ export function KalkulacijaUnos() {
                     {formatBroj(round2(ukupnoOsnovica + ukupnoPdv))}
                   </span>
                 </div>
+                {storno ? (
+                  vrsta === "roba" && (
+                    <div className="pt-1.5 border-t border-gray-200 dark:border-[#453a68] flex justify-between gap-4 text-xs text-gray-500 dark:text-[#9e96b8]">
+                      <span>VP vrijednost</span>
+                      <span className="tabular-nums">
+                        {formatBroj(ukupnoVp)}
+                      </span>
+                    </div>
+                  )
+                ) : (
                 <div className="pt-1.5 border-t border-gray-200 dark:border-[#453a68] space-y-1.5">
                   <div className="flex justify-between gap-4">
                     <span>Vezani troškovi (bez PDV)</span>
@@ -3084,6 +3303,7 @@ export function KalkulacijaUnos() {
                     </div>
                   )}
                 </div>
+                )}
               </div>
           )}
 
@@ -3108,14 +3328,14 @@ export function KalkulacijaUnos() {
               onClick={zakljuci}
               disabled={stavke.length === 0 || zakljucivanje}
               className="flex-[2] flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40"
-              style={{ background: ACCENT }}
+              style={{ background: storno ? "#ef4444" : ACCENT }}
             >
               {zakljucivanje ? (
                 <Loader2 size={15} className="animate-spin" />
               ) : (
                 <CheckCheck size={15} />
               )}
-              Zaključi kalkulaciju
+              {storno ? "Zaključi storno" : "Zaključi kalkulaciju"}
             </button>
           </div>
 
