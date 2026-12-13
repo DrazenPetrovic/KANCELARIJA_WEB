@@ -251,6 +251,10 @@ interface StavkaRacuna {
   // trenutku dodavanja (RacunPodgrupa.obracunava_se_pdv). Kad je false, pdv je
   // uvijek 0 i ESIR-u se šalje oznaka "К" (bez PDV-a) umjesto "Е".
   obracunava_se_pdv: boolean;
+  // Ručno snižen VPC1 — operater je pri potvrdi stavke odlučio da se taj
+  // rabat pamti trajno za kupca (true) ili važi samo za ovaj račun (false).
+  // undefined = cijena nije ručno snižena (VPC ili postojeći dogovoreni rabat).
+  trajniRabat?: boolean;
 }
 
 interface Partner {
@@ -581,6 +585,18 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
   const [dogovorenaCijenaGreska, setDogovorenaCijenaGreska] = useState<
     string | null
   >(null);
+  // Pitanje pri potvrdi stavke sa ručno sniženim VPC1 — trajni rabat za kupca
+  // ili samo za ovaj račun.
+  const [pitanjeRabata, setPitanjeRabata] = useState<{
+    naziv: string;
+    vpc: number;
+    vpc1: number;
+    rabat: number;
+  } | null>(null);
+  // Provjera cijena i rabata prije čuvanja računa (ručni unos i uvoz sa terena).
+  const [provjeraCijena, setProvjeraCijena] = useState<{
+    stampaj: boolean;
+  } | null>(null);
   // Rabati izabranog partnera iz nove tabele (filter "Rabati" u listi artikala).
   const [rabatiPartnera, setRabatiPartnera] = useState<DogovoreniRabat[]>([]);
   // Modal za izmjenu/gašenje rabata — desni klik na artikal uz filter "Rabati".
@@ -1268,6 +1284,77 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
     setPokazuiDropdown(false);
   };
 
+  // Rabat (%) ako je VPC1 ručno snižen ispod kataloškog VPC-a i nije jednak
+  // cijeni po postojećem dogovorenom rabatu kupca; inače null.
+  const rucniRabatZa = (
+    sifraProizvoda: string,
+    vpc: number,
+    vpc1: number,
+  ): number | null => {
+    if (!odabraniPartner || vpc <= 0 || vpc - vpc1 < 0.005) return null;
+    const r = rabatPoArtiklu.get(String(sifraProizvoda));
+    if (r != null && Math.abs(vpc1 - cijenaPoRabatu(vpc, r)) < 0.005)
+      return null;
+    return Math.round(((vpc - vpc1) / vpc) * 10000) / 100;
+  };
+
+  // Upis rabata za stavke koje je operater pri potvrdi označio kao TRAJNE —
+  // vidi erp.artikli_dogovoreni_rabati_unos. Best-effort nakon čuvanja računa.
+  const upisiTrajneRabate = async (
+    partnerId: number,
+    oznacene: { proizvod_id: number; vpc: number; vpc1: number; rabat: number }[],
+  ) => {
+    try {
+      const res = await fetch(`${API_URL}/api/racuni/dogovorene-cijene`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          stavke: oznacene.map((s) => ({
+            partner_id: partnerId,
+            proizvod_id: s.proizvod_id,
+            dogovorena_cijena_vpc: s.vpc1,
+            // Kataloški VPC — rabat se računa u bazi iz (vpc, VPC1).
+            vpc: s.vpc,
+          })),
+        }),
+      });
+      if (!res.ok) {
+        const greskaJson = await res.json().catch(() => null);
+        throw new Error(greskaJson?.error || `HTTP ${res.status}`);
+      }
+      // Ako je isti partner još izabran, osvježi njegove rabate u listi.
+      if (Number(odabraniPartner?.sifra_partnera) === partnerId) {
+        setRabatiPartnera((lista) => {
+          const nova = [...lista];
+          oznacene.forEach((s) => {
+            const i = nova.findIndex(
+              (r) => Number(r.proizvod_id) === s.proizvod_id,
+            );
+            if (i >= 0) {
+              nova[i] = { ...nova[i], rabat_1_proc: s.rabat, aktivno: 1 };
+            } else {
+              nova.push({
+                partner_id: partnerId,
+                proizvod_id: s.proizvod_id,
+                rabat_1_proc: s.rabat,
+                aktivno: 1,
+              } as DogovoreniRabat);
+            }
+          });
+          return nova;
+        });
+      }
+    } catch (e) {
+      console.error("Upis dogovorenih rabata nije uspio:", e);
+      setDogovorenaCijenaGreska(
+        `Račun je sačuvan, ali trajni rabati za ${oznacene.length} stavku/e nisu upisani: ${
+          e instanceof Error ? e.message : "nepoznata greška"
+        }`,
+      );
+    }
+  };
+
   const sacuvajIzmjenuRabata = async () => {
     if (!rabatZaIzmjenu || !odabraniPartner) return;
     const rabat = Number(rabatZaIzmjenu.rabat.replace(",", "."));
@@ -1368,7 +1455,9 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
     setUrejivanjeSifra(s.sifra_proizvoda);
   };
 
-  const handlePotvrdiStavku = () => {
+  // odlukaTrajni — odgovor operatera na pitanje "trajni ili privremeni rabat"
+  // (undefined = još nije pitan).
+  const handlePotvrdiStavku = (odlukaTrajni?: boolean) => {
     if (!artikalZaUnos) return;
     const kol = parseFloat(kolicina.replace(",", "."));
     if (!kol || kol <= 0) return;
@@ -1415,6 +1504,34 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
     // Podgrupa određuje da li se PDV uopšte obračunava na ovaj račun.
     const obracunavaSePdv = odabranaPodgrupa?.obracunava_se_pdv !== 1;
 
+    // Ručno snižen VPC1 — operater mora reći da li je rabat trajan (pamti se
+    // za kupca pri čuvanju računa) ili samo za ovaj račun. Kod izmjene stavke
+    // sa istom cijenom važi već data odluka.
+    const rucniRabat = rucniRabatZa(
+      artikalZaUnos.sifra_proizvoda,
+      vpc,
+      brojVpc1,
+    );
+    let trajniRabat: boolean | undefined = undefined;
+    if (rucniRabat != null) {
+      const ranijaOdluka =
+        postojecaStavka &&
+        Math.abs(postojecaStavka.vpc1 - brojVpc1) < 0.005 &&
+        Math.abs(postojecaStavka.vpc - vpc) < 0.005
+          ? postojecaStavka.trajniRabat
+          : undefined;
+      trajniRabat = odlukaTrajni ?? ranijaOdluka;
+      if (trajniRabat === undefined) {
+        setPitanjeRabata({
+          naziv: artikalZaUnos.naziv_proizvoda,
+          vpc,
+          vpc1: brojVpc1,
+          rabat: rucniRabat,
+        });
+        return;
+      }
+    }
+
     setStavke((prev) => {
       const idx = prev.findIndex(
         (s) => s.sifra_proizvoda === artikalZaUnos.sifra_proizvoda,
@@ -1450,6 +1567,7 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
         nabavna_cijena: nabavnaCijena,
         barkod: artikalZaUnos.barkod ?? "",
         obracunava_se_pdv: obracunavaSePdv,
+        trajniRabat,
       };
       if (idx >= 0) {
         const updated = [...prev];
@@ -2027,57 +2145,25 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
         setSifreTabeleZaStampano([]);
       }
 
-      // Ako je operater ručno promijenio VPC1 (drugačiji od kataloškog VPC-a i
-      // od cijene po postojećem rabatu) za neku stavku, iz te cijene se računa
-      // rabat i pamti u novoj tabeli rabata — vidi
-      // erp.artikli_dogovoreni_rabati_unos. Best-effort, ne blokira već
-      // potvrđeno čuvanje računa.
-      const izmijenjeneCijene = odabraniPartner
-        ? stavke.filter(
-            (s) =>
-              Math.abs(s.vpc1 - s.vpc) >= 0.005 &&
-              !jeDogovorenaCijenaZaStavku(s),
-          )
-        : [];
-      if (izmijenjeneCijene.length > 0 && odabraniPartner) {
-        try {
-          const resDogovoreneCijene = await fetch(
-            `${API_URL}/api/racuni/dogovorene-cijene`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({
-                stavke: izmijenjeneCijene.map((s) => ({
-                  partner_id: odabraniPartner.sifra_partnera,
-                  proizvod_id: Number(s.sifra_proizvoda),
-                  dogovorena_cijena_vpc: Math.round(s.vpc1 * 100) / 100,
-                  // Kataloški VPC — rabat se računa u bazi iz (vpc, VPC1).
-                  vpc: s.vpc,
-                })),
-              }),
-            },
-          );
-          if (!resDogovoreneCijene.ok) {
-            const greskaJson = await resDogovoreneCijene
-              .json()
-              .catch(() => null);
-            throw new Error(
-              greskaJson?.error || `HTTP ${resDogovoreneCijene.status}`,
-            );
-          }
-        } catch (dogovorenaCijenaError) {
-          console.error(
-            "Upis dogovorenih cijena nije uspio:",
-            dogovorenaCijenaError,
-          );
-          setDogovorenaCijenaGreska(
-            `Račun je sačuvan, ali rabati za ${izmijenjeneCijene.length} izmijenjenu/e cijenu/e nisu upisani: ${
-              dogovorenaCijenaError instanceof Error
-                ? dogovorenaCijenaError.message
-                : "nepoznata greška"
-            }`,
-          );
+      // Kao dogovoreni rabat kupca pamte se SAMO stavke koje je operater pri
+      // potvrdi označio kao trajne (pitanje "trajni / samo ovaj račun").
+      // Privremene (akcijske) cijene se ne upisuju.
+      if (odabraniPartner) {
+        const trajne = stavke
+          .filter((s) => s.trajniRabat === true)
+          .map((s) => ({
+            s,
+            rabat: rucniRabatZa(s.sifra_proizvoda, s.vpc, s.vpc1),
+          }))
+          .filter((x) => x.rabat != null)
+          .map(({ s, rabat }) => ({
+            proizvod_id: Number(s.sifra_proizvoda),
+            vpc: s.vpc,
+            vpc1: Math.round(s.vpc1 * 100) / 100,
+            rabat: rabat as number,
+          }));
+        if (trajne.length > 0) {
+          await upisiTrajneRabate(Number(odabraniPartner.sifra_partnera), trajne);
         }
       }
 
@@ -2284,7 +2370,14 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
   // Klik na "Samo sačuvaj"/"Sačuvaj i štampaj" — ako izabrana podgrupa ne
   // obračunava PDV, prvo pita operatera za potvrdu (da zna da se ovaj račun
   // čuva bez PDV-a) i tek nakon potvrde pokreće stvarno čuvanje.
+  // Prvo uvijek ide provjera cijena i rabata (ručni unos i uvoz sa terena),
+  // tek nakon potvrde nastavlja se postojeći tok čuvanja.
   const handleKlikSacuvaj = (stampaj: boolean) => {
+    setProvjeraCijena({ stampaj });
+  };
+
+  const nastaviNakonProvjereCijena = (stampaj: boolean) => {
+    setProvjeraCijena(null);
     if (odabranaPodgrupa?.obracunava_se_pdv === 1) {
       setStampajNakonPotvrde(stampaj);
       setPokazuiPotvrduBezPdv(true);
@@ -4249,6 +4342,247 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
                   style={{ background: PRIMARY }}
                 >
                   Razumijem
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* Pitanje pri potvrdi stavke sa ručno sniženom cijenom — trajni rabat
+          za kupca ili samo za ovaj račun. */}
+      {pitanjeRabata &&
+        ReactDOM.createPortal(
+          <div
+            className="fixed inset-0 z-[10000] flex items-center justify-center"
+            style={{ background: "rgba(0,0,0,0.45)" }}
+          >
+            <div className="bg-white dark:bg-[#261f38] rounded-2xl shadow-2xl border border-gray-100 dark:border-[#2d2648] w-[480px] max-w-[94vw] overflow-hidden">
+              <div className="px-6 py-4" style={{ background: PRIMARY }}>
+                <div className="font-bold text-white text-base">
+                  Povoljnija cijena — trajni ili privremeni rabat?
+                </div>
+                <div className="text-xs text-white/80 mt-0.5">
+                  {pitanjeRabata.naziv}
+                  {odabraniPartner ? ` · ${odabraniPartner.naziv_partnera}` : ""}
+                </div>
+              </div>
+              <div className="px-6 py-5 space-y-3">
+                <div className="flex items-center justify-between text-sm text-gray-600 dark:text-[#c5bfd8]">
+                  <span>VPC (katalog)</span>
+                  <span>{pitanjeRabata.vpc.toFixed(2)} KM</span>
+                </div>
+                <div className="flex items-center justify-between text-sm text-gray-600 dark:text-[#c5bfd8]">
+                  <span>Nova cijena (VPC 1)</span>
+                  <span className="font-semibold text-gray-800 dark:text-[#ede9f6]">
+                    {pitanjeRabata.vpc1.toFixed(2)} KM
+                  </span>
+                </div>
+                <div
+                  className="flex items-center justify-between rounded-xl px-4 py-3"
+                  style={{ background: `${PRIMARY}1f` }}
+                >
+                  <span className="text-sm font-semibold" style={{ color: PRIMARY }}>
+                    Rabat
+                  </span>
+                  <span className="text-2xl font-bold" style={{ color: PRIMARY }}>
+                    {pitanjeRabata.rabat.toFixed(2)}%
+                  </span>
+                </div>
+                {(() => {
+                  const postojeci = artikalZaUnos
+                    ? rabatPoArtiklu.get(String(artikalZaUnos.sifra_proizvoda))
+                    : undefined;
+                  return postojeci != null ? (
+                    <p className="text-xs text-amber-600 dark:text-amber-400">
+                      Kupac već ima dogovoreni rabat {postojeci.toFixed(2)}% na
+                      ovaj proizvod — "Trajno" ga zamjenjuje novim.
+                    </p>
+                  ) : null;
+                })()}
+                <p className="text-xs text-gray-500 dark:text-[#7d7498]">
+                  <b>Trajno</b> — rabat se pamti za kupca i nudi se na svakom
+                  sljedećem računu. <b>Samo ovaj račun</b> — akcija/jednokratno,
+                  ništa se ne pamti.
+                </p>
+              </div>
+              <div className="px-6 pb-5 flex gap-2">
+                <button
+                  onClick={() => setPitanjeRabata(null)}
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 dark:text-[#7d7498] border border-gray-200 dark:border-[#3a3158] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all"
+                >
+                  Nazad
+                </button>
+                <button
+                  autoFocus
+                  onClick={() => {
+                    setPitanjeRabata(null);
+                    handlePotvrdiStavku(false);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110"
+                  style={{ background: "#f59e0b" }}
+                >
+                  Samo ovaj račun
+                </button>
+                <button
+                  onClick={() => {
+                    setPitanjeRabata(null);
+                    handlePotvrdiStavku(true);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110"
+                  style={{ background: PRIMARY }}
+                >
+                  Trajno za kupca
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* Provjera cijena i rabata prije čuvanja računa — za ručni unos i za
+          uvoz sa terena, jer su stari rabati/dogovorene cijene djelimično ugašeni. */}
+      {provjeraCijena &&
+        ReactDOM.createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center"
+            style={{ background: "rgba(0,0,0,0.45)" }}
+          >
+            <div className="bg-white dark:bg-[#261f38] rounded-2xl shadow-2xl border border-gray-100 dark:border-[#2d2648] w-[900px] max-w-[96vw] max-h-[88vh] overflow-hidden flex flex-col">
+              <div
+                className="px-6 py-4 flex items-center gap-3 flex-shrink-0"
+                style={{ background: "#f59e0b" }}
+              >
+                <AlertTriangle size={20} className="text-white flex-shrink-0" />
+                <div>
+                  <div className="font-bold text-white text-base">
+                    Provjerite cijene i rabate prije zaključivanja
+                  </div>
+                  <div className="text-xs text-white/85 mt-0.5">
+                    {odabraniPartner?.naziv_partnera ?? ""} — provjerite da li su
+                    rabati pravilno primijenjeni na svaku stavku.
+                  </div>
+                </div>
+              </div>
+              <div className="overflow-y-auto flex-1 min-h-0">
+                <table className="w-full text-sm">
+                  <thead className="sticky top-0">
+                    <tr
+                      className="bg-[#efeaf6] dark:bg-[#2d2648]"
+                      style={{ color: PRIMARY }}
+                    >
+                      <th className="px-3 py-2 text-left text-xs font-bold uppercase">
+                        Proizvod
+                      </th>
+                      <th className="px-3 py-2 text-right text-xs font-bold uppercase">
+                        Kol.
+                      </th>
+                      <th className="px-3 py-2 text-right text-xs font-bold uppercase">
+                        VPC
+                      </th>
+                      <th className="px-3 py-2 text-right text-xs font-bold uppercase">
+                        Cijena
+                      </th>
+                      <th className="px-3 py-2 text-right text-xs font-bold uppercase">
+                        Rabat
+                      </th>
+                      <th className="px-3 py-2 text-left text-xs font-bold uppercase">
+                        Izvor rabata
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stavke.map((s) => {
+                      const ukupniRabat =
+                        s.vpc > 0
+                          ? Math.round(((s.vpc - s.osnova) / s.vpc) * 10000) / 100
+                          : 0;
+                      const dogovoreni = rabatPoArtiklu.get(
+                        String(s.sifra_proizvoda),
+                      );
+                      const imaDodatne = s.rab2 > 0 || s.rab3 > 0;
+                      let izvor: string;
+                      let boja = "text-gray-500 dark:text-[#a99fc2]";
+                      if (jeDogovorenaCijenaZaStavku(s)) {
+                        izvor = `Dogovoreni rabat kupca${imaDodatne ? " + dodatni rabat" : ""}`;
+                        boja = "text-green-600 dark:text-green-400";
+                      } else if (s.trajniRabat === true) {
+                        izvor = "Novi TRAJNI rabat (pamti se)";
+                        boja = "font-semibold";
+                      } else if (s.trajniRabat === false) {
+                        izvor = "Privremeno — samo ovaj račun";
+                        boja = "text-amber-600 dark:text-amber-400";
+                      } else if (ukupniRabat > 0) {
+                        izvor = "Ručni rabat (VPC 2/3)";
+                        boja = "text-amber-600 dark:text-amber-400";
+                      } else {
+                        izvor = "Bez rabata (VPC)";
+                      }
+                      const neprimijenjen =
+                        dogovoreni != null &&
+                        !jeDogovorenaCijenaZaStavku(s) &&
+                        s.trajniRabat === undefined;
+                      const ispodNabavne =
+                        s.nabavna_cijena > 0 && s.osnova < s.nabavna_cijena;
+                      return (
+                        <tr
+                          key={s.sifra_proizvoda}
+                          className={`border-t border-gray-100 dark:border-[#2d2648] ${
+                            neprimijenjen || ispodNabavne
+                              ? "bg-red-50/70 dark:bg-red-500/[0.08]"
+                              : ""
+                          }`}
+                        >
+                          <td className="px-3 py-1.5 text-gray-700 dark:text-[#c5bfd8]">
+                            {s.naziv_proizvoda}
+                          </td>
+                          <td className="px-3 py-1.5 text-right text-gray-600 dark:text-[#c5bfd8] whitespace-nowrap">
+                            {s.kolicina} {s.jm}
+                          </td>
+                          <td className="px-3 py-1.5 text-right text-gray-500 dark:text-[#a99fc2]">
+                            {s.vpc.toFixed(2)}
+                          </td>
+                          <td className="px-3 py-1.5 text-right font-semibold text-gray-800 dark:text-[#ede9f6]">
+                            {s.osnova.toFixed(2)}
+                          </td>
+                          <td
+                            className="px-3 py-1.5 text-right font-semibold"
+                            style={{ color: ukupniRabat > 0 ? PRIMARY : undefined }}
+                          >
+                            {ukupniRabat > 0 ? `${ukupniRabat.toFixed(2)}%` : "–"}
+                          </td>
+                          <td className={`px-3 py-1.5 text-xs ${boja}`}>
+                            {izvor}
+                            {neprimijenjen && (
+                              <div className="text-red-600 dark:text-red-400 font-semibold">
+                                Kupac ima dogovoreni rabat {dogovoreni.toFixed(2)}% — nije primijenjen!
+                              </div>
+                            )}
+                            {ispodNabavne && (
+                              <div className="text-red-600 dark:text-red-400 font-semibold">
+                                Ispod nabavne ({s.nabavna_cijena.toFixed(2)})
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-6 py-4 flex justify-end gap-2 flex-shrink-0 border-t border-gray-100 dark:border-[#2d2648]">
+                <button
+                  onClick={() => setProvjeraCijena(null)}
+                  className="px-4 py-2 rounded-xl text-sm font-medium text-gray-500 dark:text-[#7d7498] border border-gray-200 dark:border-[#3a3158] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all"
+                >
+                  Nazad na stavke
+                </button>
+                <button
+                  onClick={() => nastaviNakonProvjereCijena(provjeraCijena.stampaj)}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110"
+                  style={{ background: PRIMARY }}
+                >
+                  Cijene su provjerene — sačuvaj
                 </button>
               </div>
             </div>
