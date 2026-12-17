@@ -98,18 +98,16 @@ function RekapStavka({
 }) {
   return (
     <div
-      className="flex items-center gap-2 px-3 py-1.5 rounded-xl flex-1 min-w-[110px]"
+      className="flex items-center gap-1.5 px-2 py-1 rounded-lg"
       style={{ background: `${boja}14` }}
     >
       <div style={{ color: boja }}>{icon}</div>
-      <div className="leading-tight min-w-0">
-        <div className="text-sm font-bold text-gray-800 dark:text-[#ede9f6]">
-          {broj}
-        </div>
-        <div className="text-[10px] text-gray-400 dark:text-[#5f5878] whitespace-nowrap">
-          {naziv}
-        </div>
-      </div>
+      <span className="text-xs font-bold text-gray-800 dark:text-[#ede9f6]">
+        {broj}
+      </span>
+      <span className="text-[10px] text-gray-400 dark:text-[#5f5878] whitespace-nowrap">
+        {naziv}
+      </span>
     </div>
   );
 }
@@ -340,38 +338,10 @@ export function KarticaProizvoda({
 
   return (
     <div className="space-y-4">
-      {/* Naslov */}
-      <div className="relative flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50] flex-shrink-0">
-          <Package size={20} style={{ color: PRIMARY }} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">
-            Kartica proizvoda
-          </h2>
-          <p className="text-xs text-gray-400 dark:text-[#5f5878]">
-            Pregled ulaza, izlaza i stanja zaliha po proizvodu
-          </p>
-        </div>
-
-        {/* Naziv/šifra/JM odabranog proizvoda — centrirano na sredini ekrana, u ravnini naslova */}
-        {odabraniProizvod && (
-          <div className="hidden lg:block absolute left-1/2 -translate-x-1/2 text-center max-w-[45%] pointer-events-none">
-            <div className="text-2xl font-bold text-gray-800 dark:text-[#ede9f6] truncate">
-              {odabraniProizvod.naziv_proizvoda}
-            </div>
-            <div className="text-xs text-gray-400 dark:text-[#5f5878]">
-              Šifra: {odabraniProizvod.sifra_proizvoda}
-              {odabraniProizvod.jm ? ` · ${odabraniProizvod.jm}` : ""}
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Filteri + rekapitulacija */}
       <div className="flex flex-col lg:flex-row gap-3 items-stretch">
         {/* Pretraga proizvoda — kompaktno, jedan red */}
-        <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-2.5 w-full lg:w-[40%] flex-shrink-0">
+        <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-2.5 w-full lg:w-[36%] flex-shrink-0">
           <div className="flex items-center gap-2">
             <div ref={searchRef} className="relative flex-1 min-w-0">
               {proizvodiLoading ? (
@@ -494,23 +464,39 @@ export function KarticaProizvoda({
           </div>
         </div>
 
-        {/* Rekapitulacija */}
+        {/* Naziv/šifra/JM odabranog proizvoda */}
+        {odabraniProizvod && (
+          <div className="hidden lg:flex flex-1 min-w-0 flex-col justify-center px-2">
+            <div
+              className="text-2xl leading-tight font-bold text-gray-800 dark:text-[#ede9f6] truncate"
+              title={odabraniProizvod.naziv_proizvoda}
+            >
+              {odabraniProizvod.naziv_proizvoda}
+            </div>
+            <div className="text-xs text-gray-400 dark:text-[#5f5878]">
+              Šifra: {odabraniProizvod.sifra_proizvoda}
+              {odabraniProizvod.jm ? ` · ${odabraniProizvod.jm}` : ""}
+            </div>
+          </div>
+        )}
+
+        {/* Rekapitulacija — sporedni podaci, sitno na kraju reda */}
         {stavke && stavke.length > 0 && (
-          <div className="flex-1 bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-2.5 flex items-center gap-2 flex-wrap">
+          <div className="flex-shrink-0 lg:ml-auto flex items-center gap-1.5 flex-wrap">
             <RekapStavka
-              icon={<Receipt size={15} />}
+              icon={<Receipt size={12} />}
               broj={brojRacuna}
               naziv="Računa"
               boja={PRIMARY}
             />
             <RekapStavka
-              icon={<Undo2 size={15} />}
+              icon={<Undo2 size={12} />}
               broj={brojStorno}
               naziv="Storno"
               boja="#ef4444"
             />
             <RekapStavka
-              icon={<TrendingUp size={15} />}
+              icon={<TrendingUp size={12} />}
               broj={brojUlaza}
               naziv="Ulaza robe"
               boja={ACCENT}
@@ -573,9 +559,14 @@ export function KarticaProizvoda({
             // mjesta. Na manjim/užim monitorima (čak i lg, 1024-1279px) pada
             // nazad na najosnovniji prikaz — jednostavno naslagano ispod
             // tabele, bez preklapanja.
-            <div className="relative flex flex-col gap-4 xl:block">
+            //
+            // Bočni paneli su vezani za ivice tabele: razmak je 2% širine
+            // ekrana (2cqw), a 102.5% uračunava scale-105 tabele. Širina im se
+            // prilagođava slobodnom prostoru pored tabele (najviše 16rem).
+            <div className="[container-type:inline-size]">
+            <div className="flex flex-col gap-4 xl:block xl:relative xl:w-fit xl:max-w-[calc(100%-18rem)] xl:mx-auto">
               {/* Tabela — širina prati sadržaj (bez razvlačenja kolona), centrirano u odnosu na cijeli ekran */}
-              <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden w-fit max-w-full xl:max-w-[calc(100%-18rem)] mx-auto origin-top scale-105">
+              <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden w-fit max-w-full mx-auto origin-top scale-105">
                 <div className="overflow-x-auto">
                   <table className="table-auto">
                     <thead>
@@ -723,8 +714,8 @@ export function KarticaProizvoda({
                 </div>
               </div>
 
-              {/* Statistika — vertikalno, apsolutno pozicionirana gore lijevo (xl+), da tabela ostane centrirana prema cijelom ekranu */}
-              <div className="flex flex-col gap-3 w-full xl:w-64 flex-shrink-0 mt-4 xl:mt-[5%] xl:absolute xl:top-0 xl:left-[3%] origin-top-left xl:scale-90">
+              {/* Statistika — vertikalno, lijevo od tabele (xl+), 2% od njene lijeve ivice; tabela ostaje centrirana prema cijelom ekranu */}
+              <div className="flex flex-col gap-3 w-full xl:w-[clamp(150px,calc((100cqw_-_105%)_/_2_-_2cqw),16rem)] flex-shrink-0 mt-4 xl:mt-[5cqw] xl:absolute xl:top-0 xl:right-[calc(102.5%_+_2cqw)]">
                 <div
                   className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
                   style={{ background: PRIMARY }}
@@ -758,10 +749,9 @@ export function KarticaProizvoda({
                 />
               </div>
 
-              {/* Nabavna cijena, VPC i njihovi saldo iznosi — desno, na istoj
-                  udaljenosti od desne ivice tabele koliko je lijeva statistika
-                  od lijeve ivice, i na istoj visini (isti mt kao lijevo) */}
-              <div className="flex flex-col gap-3 w-full xl:w-64 flex-shrink-0 mt-4 xl:mt-[5%] xl:absolute xl:top-0 xl:right-[3%]">
+              {/* Nabavna cijena, VPC i njihovi saldo iznosi — desno od
+                  tabele, na istom razmaku (2%) i istoj visini kao lijevo */}
+              <div className="flex flex-col gap-3 w-full xl:w-[clamp(150px,calc((100cqw_-_105%)_/_2_-_2cqw),16rem)] flex-shrink-0 mt-4 xl:mt-[5cqw] xl:absolute xl:top-0 xl:left-[calc(102.5%_+_2cqw)]">
                 <div
                   className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
                   style={{ background: PRIMARY }}
@@ -795,6 +785,7 @@ export function KarticaProizvoda({
                   prazno={saldoProdajni === 0}
                 />
               </div>
+            </div>
             </div>
           )}
         </>

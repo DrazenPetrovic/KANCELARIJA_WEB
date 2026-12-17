@@ -6,7 +6,6 @@ import {
   Plus,
   Save,
   Search,
-  Tags,
   Trash2,
   X,
 } from "lucide-react";
@@ -48,6 +47,16 @@ interface StavkaNivelacije {
 // nivelacija robe (nivelacija_robe = 1) ili proizvoda (0) — ne miješaju se.
 type VrstaNivelacije = "roba" | "proizvodi";
 
+// Iste boje kao brzi filteri u NivelacijePregled.
+const VRSTE_NIVELACIJE: {
+  kod: VrstaNivelacije;
+  naziv: string;
+  boja: string;
+}[] = [
+  { kod: "roba", naziv: "Roba", boja: ACCENT },
+  { kod: "proizvodi", naziv: "Proizvodi", boja: "#E0913A" },
+];
+
 const inputClass =
   "w-full px-3 py-2.5 text-sm border border-gray-200 dark:border-[#3a3158] rounded-xl focus:outline-none focus:border-[#785E9E] bg-white dark:bg-[#1c1828] text-gray-800 dark:text-[#ede9f6]";
 const labelClass =
@@ -69,9 +78,7 @@ const formatBroj = (v: number, decimale = 2) =>
 const p2 = (n: number) => String(n).padStart(2, "0");
 
 // Datum nivelacije je uvijek trenutno vrijeme — operater ga ne mijenja.
-// Prikaz: dd.MM.yyyy HH:mm (24h); u proceduru ide yyyy-MM-dd HH:mm:ss.
-const datumZaPrikaz = (d: Date) =>
-  `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+// U proceduru ide yyyy-MM-dd HH:mm:ss.
 const datumZaBazu = (d: Date) =>
   `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
 
@@ -136,7 +143,6 @@ export function NivelacijaUnos() {
   const [artikli, setArtikli] = useState<Artikal[]>([]);
   const [ucitavanje, setUcitavanje] = useState(true);
 
-  const [sada, setSada] = useState(() => new Date());
   const [vrsta, setVrsta] = useState<VrstaNivelacije>("roba");
 
   const [pretraga, setPretraga] = useState("");
@@ -174,11 +180,6 @@ export function NivelacijaUnos() {
 
   useEffect(() => {
     void ucitajArtikle();
-  }, []);
-
-  useEffect(() => {
-    const t = setInterval(() => setSada(new Date()), 1000);
-    return () => clearInterval(t);
   }, []);
 
   const artikliVrste = useMemo(
@@ -353,54 +354,51 @@ export function NivelacijaUnos() {
     }
   };
 
+  const promijeniVrstu = (nova: VrstaNivelacije) => {
+    if (nova === vrsta) return;
+    if (
+      stavke.length > 0 &&
+      !window.confirm(
+        "Promjena vrste nivelacije briše sve unesene stavke. Nastaviti?",
+      )
+    )
+      return;
+    setVrsta(nova);
+    setStavke([]);
+    ponistiOdabir();
+  };
+
   return (
     <div className="space-y-4">
-      {/* Naslov */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]">
-          <Tags size={20} style={{ color: PRIMARY }} />
-        </div>
-        <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">
-          Unos nivelacije
-        </h2>
-      </div>
-
       <div className="flex flex-col xl:flex-row gap-4 items-start justify-center">
       {/* Lijevo: unos */}
       <div className="w-full xl:w-[460px] flex-shrink-0 space-y-4">
 
       {/* Zaglavlje */}
       <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-5 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Datum nivelacije">
-            <input
-              type="text"
-              value={datumZaPrikaz(sada)}
-              readOnly
-              tabIndex={-1}
-              className={`${inputClass} cursor-default tabular-nums bg-gray-50 dark:bg-[#231d33]`}
-            />
-          </Field>
+        <div>
           <Field label="Vrsta nivelacije">
-            <select
-              value={vrsta}
-              onChange={(e) => {
-                if (
-                  stavke.length > 0 &&
-                  !window.confirm(
-                    "Promjena vrste nivelacije briše sve unesene stavke. Nastaviti?",
-                  )
-                )
-                  return;
-                setVrsta(e.target.value as VrstaNivelacije);
-                setStavke([]);
-                ponistiOdabir();
-              }}
-              className={inputClass}
-            >
-              <option value="roba">Nivelacija robe</option>
-              <option value="proizvodi">Nivelacija proizvoda</option>
-            </select>
+            <div className="flex gap-2">
+              {VRSTE_NIVELACIJE.map((v) => {
+                const aktivan = vrsta === v.kod;
+                return (
+                  <button
+                    key={v.kod}
+                    type="button"
+                    aria-pressed={aktivan}
+                    onClick={() => promijeniVrstu(v.kod)}
+                    className={`flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold border transition-all ${aktivan ? "text-white" : "bg-white dark:bg-[#1e1a2d] border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:border-[#785E9E]"}`}
+                    style={
+                      aktivan
+                        ? { background: v.boja, borderColor: v.boja }
+                        : undefined
+                    }
+                  >
+                    {v.naziv}
+                  </button>
+                );
+              })}
+            </div>
           </Field>
         </div>
       </div>

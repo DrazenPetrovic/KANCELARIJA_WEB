@@ -12,6 +12,8 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
 const ACCENT = "#8FC74A";
+// Boja hedera kad je bar jedna podgrupa isključena (isto kao PoslovanjeMjesecno).
+const FILTER_BOJA = "#D9822B";
 
 // Isti izgled kao StatTile u KarticaProizvoda.tsx.
 function StatTile({
@@ -111,13 +113,15 @@ const formatDatumDMY = (v: string | undefined | null): string | null => {
 const TH = ({
   children,
   right,
+  boja = PRIMARY,
 }: {
   children: React.ReactNode;
   right?: boolean;
+  boja?: string;
 }) => (
   <th
     className={`px-2 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
-    style={{ background: PRIMARY }}
+    style={{ background: boja }}
   >
     {children}
   </th>
@@ -185,6 +189,18 @@ export function PoslovanjeDnevno() {
   const [greska, setGreska] = useState<string | null>(null);
   const [podgrupe, setPodgrupe] = useState<RacunPodgrupa[]>([]);
   const [podgrupaFilter, setPodgrupaFilter] = useState("");
+  // Podgrupe isključene u listi desno — ne prikazuju se i ne sabiraju.
+  const [iskljucene, setIskljucene] = useState<Set<number>>(new Set());
+
+  const hederBoja = iskljucene.size > 0 ? FILTER_BOJA : PRIMARY;
+
+  const prebaciPodgrupu = (sifra: number) =>
+    setIskljucene((prev) => {
+      const s = new Set(prev);
+      if (s.has(sifra)) s.delete(sifra);
+      else s.add(sifra);
+      return s;
+    });
 
   const ucitaj = () => {
     if (!datumOd || !datumDo) return;
@@ -210,7 +226,13 @@ export function PoslovanjeDnevno() {
   useEffect(() => {
     fetch(`${API_URL}/api/racuni/podgrupe`, { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((json) => setPodgrupe(json?.data ?? []))
+      .then((json) =>
+        setPodgrupe(
+          [...((json?.data ?? []) as RacunPodgrupa[])].sort(
+            (a, b) => Number(a.sifra_podgrupe) - Number(b.sifra_podgrupe),
+          ),
+        ),
+      )
       .catch(() => {});
   }, []);
 
@@ -243,10 +265,13 @@ export function PoslovanjeDnevno() {
 
   const filtrirani = useMemo(
     () =>
-      podgrupaFilter === ""
-        ? redovi
-        : redovi.filter((r) => String(r.vrsta_racuna_pod) === podgrupaFilter),
-    [redovi, podgrupaFilter],
+      redovi.filter(
+        (r) =>
+          (podgrupaFilter === "" ||
+            String(r.vrsta_racuna_pod) === podgrupaFilter) &&
+          !iskljucene.has(Number(r.vrsta_racuna_pod ?? 0)),
+      ),
+    [redovi, podgrupaFilter, iskljucene],
   );
 
   const zbir = useMemo(() => {
@@ -335,14 +360,14 @@ export function PoslovanjeDnevno() {
               <table className="table-auto text-sm">
                 <thead>
                   <tr>
-                    <TH>Partner</TH>
-                    <TH>Broj računa</TH>
-                    <TH>Datum</TH>
-                    <TH right>Vrijednost</TH>
-                    <TH right>Rabat</TH>
-                    <TH right>Osnovica</TH>
-                    <TH right>PDV</TH>
-                    <TH right>Ukupno</TH>
+                    <TH boja={hederBoja}>Partner</TH>
+                    <TH boja={hederBoja}>Broj računa</TH>
+                    <TH boja={hederBoja}>Datum</TH>
+                    <TH right boja={hederBoja}>Vrijednost</TH>
+                    <TH right boja={hederBoja}>Rabat</TH>
+                    <TH right boja={hederBoja}>Osnovica</TH>
+                    <TH right boja={hederBoja}>PDV</TH>
+                    <TH right boja={hederBoja}>Ukupno</TH>
                   </tr>
                 </thead>
                 <tbody>
@@ -412,7 +437,7 @@ export function PoslovanjeDnevno() {
           <div className="flex flex-col gap-3 w-full xl:w-64 flex-shrink-0 mt-4 xl:mt-[5%] xl:absolute xl:top-0 xl:left-[3%] origin-top-left xl:scale-90">
             <div
               className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
-              style={{ background: PRIMARY }}
+              style={{ background: hederBoja }}
             >
               Rekapitulacija
             </div>
@@ -446,6 +471,45 @@ export function PoslovanjeDnevno() {
               naziv={`Ukupno (${filtrirani.length} računa)`}
               boja={ACCENT}
             />
+          </div>
+
+          {/* Podgrupe računa — gore desno, u visini vrha tabele (xl+) */}
+          <div className="flex flex-col gap-3 w-full xl:w-64 flex-shrink-0 xl:absolute xl:top-0 xl:right-[3%] origin-top-right xl:scale-90">
+            <div
+              className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
+              style={{ background: hederBoja }}
+            >
+              Podgrupe računa
+            </div>
+            <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm py-2">
+              {podgrupe.length === 0 ? (
+                <div className="px-4 py-3 text-sm text-gray-400 dark:text-[#5f5878]">
+                  Nema podgrupa.
+                </div>
+              ) : (
+                podgrupe.map((p) => {
+                  const sifra = Number(p.sifra_podgrupe);
+                  return (
+                    <label
+                      key={sifra}
+                      className="flex items-center gap-2.5 px-4 py-1.5 cursor-pointer hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d] text-sm text-gray-700 dark:text-[#c5bfd8]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={!iskljucene.has(sifra)}
+                        onChange={() => prebaciPodgrupu(sifra)}
+                        className="w-4 h-4 cursor-pointer"
+                        style={{ accentColor: PRIMARY }}
+                      />
+                      <span className="truncate">{p.opis_podgrupe}</span>
+                      <span className="ml-auto text-xs text-gray-400 dark:text-[#5f5878]">
+                        {sifra}
+                      </span>
+                    </label>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}
