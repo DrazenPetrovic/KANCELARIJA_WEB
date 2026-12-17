@@ -372,7 +372,7 @@ export function NivelacijaUnos() {
     <div className="space-y-4">
       <div className="flex flex-col xl:flex-row gap-4 items-start justify-center">
       {/* Lijevo: unos */}
-      <div className="w-full xl:w-[460px] flex-shrink-0 space-y-4">
+      <div className="w-full xl:w-[572px] flex-shrink-0 space-y-4">
 
       {/* Zaglavlje */}
       <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm p-5 space-y-3">
