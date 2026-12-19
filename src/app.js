@@ -32,6 +32,7 @@ import poslovanjeRoutes from "./routes/poslovanje.routes.js";
 import radniNalogRoutes from "./routes/radniNalog.routes.js";
 import iosRoutes from "./routes/ios.routes.js";
 import troskoviRoutes from "./routes/troskovi.routes.js";
+import rucRoutes from "./routes/ruc.routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -78,6 +79,7 @@ export const createApp = () => {
   app.use("/api/radni-nalog", radniNalogRoutes);
   app.use("/api/ios", iosRoutes);
   app.use("/api/troskovi", troskoviRoutes);
+  app.use("/api/ruc", rucRoutes);
 
   // Serviranje frontenda u produkciji
   if (env.NODE_ENV === "production") {

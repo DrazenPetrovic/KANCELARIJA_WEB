@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   ChevronRight,
   Landmark,
   Loader2,
@@ -115,41 +114,32 @@ export function IzvodiUnos() {
 
   return (
     <div className="space-y-4">
-      {/* Naslov */}
-      <div className="flex items-center gap-3">
-        {izabrani && (
+      {/* Naslov — samo na izboru izvoda; na unosu su podaci o banci u
+          sažetku izvoda. */}
+      {!izabrani && (
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]">
+            <Wallet size={20} style={{ color: PRIMARY }} />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">
+              Unos uplata / isplata
+            </h2>
+            <p className="text-xs text-gray-400 dark:text-[#5f5878]">
+              Izaberite otvoren izvod na koji unosite stavke
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => setIzabraniRedniBroj(null)}
-            title="Nazad na izbor izvoda"
-            className="w-10 h-10 rounded-xl flex items-center justify-center border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all"
+            onClick={() => void ucitaj()}
+            disabled={loading}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all disabled:opacity-50"
           >
-            <ArrowLeft size={18} />
+            <RotateCcw size={12} className={loading ? "animate-spin" : ""} />
+            Osvježi
           </button>
-        )}
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ede8f5] dark:bg-[#312a50]">
-          <Wallet size={20} style={{ color: PRIMARY }} />
         </div>
-        <div className="flex-1">
-          <h2 className="text-xl font-bold text-gray-800 dark:text-[#ede9f6]">
-            Unos uplata / isplata
-          </h2>
-          <p className="text-xs text-gray-400 dark:text-[#5f5878]">
-            {izabrani
-              ? `${izabrani.naziv_banke ?? `Banka #${izabrani.sifra_banke}`} · Izvod #${izabrani.sifra_izvoda}`
-              : "Izaberite otvoren izvod na koji unosite stavke"}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void ucitaj()}
-          disabled={loading}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all disabled:opacity-50"
-        >
-          <RotateCcw size={12} className={loading ? "animate-spin" : ""} />
-          Osvježi
-        </button>
-      </div>
+      )}
 
       {loading && izvodi.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-16">
@@ -260,6 +250,30 @@ export function IzvodiUnos() {
         <div className="space-y-4">
           {/* Sažetak izvoda */}
           <div className="flex flex-wrap gap-3">
+            {/* Banka i izvod */}
+            <div className="flex-[1.6] min-w-[240px] flex items-center gap-3 bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm px-4 py-3">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#ede8f5] dark:bg-[#312a50]">
+                <Landmark size={17} style={{ color: PRIMARY }} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-gray-800 dark:text-[#ede9f6] truncate">
+                  {izabrani.naziv_banke ?? `Banka #${izabrani.sifra_banke}`}
+                </div>
+                <div className="text-xs text-gray-400 dark:text-[#5f5878]">
+                  Izvod #{izabrani.sifra_izvoda} ·{" "}
+                  {formatDatum(izabrani.datum_izvoda)}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void ucitaj()}
+                disabled={loading}
+                title="Osvježi"
+                className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-[#3a3158] text-gray-500 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648] transition-all disabled:opacity-50"
+              >
+                <RotateCcw size={13} className={loading ? "animate-spin" : ""} />
+              </button>
+            </div>
             {[
               { naziv: "Početno stanje", v: izabrani.pocetno_stanje, boja: undefined },
               { naziv: "Uplate", v: totali(izabrani).uplate, boja: ACCENT },

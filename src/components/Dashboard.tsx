@@ -41,6 +41,7 @@ import { PoslovanjeMjesecno } from "./PoslovanjeMjesecno";
 import { Kuf } from "./Kuf";
 import { IosPartnera } from "./IosPartnera";
 import { IosPregled } from "./IosPregled";
+import { RucPoRacunima } from "./RucPoRacunima";
 import { KalkulacijePregled } from "./KalkulacijePregled";
 import { KalkulacijaUnos } from "./KalkulacijaUnos";
 import { TroskoviUnos } from "./TroskoviUnos";
@@ -230,6 +231,7 @@ type MenuSection =
   | "analitika-poslovanje-mjesecno"
   | "analitika-ios"
   | "analitika-ios-pregled"
+  | "analitika-ruc-po-racunima"
   | null;
 
 const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
@@ -291,6 +293,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "analitika-poslovanje-mjesecno": "Poslovanje – mjesečno",
   "analitika-ios": "Izvod otvorenih stavki (IOS)",
   "analitika-ios-pregled": "IOS – pregled",
+  "analitika-ruc-po-racunima": "RUC – po računima",
 };
 
 export function Dashboard({
@@ -383,6 +386,7 @@ export function Dashboard({
   const [nivelacijaExpanded, setNivelacijaExpanded] = useState(false);
   const [blagajnaExpanded, setBlagajnaExpanded] = useState(false);
   const [poslovanjeExpanded, setPoslovanjeExpanded] = useState(false);
+  const [rucExpanded, setRucExpanded] = useState(false);
   const [dropPos, setDropPos] = useState({ top: 0, left: 0 });
   const [hoveredBtn, setHoveredBtn] = useState<
     | "file"
@@ -718,7 +722,10 @@ export function Dashboard({
       setBlagajnaExpanded(false);
       setTrgovackeKnjigeExpanded(false);
     }
-    if (menu !== "analitika") setPoslovanjeExpanded(false);
+    if (menu !== "analitika") {
+      setPoslovanjeExpanded(false);
+      setRucExpanded(false);
+    }
   };
 
   const handleSectionChange = (section: MenuSection) => {
@@ -731,6 +738,7 @@ export function Dashboard({
     setBlagajnaExpanded(false);
     setTrgovackeKnjigeExpanded(false);
     setPoslovanjeExpanded(false);
+    setRucExpanded(false);
   };
 
   const navBtnStyle = (
@@ -3612,6 +3620,63 @@ export function Dashboard({
                             ))}
                           </div>
                         )}
+
+                        {/* RUC toggle */}
+                        <button
+                          onClick={() => setRucExpanded((p) => !p)}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 dark:text-[#c5bfd8] hover:bg-purple-50 dark:hover:bg-[#2d2648] transition-all"
+                        >
+                          <span className="flex items-center gap-3">
+                            <span className="flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 bg-[#ede8f5] dark:bg-[#312a50]">
+                              <BarChart2 size={13} style={{ color: PRIMARY }} />
+                            </span>
+                            RUC
+                          </span>
+                          <ChevronRight
+                            size={14}
+                            className={`transition-transform duration-200 text-gray-400 dark:text-[#5f5878] ${rucExpanded ? "rotate-90" : ""}`}
+                          />
+                        </button>
+
+                        {rucExpanded && (
+                          <div
+                            className="ml-4 pl-3 space-y-0.5 border-l-2"
+                            style={{ borderColor: PRIMARY }}
+                          >
+                            {(
+                              [
+                                ["analitika-ruc-po-racunima", "Po računima"],
+                              ] as const
+                            ).map(([sekcija, naziv]) => (
+                              <button
+                                key={sekcija}
+                                onClick={() => handleSectionChange(sekcija)}
+                                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-all ${
+                                  activeSection === sekcija
+                                    ? "font-bold"
+                                    : "text-gray-600 dark:text-[#9e96b8] hover:bg-purple-50 dark:hover:bg-[#2d2648]"
+                                }`}
+                                style={
+                                  activeSection === sekcija
+                                    ? { color: PRIMARY }
+                                    : {}
+                                }
+                              >
+                                <FileText
+                                  size={12}
+                                  className="flex-shrink-0"
+                                  style={{
+                                    color:
+                                      activeSection === sekcija
+                                        ? PRIMARY
+                                        : "#9ca3af",
+                                  }}
+                                />
+                                {naziv}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>,
                     document.body,
@@ -3646,6 +3711,7 @@ export function Dashboard({
                       activeSection === "partneri-dugovanja" ||
                       activeSection === "analitika-ios" ||
                       activeSection === "analitika-ios-pregled" ||
+                      activeSection === "analitika-ruc-po-racunima" ||
                       activeSection === "finansije-blagajna-unos"
                     ? "pt-[10px] pb-8"
                     : activeSection === "trgovacke-knjige-veleprodaja"
@@ -3921,6 +3987,8 @@ export function Dashboard({
           {activeSection === "analitika-ios" && <IosPartnera />}
 
           {activeSection === "analitika-ios-pregled" && <IosPregled />}
+
+          {activeSection === "analitika-ruc-po-racunima" && <RucPoRacunima />}
         </main>
       </BazaContext.Provider>
 

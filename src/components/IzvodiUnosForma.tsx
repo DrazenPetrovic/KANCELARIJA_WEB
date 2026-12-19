@@ -139,6 +139,22 @@ export const kalkulacijaZaUplatu = (k: KalkulacijaDobavljaca) =>
 export const oznakaKalkulacije = (k: KalkulacijaDobavljaca) =>
   `${(k.vrsta_kalkulacije ?? "").trim().toUpperCase()} ${k.sifra_kalkulacije}`.trim();
 
+// Red iz erp.kalkulacija_troskovi_pregled (GET /api/troskovi/pregled) —
+// račun troška iz ziralni.kuf. sifra_kuf (= kuf.sifra_tabele) ide u sifra_veze.
+export interface TrosakKuf {
+  sifra_kuf: number;
+  datum_racuna: string | null;
+  sifra_dobavljaca: number | string | null;
+  broj_racuna: string | number | null;
+  opis: string | null;
+  dodatni_opis_troska: string | null;
+  ukupno: number | string | null;
+  racun_placen: number | string | null;
+}
+
+export const oznakaKufa = (t: TrosakKuf) =>
+  `KUF ${t.sifra_kuf} (rač. ${String(t.broj_racuna ?? "–").trim()})`;
+
 // Iznos izabranog dokumenta za polje "Iznos" — djelimična uplata nije
 // dozvoljena, pa se uplaćuje uvijek cijeli iznos.
 const iznosDokumenta = (v: number | string | null | undefined) => {
@@ -169,7 +185,7 @@ interface NovaStavka {
 // Dokument koji se nakon unosa uplate označava plaćenim
 // (erp.izvodi_uplate_azuriranje_placenosti).
 interface DokumentPlacenost {
-  tip_dokumenta: "RACUN" | "KALKULACIJA";
+  tip_dokumenta: "RACUN" | "KALKULACIJA" | "KUF";
   sifra_dokumenta: number;
   // Samo za prikaz u modalu (ne šalje se).
   oznaka: string;
@@ -180,6 +196,7 @@ const TIP_DOKUMENTA_PO_VEZI: Partial<
 > = {
   racun: "RACUN",
   kalkulacija: "KALKULACIJA",
+  kuf: "KUF",
 };
 
 const dokumentiZaPlacenost = (stavke: NovaStavka[]): DokumentPlacenost[] =>
@@ -319,12 +336,16 @@ export function IzvodiUnosForma({
   const [kalkulacije, setKalkulacije] = useState<KalkulacijaDobavljaca[]>([]);
   const [izabranaKalkulacija, setIzabranaKalkulacija] =
     useState<KalkulacijaDobavljaca | null>(null);
+  // Računi troškova iz KUF-a (vrsta 3) — sifra_kuf ide u sifra_veze.
+  const [troskovi, setTroskovi] = useState<TrosakKuf[]>([]);
+  const [izabraniTrosak, setIzabraniTrosak] = useState<TrosakKuf | null>(null);
 
   const pretragaRef = useRef<HTMLDivElement>(null);
   const kljucRef = useRef(1);
 
   const izabranaVrsta = vrstaPoKodu(vrsta);
   const izborKalkulacije = izabranaVrsta.veza === "kalkulacija";
+  const izborKufa = izabranaVrsta.veza === "kuf";
   // Šifra veze > 0: iznos dolazi iz dokumenta i ne može se ručno mijenjati.
   const iznosZakljucan = parseInt(sifraVeze, 10) > 0;
 
@@ -360,6 +381,7 @@ export function IzvodiUnosForma({
     setIzabraniRacun(r);
     setSifraVeze(String(r.sifra_tabele));
     setIzabranaKalkulacija(null);
+    setIzabraniTrosak(null);
     if (!opis.trim() || opis.startsWith("Uplata po ")) {
       setOpis(`Uplata po računu ${oznakaRacuna(r)}`);
     }
@@ -410,12 +432,79 @@ export function IzvodiUnosForma({
     setIzabranaKalkulacija(k);
     setSifraVeze(String(k.sifra_kalkulacije));
     setIzabraniRacun(null);
+    setIzabraniTrosak(null);
     if (!opis.trim() || opis.startsWith("Uplata po ")) {
       setOpis(`Uplata po kalkulaciji ${oznakaKalkulacije(k)}`);
     }
     setIznos(iznosDokumenta(k.duzi_se_za_iznos));
     setIzborRacunaOtvoren(false);
   };
+
+  const otvoriIzborKufa = async () => {
+    if (!partner) return;
+    setIzborRacunaOtvoren(true);
+    setPretragaRacuna("");
+    setRacuniLoading(true);
+    setRacuniGreska(null);
+    try {
+      const res = await fetch(`${API_URL}/api/troskovi/pregled`, {
+        credentials: "include",
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.success === false) {
+        throw new Error(d.error || d.message || "Greška pri učitavanju KUF-a");
+      }
+      // Samo neplaćeni računi troškova izabranog dobavljača.
+      setTroskovi(
+        ((d.data ?? []) as TrosakKuf[])
+          .filter(
+            (t) =>
+              String(t.sifra_dobavljaca) === String(partner.partner_id) &&
+              Number(t.racun_placen) === 0,
+          )
+          .sort((a, b) =>
+            String(a.datum_racuna ?? "").localeCompare(
+              String(b.datum_racuna ?? ""),
+            ),
+          ),
+      );
+    } catch (e: unknown) {
+      setTroskovi([]);
+      setRacuniGreska(
+        e instanceof Error ? e.message : "Greška pri učitavanju KUF-a",
+      );
+    } finally {
+      setRacuniLoading(false);
+    }
+  };
+
+  const izaberiTrosak = (t: TrosakKuf) => {
+    setIzabraniTrosak(t);
+    setSifraVeze(String(t.sifra_kuf));
+    setIzabraniRacun(null);
+    setIzabranaKalkulacija(null);
+    if (!opis.trim() || opis.startsWith("Uplata po ")) {
+      setOpis(
+        `Uplata po računu ${String(t.broj_racuna ?? "").trim()}${
+          t.opis ? ` — ${String(t.opis).trim()}` : ""
+        }`.slice(0, 254),
+      );
+    }
+    setIznos(iznosDokumenta(t.ukupno));
+    setIzborRacunaOtvoren(false);
+  };
+
+  const filtriraniTroskovi = useMemo(() => {
+    const q = pretragaRacuna.trim().toLowerCase();
+    if (!q) return troskovi;
+    return troskovi.filter(
+      (t) =>
+        String(t.broj_racuna ?? "").toLowerCase().includes(q) ||
+        String(t.opis ?? "").toLowerCase().includes(q) ||
+        String(t.dodatni_opis_troska ?? "").toLowerCase().includes(q) ||
+        String(t.sifra_kuf) === q,
+    );
+  }, [troskovi, pretragaRacuna]);
 
   const filtriraneKalkulacije = useMemo(() => {
     const q = pretragaRacuna.trim().toLowerCase();
@@ -481,15 +570,17 @@ export function IzvodiUnosForma({
     setSifraVeze("");
     setIzabraniRacun(null);
     setIzabranaKalkulacija(null);
+    setIzabraniTrosak(null);
   };
 
   // Ručna izmjena šifre veze odvaja izabrani dokument. Na 0 iznos ostaje i
   // može se mijenjati; druga šifra briše iznos jer on pripada starom dokumentu.
   const promijeniSifruVeze = (vrijednost: string) => {
     setSifraVeze(vrijednost);
-    if (izabraniRacun || izabranaKalkulacija) {
+    if (izabraniRacun || izabranaKalkulacija || izabraniTrosak) {
       setIzabraniRacun(null);
       setIzabranaKalkulacija(null);
+      setIzabraniTrosak(null);
       if (parseInt(vrijednost, 10) > 0) setIznos("");
     }
   };
@@ -501,6 +592,7 @@ export function IzvodiUnosForma({
     setSifraVeze("");
     setIzabraniRacun(null);
     setIzabranaKalkulacija(null);
+    setIzabraniTrosak(null);
     setOpis("");
     setNapomena("");
     setDozvoliStorniranje(true);
@@ -523,7 +615,8 @@ export function IzvodiUnosForma({
     if (veza > 0) {
       const dokumentIzabran =
         String(izabraniRacun?.sifra_tabele) === String(veza) ||
-        String(izabranaKalkulacija?.sifra_kalkulacije) === String(veza);
+        String(izabranaKalkulacija?.sifra_kalkulacije) === String(veza) ||
+        String(izabraniTrosak?.sifra_kuf) === String(veza);
       if (!dokumentIzabran) {
         setGreskaForme(
           "Izaberite dokument iz liste ili stavite šifru veze na 0",
@@ -563,7 +656,10 @@ export function IzvodiUnosForma({
             : izabranaKalkulacija &&
                 String(izabranaKalkulacija.sifra_kalkulacije) === String(veza)
               ? `Kalkulacija ${oznakaKalkulacije(izabranaKalkulacija)}`
-              : null,
+              : izabraniTrosak &&
+                  String(izabraniTrosak.sifra_kuf) === String(veza)
+                ? oznakaKufa(izabraniTrosak)
+                : null,
         opis: opis.trim(),
         napomena: napomena.trim(),
         sifra_blagajne: izvod.redni_broj,
@@ -664,7 +760,7 @@ export function IzvodiUnosForma({
         o && {
           ...o,
           placenost: "nema",
-          placenostPoruka: "Nema računa ni kalkulacija za označavanje.",
+          placenostPoruka: "Nema računa, kalkulacija ni KUF-a za označavanje.",
         },
       );
       return;
@@ -693,7 +789,7 @@ export function IzvodiUnosForma({
         o && {
           ...o,
           placenost: "ok",
-          placenostPoruka: `Označeno plaćenim — računa: ${d.brojRacuna ?? 0}, kalkulacija: ${d.brojKalkulacija ?? 0}`,
+          placenostPoruka: `Označeno plaćenim — računa: ${d.brojRacuna ?? 0}, kalkulacija: ${d.brojKalkulacija ?? 0}, KUF: ${d.brojKuf ?? 0}`,
         },
       );
     } catch (e: unknown) {
@@ -938,16 +1034,28 @@ export function IzvodiUnosForma({
                   Izaberi {NAZIV_VEZE.kalkulacija}
                 </button>
               )}
-              {izabranaVrsta.veza === "kuf" && (
-                // Izbor KUF-a — dolazi kad stigne procedura.
+              {izborKufa && (
+                // Neplaćeni računi troškova dobavljača — sifra_kuf ide u sifra_veze.
                 <button
                   type="button"
-                  disabled
-                  title="Izbor dokumenta dobavljača dolazi u sljedećem koraku"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-[#3a3158] text-gray-400 dark:text-[#5f5878] whitespace-nowrap cursor-not-allowed"
+                  onClick={() => void otvoriIzborKufa()}
+                  disabled={!partner || partner.partner_id < 0}
+                  title={
+                    !partner
+                      ? "Prvo izaberite dobavljača"
+                      : partner.partner_id < 0
+                        ? "Nepoznat partner nema KUF račune"
+                        : "Pregled neplaćenih računa troškova (KUF) dobavljača"
+                  }
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap transition-all disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400 dark:disabled:border-[#3a3158] dark:disabled:text-[#5f5878] enabled:hover:bg-purple-50 dark:enabled:hover:bg-[#2d2648]"
+                  style={
+                    partner && partner.partner_id > 0
+                      ? { borderColor: PRIMARY, color: PRIMARY }
+                      : undefined
+                  }
                 >
                   <FileSearch size={13} />
-                  Izaberi {NAZIV_VEZE[izabranaVrsta.veza]}
+                  Izaberi KUF
                 </button>
               )}
             </div>
@@ -963,6 +1071,14 @@ export function IzvodiUnosForma({
                 <div className="mt-1 text-[11px]" style={{ color: PRIMARY }}>
                   Kalkulacija {oznakaKalkulacije(izabranaKalkulacija)} od{" "}
                   {prikazDatumaRacuna(izabranaKalkulacija.datum_kalkulacije)}
+                </div>
+              )}
+            {izabraniTrosak &&
+              String(izabraniTrosak.sifra_kuf) === sifraVeze && (
+                <div className="mt-1 text-[11px]" style={{ color: PRIMARY }}>
+                  {oznakaKufa(izabraniTrosak)} od{" "}
+                  {prikazDatumaRacuna(izabraniTrosak.datum_racuna)}
+                  {izabraniTrosak.opis && ` · ${izabraniTrosak.opis}`}
                 </div>
               )}
           </div>
@@ -1080,7 +1196,7 @@ export function IzvodiUnosForma({
               />
               <KorakObrade
                 status={obrada.placenost}
-                naslov="Ažuriranje plaćenosti (računi i kalkulacije)"
+                naslov="Ažuriranje plaćenosti (računi, kalkulacije, KUF)"
                 poruka={obrada.placenostPoruka}
               />
             </div>
@@ -1142,7 +1258,9 @@ export function IzvodiUnosForma({
                 <p className="text-sm font-bold text-gray-800 dark:text-[#ede9f6]">
                   {izborKalkulacije
                     ? "Neplaćene kalkulacije dobavljača"
-                    : "Neplaćeni računi kupca"}
+                    : izborKufa
+                      ? "Neplaćeni računi troškova (KUF)"
+                      : "Neplaćeni računi kupca"}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-[#7d7498] truncate">
                   {partner.naziv} · #{partner.partner_id}
@@ -1170,7 +1288,9 @@ export function IzvodiUnosForma({
                   placeholder={
                     izborKalkulacije
                       ? "Pretraga po kalkulaciji ili broju računa..."
-                      : "Pretraga po broju računa..."
+                      : izborKufa
+                        ? "Pretraga po broju računa ili opisu..."
+                        : "Pretraga po broju računa..."
                   }
                   autoFocus
                   className={`${inputCls} pl-8`}
@@ -1188,7 +1308,9 @@ export function IzvodiUnosForma({
                   />
                   {izborKalkulacije
                     ? "Učitavanje kalkulacija..."
-                    : "Učitavanje računa..."}
+                    : izborKufa
+                      ? "Učitavanje KUF-a..."
+                      : "Učitavanje računa..."}
                 </div>
               ) : racuniGreska ? (
                 <div className="flex items-center justify-center gap-2 py-12 text-sm text-red-500">
@@ -1242,6 +1364,68 @@ export function IzvodiUnosForma({
                               {k.duzi_se_za_iznos == null
                                 ? "–"
                                 : formatKM(k.duzi_se_za_iznos)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )
+              ) : izborKufa ? (
+                filtriraniTroskovi.length === 0 ? (
+                  <div className="py-12 text-center text-sm text-gray-400 dark:text-[#5f5878]">
+                    {troskovi.length === 0
+                      ? "Dobavljač nema neplaćenih računa troškova."
+                      : "Nema računa za tu pretragu."}
+                  </div>
+                ) : (
+                  <table className="w-full">
+                    <thead className="sticky top-0 bg-white dark:bg-[#261f38]">
+                      <tr className="text-[11px] uppercase tracking-wide text-gray-400 dark:text-[#5f5878]">
+                        <th className="text-left px-5 py-2">Broj računa</th>
+                        <th className="text-left px-3 py-2">Datum</th>
+                        <th className="text-left px-3 py-2">Opis</th>
+                        <th className="text-right px-5 py-2">Ukupno</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtriraniTroskovi.map((t) => {
+                        const izabran = String(t.sifra_kuf) === sifraVeze;
+                        return (
+                          <tr
+                            key={t.sifra_kuf}
+                            onClick={() => izaberiTrosak(t)}
+                            className={`border-t border-gray-50 dark:border-[#2d2648] text-sm cursor-pointer transition-colors ${
+                              izabran
+                                ? "bg-[#e3d9f7] dark:bg-[#3d3163]"
+                                : "hover:bg-purple-50 dark:hover:bg-[#2d2648]"
+                            }`}
+                          >
+                            <td className="px-5 py-2 whitespace-nowrap">
+                              <div className="font-semibold text-gray-800 dark:text-[#ede9f6]">
+                                {String(t.broj_racuna ?? "–").trim()}
+                              </div>
+                              <div className="text-[11px] text-gray-400 dark:text-[#5f5878]">
+                                KUF {t.sifra_kuf}
+                              </div>
+                            </td>
+                            <td className="px-3 py-2 text-gray-500 dark:text-[#a99fc2] whitespace-nowrap">
+                              {prikazDatumaRacuna(t.datum_racuna)}
+                            </td>
+                            <td className="px-3 py-2 text-gray-600 dark:text-[#c5bfd8]">
+                              {t.opis ?? "–"}
+                              {t.dodatni_opis_troska &&
+                                t.dodatni_opis_troska.trim() !== "-" && (
+                                  <div className="text-[11px] text-gray-400 dark:text-[#5f5878]">
+                                    {t.dodatni_opis_troska}
+                                  </div>
+                                )}
+                            </td>
+                            <td
+                              className="px-5 py-2 text-right font-bold whitespace-nowrap"
+                              style={{ color: PRIMARY }}
+                            >
+                              {t.ukupno == null ? "–" : formatKM(t.ukupno)}
                             </td>
                           </tr>
                         );
