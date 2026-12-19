@@ -18,6 +18,12 @@
 -- UIO (samo_pdv = 1): iznos / ukupno_km je 0, a uplaćeni PDV ide u
 --   iznos_pdv -> zavisan_trosak.ukupno_pdv i u duzi_se_za_iznos.
 -- Zbir stavki (iznos) mora odgovarati ukupno_km računa (tolerancija 0.02).
+--
+-- KUF redni broj: uzima se iz erp.kuf_brojac (erp.kuf_brojac_unos) u istoj
+-- transakciji — 1 + broj ZT računa uzastopnih brojeva za godinu unosa. KALK
+-- dobija prvi, ZT-ovi redom kako su u JSON-u. Upisuje se u
+-- kalkulacija_gl.broj_kufa_za_vodjenje_evidencije i vraća kao kuf_prvi /
+-- kuf_zadnji (kuf_broj = kuf_zadnji, zbog starog frontenda).
 
 DROP PROCEDURE IF EXISTS erp.kalkulacija_unos_podataka;
 
@@ -80,6 +86,10 @@ BEGIN
     DECLARE v_zbir_stavki DECIMAL(15,2);
 
     DECLARE v_ukupno_stavki_zt INT DEFAULT 0;
+
+    -- KUF REDNI BROJ (erp.kuf_brojac)
+    DECLARE v_kuf_prvi INT;
+    DECLARE v_kuf_zadnji INT;
 
     -- OBRADA GRESAKA
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -217,6 +227,22 @@ BEGIN
     END IF;
 
     -- ==========================================
+    -- 4a. KUF REDNI BROJEVI (KALK + svaki ZT)
+    -- ==========================================
+    -- Red brojača ostaje zaključan do COMMIT-a; ROLLBACK vraća brojeve.
+
+    SET v_broj_zt = COALESCE(
+        JSON_LENGTH(p_json, '$.zavisni_troskovi'), 0
+    );
+
+    CALL erp.kuf_brojac_unos(
+        YEAR(CURRENT_DATE()),
+        1 + v_broj_zt,
+        v_kuf_prvi,
+        v_kuf_zadnji
+    );
+
+    -- ==========================================
     -- 5. UPIS GLAVNE KALKULACIJE
     -- ==========================================
 
@@ -240,7 +266,8 @@ BEGIN
         u_sistemu_pdv,
         sifra_knjizenja,
         sinhronizovano,
-        tip_dokumenta_el_kuf
+        tip_dokumenta_el_kuf,
+        broj_kufa_za_vodjenje_evidencije
     )
     VALUES
     (
@@ -262,7 +289,8 @@ BEGIN
         v_pdv,
         0,
         0,
-        '01'
+        '01',
+        v_kuf_prvi
     );
 
     -- ==========================================
@@ -462,9 +490,7 @@ BEGIN
     -- ISKLJUCIVO KNJIGOVODSTVENI UNOS
     -- ==========================================
 
-    SET v_broj_zt = COALESCE(
-        JSON_LENGTH(p_json, '$.zavisni_troskovi'), 0
-    );
+    -- v_broj_zt je izračunat u koraku 4a.
 
     SET v_i = 0;
 
@@ -637,7 +663,8 @@ BEGIN
             u_sistemu_pdv,
             sifra_knjizenja,
             sinhronizovano,
-            tip_dokumenta_el_kuf
+            tip_dokumenta_el_kuf,
+            broj_kufa_za_vodjenje_evidencije
         )
         VALUES
         (
@@ -659,7 +686,9 @@ BEGIN
             v_pdv,
             0,
             0,
-            COALESCE(v_zt_tip, '01')
+            COALESCE(v_zt_tip, '01'),
+            -- KALK ima v_kuf_prvi, ZT-ovi redom iza njega
+            v_kuf_prvi + 1 + v_i
         );
 
         -- ======================================
@@ -802,7 +831,10 @@ BEGIN
         v_count AS broj_stavki,
         v_broj_zt AS broj_zavisnih_troskova,
         v_ukupno_stavki_zt AS broj_stavki_zavisnih_troskova,
-        v_naredna AS posljednja_sifra_kalkulacije;
+        v_naredna AS posljednja_sifra_kalkulacije,
+        v_kuf_prvi AS kuf_prvi,
+        v_kuf_zadnji AS kuf_zadnji,
+        v_kuf_zadnji AS kuf_broj;
 
 END$$
 

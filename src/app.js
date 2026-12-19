@@ -31,6 +31,7 @@ import backupRoutes from "./routes/backup.routes.js";
 import poslovanjeRoutes from "./routes/poslovanje.routes.js";
 import radniNalogRoutes from "./routes/radniNalog.routes.js";
 import iosRoutes from "./routes/ios.routes.js";
+import troskoviRoutes from "./routes/troskovi.routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -76,6 +77,7 @@ export const createApp = () => {
   app.use("/api/poslovanje", poslovanjeRoutes);
   app.use("/api/radni-nalog", radniNalogRoutes);
   app.use("/api/ios", iosRoutes);
+  app.use("/api/troskovi", troskoviRoutes);
 
   // Serviranje frontenda u produkciji
   if (env.NODE_ENV === "production") {

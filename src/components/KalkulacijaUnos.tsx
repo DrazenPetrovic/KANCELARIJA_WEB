@@ -2073,10 +2073,9 @@ export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
 
       const sifra = json.data?.sifra_kalkulacije;
 
-      // KUF broj: procedura vraća broj nakon upisa, tj. broj zadnjeg upisanog
-      // reda. Redoslijed upisa je glavna kalkulacija, pa ZT redom kako su
-      // uneseni — zato se broji unazad: zadnji ZT = vraćeni broj, ZT prije
-      // njega = broj - 1, ..., glavna = broj - (broj troškova).
+      // KUF broj: procedura uzima uzastopne brojeve iz erp.kuf_brojac (KALK
+      // pa ZT redom kako su uneseni) i vraća broj zadnjeg — zato se broji
+      // unazad: zadnji ZT = vraćeni broj, ..., glavna = broj - (broj ZT).
       const kufZadnji = Number(json.data?.kuf_broj);
       const kufOk = Number.isFinite(kufZadnji) && kufZadnji > 0;
       const kufGlavna = kufOk ? kufZadnji - racuni.length : null;

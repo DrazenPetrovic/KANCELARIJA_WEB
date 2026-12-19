@@ -137,15 +137,49 @@ function StatTile({
   );
 }
 
+// Pozadina reda po PDV-u (naizmjenično svjetlije/tamnije):
+//   - iskazani PDV, ulazni (domaći + uvoz) jednak iskazanom -> zelena
+//   - iskazani PDV, ulazni > 0 ali manji (djelimično)       -> plava
+//   - iskazani PDV, a ulazni 0 (PDV se ne odbija)           -> narandžasta
+//   - bez iskazanog PDV-a                                   -> obična
+const ulazniUkupno = (r: { ulazni_pdv: number; ulazni_pdv_uvoz: number }) =>
+  Number(r.ulazni_pdv || 0) + Number(r.ulazni_pdv_uvoz || 0);
+
+const pozadinaReda = (
+  r: { iskazani_pdv: number; ulazni_pdv: number; ulazni_pdv_uvoz: number },
+  neparan: boolean,
+) => {
+  const iskazani = Number(r.iskazani_pdv || 0);
+  const ulazni = ulazniUkupno(r);
+  if (iskazani > 0) {
+    if (ulazni >= iskazani - 0.005)
+      return neparan
+        ? "bg-green-100/70 dark:bg-green-500/15"
+        : "bg-green-50 dark:bg-green-500/10";
+    if (ulazni > 0)
+      return neparan
+        ? "bg-sky-100/80 dark:bg-sky-500/15"
+        : "bg-sky-50 dark:bg-sky-500/10";
+    return neparan
+      ? "bg-amber-100/80 dark:bg-amber-500/15"
+      : "bg-amber-50 dark:bg-amber-500/10";
+  }
+  return neparan ? "bg-[#f6f3fa] dark:bg-[#1e1a2d]" : "";
+};
+
+// Kolone su uske koliko sadržaj traži (w-px); sav preostali prostor dobija
+// kolona označena sa "siroka" (Dobavljač).
 const TH = ({
   children,
   right,
+  siroka,
 }: {
   children: React.ReactNode;
   right?: boolean;
+  siroka?: boolean;
 }) => (
   <th
-    className={`px-2 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
+    className={`px-1.5 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${siroka ? "w-full" : "w-px"} ${right ? "text-right" : "text-left"}`}
     style={{ background: PRIMARY }}
   >
     {children}
@@ -165,14 +199,16 @@ const TD = ({
   right,
   bold,
   boja,
+  siroka,
 }: {
   children: React.ReactNode;
   right?: boolean;
   bold?: boolean;
   boja?: string;
+  siroka?: boolean;
 }) => (
   <td
-    className={`px-2 py-2.5 whitespace-nowrap ${right ? "text-right" : "text-left"} ${bold ? "font-bold" : "text-gray-600 dark:text-[#c5bfd8]"}`}
+    className={`px-1.5 py-2.5 ${siroka ? "w-full whitespace-normal" : "w-px whitespace-nowrap"} ${right ? "text-right" : "text-left"} ${bold ? "font-bold" : "text-gray-600 dark:text-[#c5bfd8]"}`}
     style={boja ? { color: boja } : undefined}
   >
     {children}
@@ -489,6 +525,24 @@ export function Kuf() {
         // ekranima rekapitulacija pada ispod tabele.
         <div className="relative flex flex-col gap-4 xl:block">
         <div className="w-fit max-w-full xl:w-[calc((100%-36rem)*1.05)] xl:max-w-[calc((100%-36rem)*1.05)] mx-auto bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
+          <div className="flex flex-wrap items-center gap-3 px-3 py-1.5 text-[10px] text-gray-500 dark:text-[#9e96b8] border-b border-gray-100 dark:border-[#2d2648]">
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-green-100 dark:bg-green-500/25 border border-green-300 dark:border-green-500/40" />
+              Ulazni PDV = iskazani
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-sky-100 dark:bg-sky-500/25 border border-sky-300 dark:border-sky-500/40" />
+              Ulazni PDV djelimično
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-amber-100 dark:bg-amber-500/25 border border-amber-300 dark:border-amber-500/40" />
+              Iskazani PDV, ulazni 0 (ne odbija se)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-white dark:bg-[#261f38] border border-gray-300 dark:border-[#3a3158]" />
+              Bez PDV-a
+            </span>
+          </div>
           <div
             ref={jeVirtualizovano ? scrollRef : undefined}
             className="overflow-x-auto"
@@ -506,7 +560,7 @@ export function Kuf() {
                   <TH>#</TH>
                   <TH>Datum</TH>
                   <TH>Broj dokumenta</TH>
-                  <TH>Partner</TH>
+                  <TH siroka>Dobavljač</TH>
                   <TH>JIB / PIB</TH>
                   <TH>Entitet</TH>
                   <TH>Opis</TH>
@@ -532,11 +586,10 @@ export function Kuf() {
                     key={r.sifra}
                     // Parnost po apsolutnom indeksu (startIndex + i), da se kod
                     // virtualizacije boja reda ne mijenja pri skrolovanju.
-                    className={`border-b border-gray-100 dark:border-[#2d2648] hover:bg-[#ede8f5] dark:hover:bg-[#312a50] transition-colors ${
-                      (startIndex + i) % 2 === 1
-                        ? "bg-[#f6f3fa] dark:bg-[#1e1a2d]"
-                        : ""
-                    }`}
+                    className={`border-b border-gray-100 dark:border-[#2d2648] hover:bg-[#ede8f5] dark:hover:bg-[#312a50] transition-colors ${pozadinaReda(
+                      r,
+                      (startIndex + i) % 2 === 1,
+                    )}`}
                   >
                     <TD>{r.sifra}</TD>
                     <TD>
@@ -581,7 +634,7 @@ export function Kuf() {
                         {opisTipaDokumenta(r.tip_dokumenta) ?? "—"}
                       </div>
                     </TD>
-                    <TD>
+                    <TD siroka>
                       <div className="font-semibold text-gray-800 dark:text-[#ede9f6]">
                         {r.naziv_partnera}
                       </div>
@@ -638,7 +691,7 @@ export function Kuf() {
                   <TD bold>Ukupno</TD>
                   <TD>{""}</TD>
                   <TD>{""}</TD>
-                  <TD>{""}</TD>
+                  <TD siroka>{""}</TD>
                   <TD>{""}</TD>
                   <TD>{""}</TD>
                   <TD>{""}</TD>

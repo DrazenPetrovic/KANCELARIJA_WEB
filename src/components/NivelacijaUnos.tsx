@@ -182,6 +182,13 @@ export function NivelacijaUnos() {
     void ucitajArtikle();
   }, []);
 
+  // Poruka o uspjehu se sama gasi nakon 5 sekundi.
+  useEffect(() => {
+    if (!uspjeh) return;
+    const t = setTimeout(() => setUspjeh(null), 5000);
+    return () => clearTimeout(t);
+  }, [uspjeh]);
+
   const artikliVrste = useMemo(
     () =>
       artikli.filter((a) => odgovaraVrsti(a, vrsta)),

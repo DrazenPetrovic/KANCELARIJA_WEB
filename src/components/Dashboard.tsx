@@ -43,6 +43,8 @@ import { IosPartnera } from "./IosPartnera";
 import { IosPregled } from "./IosPregled";
 import { KalkulacijePregled } from "./KalkulacijePregled";
 import { KalkulacijaUnos } from "./KalkulacijaUnos";
+import { TroskoviUnos } from "./TroskoviUnos";
+import { TroskoviPregled } from "./TroskoviPregled";
 import { KalkulacijaStorno } from "./KalkulacijaStorno";
 import { IzvodiPregled } from "./IzvodiPregled";
 import { IzvodiStatus } from "./IzvodiStatus";
@@ -192,8 +194,10 @@ type MenuSection =
   | "ulazi-kalkulacija-unos"
   | "ulazi-kalkulacija-storno"
   | "ulazi-kalkulacija-storno-stavke"
+  | "ulazi-troskovi-unos"
   | "pregledi-racuna"
   | "pregled-kalkulacija"
+  | "pregled-troskova"
   | "ugovorene-cijene"
   | "trgovacke-knjige-veleprodaja"
   | "trgovacke-knjige-maloprodaja"
@@ -245,8 +249,10 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "ulazi-kalkulacija-unos": "Unos kalkulacija",
   "ulazi-kalkulacija-storno": "Storniranje kalkulacija",
   "ulazi-kalkulacija-storno-stavke": "Storno stavki kalkulacije",
+  "ulazi-troskovi-unos": "Unos troškova",
   "pregledi-racuna": "Pregledi računa",
   "pregled-kalkulacija": "Pregled kalkulacija",
+  "pregled-troskova": "Pregled troškova",
   "ugovorene-cijene": "Ugovorene cijene",
   "partneri-kartica": "Kartica partnera",
   "partneri-sintetika": "Sintetika partnera",
@@ -1918,6 +1924,7 @@ export function Dashboard({
                       openMenu === "pregledi" ||
                       activeSection === "pregledi-racuna" ||
                       activeSection === "pregled-kalkulacija" ||
+                      activeSection === "pregled-troskova" ||
                       activeSection === "ugovorene-cijene"
                     ),
                   )}
@@ -2029,6 +2036,42 @@ export function Dashboard({
                             />
                           </span>
                           Pregled kalkulacija
+                        </button>
+
+                        <button
+                          onClick={() => handleSectionChange("pregled-troskova")}
+                          className={dropdownItemClass(
+                            activeSection === "pregled-troskova",
+                          )}
+                          style={
+                            activeSection === "pregled-troskova"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${
+                              activeSection === "pregled-troskova"
+                                ? ""
+                                : "bg-[#ede8f5] dark:bg-[#312a50]"
+                            }`}
+                            style={
+                              activeSection === "pregled-troskova"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <Receipt
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "pregled-troskova"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Pregled troškova
                         </button>
 
                         <button
@@ -2234,6 +2277,43 @@ export function Dashboard({
                             />
                           </span>
                           Storno stavki kalkulacije
+                        </button>
+                        <button
+                          onClick={() =>
+                            handleSectionChange("ulazi-troskovi-unos")
+                          }
+                          className={dropdownItemClass(
+                            activeSection === "ulazi-troskovi-unos",
+                          )}
+                          style={
+                            activeSection === "ulazi-troskovi-unos"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${
+                              activeSection === "ulazi-troskovi-unos"
+                                ? ""
+                                : "bg-[#ede8f5] dark:bg-[#312a50]"
+                            }`}
+                            style={
+                              activeSection === "ulazi-troskovi-unos"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <Receipt
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "ulazi-troskovi-unos"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Unos troškova
                         </button>
                       </div>
                     </div>,
@@ -3549,11 +3629,13 @@ export function Dashboard({
             activeSection === "racuni-gotovinski"
               ? "pt-[10px] pb-0"
               : activeSection === "ulazi-kalkulacija-unos" ||
-                  activeSection === "ulazi-kalkulacija-storno-stavke"
+                  activeSection === "ulazi-kalkulacija-storno-stavke" ||
+                  activeSection === "ulazi-troskovi-unos"
                 ? "pt-[10px] pb-8"
                 : activeSection === "racuni-virmanski"
                 ? "pt-[5px] pb-0"
-                : activeSection === "pregled-kalkulacija"
+                : activeSection === "pregled-kalkulacija" ||
+                    activeSection === "pregled-troskova"
                   ? "pt-[5px] pb-8"
                   : activeSection === "artikli-pregled" ||
                       activeSection === "artikli-lager-liste" ||
@@ -3757,6 +3839,7 @@ export function Dashboard({
           )}
 
           {activeSection === "pregled-kalkulacija" && <KalkulacijePregled />}
+          {activeSection === "pregled-troskova" && <TroskoviPregled />}
 
           {activeSection === "narudzbe-pregled" && <OrdersList />}
 
@@ -3768,6 +3851,7 @@ export function Dashboard({
           {activeSection === "finansije-izvodi-status" && <IzvodiStatus />}
           {activeSection === "finansije-izvodi-unos" && <IzvodiUnos />}
           {activeSection === "finansije-placenost" && <PlacenostRacuna />}
+          {activeSection === "ulazi-troskovi-unos" && <TroskoviUnos />}
 
           {activeSection === "finansije-blagajna-pregled" && (
             <BlagajnaPregled />

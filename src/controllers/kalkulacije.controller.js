@@ -116,15 +116,19 @@ export const unosKalkulacije = async (req, res) => {
     }
     const data = await KalkulacijeService.unosKalkulacije(jsonTekst);
 
-    // KUF broj se određuje nakon upisa. Kalkulacija je tada već snimljena,
-    // pa greška ovdje ne smije oboriti odgovor — operater dobija upozorenje.
-    let kufBroj = null;
+    // KUF broj dodjeljuje procedura iz erp.kuf_brojac (kuf_prvi = KALK,
+    // kuf_zadnji = zadnji ZT) i upisuje ga u kalkulacija_gl. Ako ga ne vrati
+    // (stara verzija procedure), računa se brojanjem kao ranije. Kalkulacija
+    // je tada već snimljena, pa greška ne smije oboriti odgovor.
+    let kufBroj = Number(data?.kuf_zadnji ?? data?.kuf_broj) || null;
     let kufGreska = null;
-    try {
-      kufBroj = await KalkulacijeService.getKufRedniBroj();
-    } catch (error) {
-      console.error("Određivanje KUF broja error:", error);
-      kufGreska = error?.sqlMessage || "Greška pri određivanju KUF broja";
+    if (kufBroj === null) {
+      try {
+        kufBroj = await KalkulacijeService.getKufRedniBroj();
+      } catch (error) {
+        console.error("Određivanje KUF broja error:", error);
+        kufGreska = error?.sqlMessage || "Greška pri određivanju KUF broja";
+      }
     }
 
     return res.json({
