@@ -15,3 +15,15 @@ export const getRucPoRacunima = async (datumOd, datumDo, poVrsti) => {
     return { redovi, brojevi };
   });
 };
+
+// erp.ruc_po_proizvodima_pregled(p_od, p_do) — redovi po magacinu (1/2),
+// periodu (0 = izabrani, 1 = godinu ranije, 2 = dvije ranije) i proizvodu.
+export const getRucPoProizvodima = async (datumOd, datumDo) => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.query(
+      "CALL erp.ruc_po_proizvodima_pregled(?, ?)",
+      [datumOd, datumDo],
+    );
+    return Array.isArray(rows?.[0]) ? rows[0] : [];
+  });
+};

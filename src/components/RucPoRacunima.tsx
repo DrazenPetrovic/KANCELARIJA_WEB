@@ -13,6 +13,14 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
 const ACCENT = "#8FC74A";
+// Boja hedera kad je bar jedna podgrupa isključena (isto kao Poslovanje).
+const FILTER_BOJA = "#D9822B";
+
+// GET /api/racuni/podgrupe — isto kao u PoslovanjeDnevno.tsx.
+interface RacunPodgrupa {
+  sifra_podgrupe: number;
+  opis_podgrupe: string;
+}
 
 // Red sa erp.ruc_po_racunima_pregled (prvi result set).
 interface RucRed {
@@ -109,7 +117,8 @@ const TH = ({
 }) => (
   <th
     className={`sticky top-0 z-10 px-1.5 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
-    style={{ background: PRIMARY }}
+    // --heder postavlja tabela: narandžasto kad je neka podgrupa isključena.
+    style={{ background: `var(--heder, ${PRIMARY})` }}
   >
     {children}
   </th>
@@ -190,6 +199,31 @@ export function RucPoRacunima() {
   const [pretraga, setPretraga] = useState("");
   // Prazan skup = sve vrste računa.
   const [vrsteFilter, setVrsteFilter] = useState<Set<number>>(new Set());
+  const [podgrupe, setPodgrupe] = useState<RacunPodgrupa[]>([]);
+  // Podgrupe isključene u listi desno — ne prikazuju se i ne sabiraju.
+  const [iskljucene, setIskljucene] = useState<Set<number>>(new Set());
+  const hederBoja = iskljucene.size > 0 ? FILTER_BOJA : PRIMARY;
+
+  const prebaciPodgrupu = (sifra: number) =>
+    setIskljucene((prev) => {
+      const s = new Set(prev);
+      if (s.has(sifra)) s.delete(sifra);
+      else s.add(sifra);
+      return s;
+    });
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/racuni/podgrupe`, { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) =>
+        setPodgrupe(
+          [...((json?.data ?? []) as RacunPodgrupa[])].sort(
+            (a, b) => Number(a.sifra_podgrupe) - Number(b.sifra_podgrupe),
+          ),
+        ),
+      )
+      .catch(() => {});
+  }, []);
   const datumOdRef = useRef<HTMLInputElement>(null);
   const datumDoRef = useRef<HTMLInputElement>(null);
 
@@ -238,6 +272,7 @@ export function RucPoRacunima() {
   const filtrirani = useMemo(() => {
     const q = pretraga.trim().toLowerCase();
     return redovi.filter((r) => {
+      if (iskljucene.has(broj(r.vrsta_racuna_pod))) return false;
       if (vrsteFilter.size > 0 && !vrsteFilter.has(broj(r.vrsta_racuna)))
         return false;
       if (!q) return true;
@@ -248,7 +283,7 @@ export function RucPoRacunima() {
         (r.napomena ?? "").toLowerCase().includes(q)
       );
     });
-  }, [redovi, pretraga, vrsteFilter]);
+  }, [redovi, pretraga, vrsteFilter, iskljucene]);
 
   const ukupno = useMemo(() => {
     const z = filtrirani.reduce(
@@ -405,6 +440,12 @@ export function RucPoRacunima() {
       {/* Rekapitulacija — lijevo */}
       {!loading && !greska && (
         <div className="w-60 flex-shrink-0 flex flex-col gap-3">
+          <div
+            className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
+            style={{ background: hederBoja }}
+          >
+            Rekapitulacija
+          </div>
           <StatTile
             icon={<Receipt size={16} />}
             vrijednost={String(ukupno.racuna)}
@@ -506,7 +547,10 @@ export function RucPoRacunima() {
       {!loading && !greska && filtrirani.length > 0 && (
         <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
           <div className="overflow-auto max-h-[calc(100vh-240px)]">
-            <table className="w-full text-sm">
+            <table
+              className="w-full text-sm"
+              style={{ "--heder": hederBoja } as React.CSSProperties}
+            >
               <thead>
                 <tr>
                   <TH>Datum</TH>
@@ -649,6 +693,45 @@ export function RucPoRacunima() {
           </div>
         </div>
       )}
+      </div>
+
+      {/* Podgrupe računa — desno; isključene se ne prikazuju i ne sabiraju */}
+      <div className="w-60 flex-shrink-0 flex flex-col gap-3">
+        <div
+          className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
+          style={{ background: hederBoja }}
+        >
+          Podgrupe računa
+        </div>
+        <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm py-2">
+          {podgrupe.length === 0 ? (
+            <div className="px-4 py-3 text-sm text-gray-400 dark:text-[#5f5878]">
+              Nema podgrupa.
+            </div>
+          ) : (
+            podgrupe.map((p) => {
+              const sifra = Number(p.sifra_podgrupe);
+              return (
+                <label
+                  key={sifra}
+                  className="flex items-center gap-2.5 px-4 py-1.5 cursor-pointer hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d] text-sm text-gray-700 dark:text-[#c5bfd8]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={!iskljucene.has(sifra)}
+                    onChange={() => prebaciPodgrupu(sifra)}
+                    className="w-4 h-4 cursor-pointer"
+                    style={{ accentColor: PRIMARY }}
+                  />
+                  <span className="truncate">{p.opis_podgrupe}</span>
+                  <span className="ml-auto text-xs text-gray-400 dark:text-[#5f5878]">
+                    {sifra}
+                  </span>
+                </label>
+              );
+            })
+          )}
+        </div>
       </div>
       </div>
     </div>

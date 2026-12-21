@@ -23,3 +23,23 @@ export const getRucPoRacunima = async (req, res) => {
     });
   }
 };
+
+export const getRucPoProizvodima = async (req, res) => {
+  try {
+    const { datumOd, datumDo } = req.query;
+    if (!datumOd || !datumDo) {
+      return res.status(400).json({
+        success: false,
+        error: "Parametri 'datumOd' i 'datumDo' su obavezni",
+      });
+    }
+    const data = await RucService.getRucPoProizvodima(datumOd, datumDo);
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error("RUC po proizvodima error:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Greška pri učitavanju RUC-a po proizvodima",
+    });
+  }
+};

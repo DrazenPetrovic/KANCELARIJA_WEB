@@ -42,6 +42,7 @@ import { Kuf } from "./Kuf";
 import { IosPartnera } from "./IosPartnera";
 import { IosPregled } from "./IosPregled";
 import { RucPoRacunima } from "./RucPoRacunima";
+import { RucPoProizvodima } from "./RucPoProizvodima";
 import { KalkulacijePregled } from "./KalkulacijePregled";
 import { KalkulacijaUnos } from "./KalkulacijaUnos";
 import { TroskoviUnos } from "./TroskoviUnos";
@@ -257,6 +258,7 @@ type MenuSection =
   | "analitika-ios"
   | "analitika-ios-pregled"
   | "analitika-ruc-po-racunima"
+  | "analitika-ruc-po-proizvodima"
   | null;
 
 const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
@@ -319,6 +321,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "analitika-ios": "Izvod otvorenih stavki (IOS)",
   "analitika-ios-pregled": "IOS – pregled",
   "analitika-ruc-po-racunima": "RUC – po računima",
+  "analitika-ruc-po-proizvodima": "RUC – po proizvodima",
 };
 
 export function Dashboard({
@@ -3740,6 +3743,7 @@ export function Dashboard({
                             {(
                               [
                                 ["analitika-ruc-po-racunima", "Po računima"],
+                                ["analitika-ruc-po-proizvodima", "Po proizvodima"],
                               ] as const
                             ).map(([sekcija, naziv]) => (
                               <button
@@ -3807,6 +3811,7 @@ export function Dashboard({
                       activeSection === "analitika-ios" ||
                       activeSection === "analitika-ios-pregled" ||
                       activeSection === "analitika-ruc-po-racunima" ||
+                      activeSection === "analitika-ruc-po-proizvodima" ||
                       activeSection === "finansije-blagajna-unos"
                     ? "pt-[10px] pb-8"
                     : activeSection === "trgovacke-knjige-veleprodaja"
@@ -4084,6 +4089,9 @@ export function Dashboard({
           {activeSection === "analitika-ios-pregled" && <IosPregled />}
 
           {activeSection === "analitika-ruc-po-racunima" && <RucPoRacunima />}
+          {activeSection === "analitika-ruc-po-proizvodima" && (
+            <RucPoProizvodima />
+          )}
         </main>
       </BazaContext.Provider>
 
