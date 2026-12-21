@@ -13,6 +13,12 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
 const ACCENT = "#8FC74A";
+// Virtualizacija tabele — fiksna visina reda (px) i broj redova van ekrana.
+const VISINA_REDA = 40;
+const OVERSCAN = 15;
+// Minimalna širina kolone Partner (px); zbir ostalih kolona je 988 (+70 za
+// "Vrsta art."), vidi <colgroup>.
+const PARTNER_MIN_SIRINA = 245;
 // Boja hedera kad je bar jedna podgrupa isključena (isto kao Poslovanje).
 const FILTER_BOJA = "#D9822B";
 
@@ -116,7 +122,7 @@ const TH = ({
   right?: boolean;
 }) => (
   <th
-    className={`sticky top-0 z-10 px-1.5 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
+    className={`sticky top-0 z-10 px-1.5 py-2 text-[9px] font-bold uppercase tracking-wide whitespace-nowrap truncate text-white ${right ? "text-right" : "text-left"}`}
     // --heder postavlja tabela: narandžasto kad je neka podgrupa isključena.
     style={{ background: `var(--heder, ${PRIMARY})` }}
   >
@@ -285,6 +291,34 @@ export function RucPoRacunima() {
     });
   }, [redovi, pretraga, vrsteFilter, iskljucene]);
 
+  // Virtualizacija (docs/STIL_PREGLEDA.md): crtaju se samo vidljivi redovi.
+  const skrolRef = useRef<HTMLDivElement>(null);
+  const [skrolTop, setSkrolTop] = useState(0);
+  const [visinaOkvira, setVisinaOkvira] = useState(800);
+
+  useEffect(() => {
+    const el = skrolRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setVisinaOkvira(el.clientHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [loading, greska, filtrirani.length > 0]);
+
+  // Novi filter/pretraga/učitavanje — nazad na vrh.
+  useEffect(() => {
+    if (skrolRef.current) skrolRef.current.scrollTop = 0;
+    setSkrolTop(0);
+  }, [filtrirani]);
+
+  // Tačan broj kolona za prazne redove virtualizacije — veći colSpan bi u
+  // table-fixed napravio "fantomske" kolone (prazan blok desno).
+  const brojKolona = ucitanoPoVrsti ? 15 : 14;
+  const od = Math.max(0, Math.floor(skrolTop / VISINA_REDA) - OVERSCAN);
+  const doIdx = Math.min(
+    filtrirani.length,
+    Math.ceil((skrolTop + visinaOkvira) / VISINA_REDA) + OVERSCAN,
+  );
+
   const ukupno = useMemo(() => {
     const z = filtrirani.reduce(
       (s, r) => ({
@@ -436,7 +470,7 @@ export function RucPoRacunima() {
         </div>
       </div>
 
-      <div className="flex gap-4 items-start">
+      <div className="flex gap-3 items-start">
       {/* Rekapitulacija — lijevo */}
       {!loading && !greska && (
         <div className="w-60 flex-shrink-0 flex flex-col gap-3">
@@ -546,11 +580,41 @@ export function RucPoRacunima() {
 
       {!loading && !greska && filtrirani.length > 0 && (
         <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
-          <div className="overflow-auto max-h-[calc(100vh-240px)]">
+          <div
+            ref={skrolRef}
+            onScroll={(e) => setSkrolTop(e.currentTarget.scrollTop)}
+            className="overflow-auto max-h-[calc(100vh-240px)]"
+          >
             <table
-              className="w-full text-sm"
-              style={{ "--heder": hederBoja } as React.CSSProperties}
+              className="w-full table-fixed text-[13px]"
+              style={
+                {
+                  "--heder": hederBoja,
+                  // Partner nikad uži od PARTNER_MIN_SIRINA (ostale su fiksne).
+                  minWidth:
+                    988 + (ucitanoPoVrsti ? 70 : 0) + PARTNER_MIN_SIRINA,
+                } as React.CSSProperties
+              }
             >
+              {/* Fiksne širine — kolone se ne pomjeraju dok se skroluje
+                  (virtualizacija crta samo vidljive redove). Partner uzima ostatak. */}
+              <colgroup>
+                <col style={{ width: 78 }} />
+                <col style={{ width: 52 }} />
+                <col style={{ width: 52 }} />
+                <col />
+                {ucitanoPoVrsti && <col style={{ width: 70 }} />}
+                <col style={{ width: 86 }} />
+                <col style={{ width: 86 }} />
+                <col style={{ width: 76 }} />
+                <col style={{ width: 82 }} />
+                <col style={{ width: 78 }} />
+                <col style={{ width: 86 }} />
+                <col style={{ width: 80 }} />
+                <col style={{ width: 78 }} />
+                <col style={{ width: 86 }} />
+                <col style={{ width: 68 }} />
+              </colgroup>
               <thead>
                 <tr>
                   <TH>Datum</TH>
@@ -563,7 +627,7 @@ export function RucPoRacunima() {
                   <TH right>PDV</TH>
                   <TH right>RUC distr.</TH>
                   <TH right>RUC distr. %</TH>
-                  <TH right>Vr. proizvoda</TH>
+                  <TH right>Vred. proiz.</TH>
                   <TH right>RUC proiz.</TH>
                   <TH right>RUC proiz. %</TH>
                   <TH right>RUC</TH>
@@ -571,7 +635,13 @@ export function RucPoRacunima() {
                 </tr>
               </thead>
               <tbody>
-                {filtrirani.map((r, i) => {
+                {od > 0 && (
+                  <tr style={{ height: od * VISINA_REDA }}>
+                    <td colSpan={brojKolona} />
+                  </tr>
+                )}
+                {filtrirani.slice(od, doIdx).map((r, k) => {
+                  const i = od + k;
                   const vrsta = broj(r.vrsta_racuna);
                   const ko = jeKO(vrsta);
                   const mp = jeMP(vrsta);
@@ -596,7 +666,8 @@ export function RucPoRacunima() {
                   return (
                     <tr
                       key={`${r.sifra_tabele}-${r.vrsta_artikla ?? ""}-${i}`}
-                      className={`border-b border-gray-200 dark:border-[#3a3158] hover:brightness-95 ${
+                      style={{ height: VISINA_REDA }}
+                      className={`border-b border-gray-200 dark:border-[#3a3158] hover:[&>td]:bg-black/[0.04] dark:hover:[&>td]:bg-white/[0.04] ${
                         mp
                           ? "bg-[#f3eefa] dark:bg-[#2a2240]"
                           : "bg-[#eef7e4] dark:bg-[#1f2a1c]"
@@ -617,7 +688,7 @@ export function RucPoRacunima() {
                           {nazivVrste(vrsta)}
                         </span>
                       </TD>
-                      <TD className="max-w-[320px] truncate">
+                      <TD className="truncate">
                         <span title={r.napomena ?? undefined}>
                           {r.naziv_partnera}
                         </span>
@@ -647,48 +718,16 @@ export function RucPoRacunima() {
                     </tr>
                   );
                 })}
+                {doIdx < filtrirani.length && (
+                  <tr
+                    style={{
+                      height: (filtrirani.length - doIdx) * VISINA_REDA,
+                    }}
+                  >
+                    <td colSpan={brojKolona} />
+                  </tr>
+                )}
               </tbody>
-              <tfoot>
-                <tr className="sticky bottom-0 border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d] [&>td]:font-bold">
-                  <TD bold>Ukupno</TD>
-                  <TD right bold>
-                    {ukupno.racuna}
-                  </TD>
-                  <TD>{""}</TD>
-                  <TD>{""}</TD>
-                  {ucitanoPoVrsti && <TD>{""}</TD>}
-                  <TD right bold>
-                    {formatBroj(ukupno.nabavna)}
-                  </TD>
-                  <TD right bold>
-                    {formatBroj(ukupno.prodajna)}
-                  </TD>
-                  <TD right bold>
-                    {formatBroj(ukupno.pdv)}
-                  </TD>
-                  <TD right bold>
-                    {formatBroj(ukupno.ruc1)}
-                  </TD>
-                  <TD right bold>
-                    {formatProc(procenat(ukupno.ruc1, ukupno.nabavna))}
-                  </TD>
-                  <TD right bold>
-                    {formatBroj(ukupno.vrProizvoda)}
-                  </TD>
-                  <TD right bold>
-                    {formatBroj(ukupno.ruc2)}
-                  </TD>
-                  <TD right bold>
-                    {formatProc(procenat(ukupno.ruc2, ukupno.vrProizvoda))}
-                  </TD>
-                  <TD right bold style={{ color: PRIMARY }}>
-                    {formatBroj(ukupno.ruc)}
-                  </TD>
-                  <TD right bold style={{ color: PRIMARY }}>
-                    {formatProc(procenat(ukupno.ruc, ukupno.nabavna))}
-                  </TD>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </div>
@@ -696,7 +735,7 @@ export function RucPoRacunima() {
       </div>
 
       {/* Podgrupe računa — desno; isključene se ne prikazuju i ne sabiraju */}
-      <div className="w-60 flex-shrink-0 flex flex-col gap-3">
+      <div className="w-52 flex-shrink-0 flex flex-col gap-3">
         <div
           className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
           style={{ background: hederBoja }}

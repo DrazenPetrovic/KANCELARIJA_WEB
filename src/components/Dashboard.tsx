@@ -163,6 +163,19 @@ function StatusIndikator({
   );
 }
 
+// Naziv za tab: "Grupa – Stavka" (npr. "Partneri – Pregled"). Grupa je
+// zaglavlje padajućeg menija (prvi div u .shadow-2xl kontejneru).
+function nazivStavkeMenija(btn: HTMLElement | null): string {
+  const stavka = (btn?.textContent ?? "").trim();
+  const grupa = (
+    btn?.closest(".shadow-2xl")?.firstElementChild?.textContent ?? ""
+  ).trim();
+  if (!stavka) return "";
+  if (!grupa || stavka.toLowerCase().startsWith(grupa.toLowerCase()))
+    return stavka;
+  return `${grupa} – ${stavka}`;
+}
+
 // Ikonica u stavci menija: otvara isti ekran u novom tabu (?section=...).
 function OpenInNewTabIcon({ section }: { section: string | null }) {
   if (!section) return null;
@@ -170,10 +183,10 @@ function OpenInNewTabIcon({ section }: { section: string | null }) {
     <span
       role="button"
       title="Otvori u novom tabu"
+      data-tab-section={section}
       onClick={(e) => {
         e.stopPropagation();
-        const naziv =
-          (e.currentTarget.closest("button")?.textContent ?? "").trim();
+        const naziv = nazivStavkeMenija(e.currentTarget.closest("button"));
         window.open(
           `${window.location.pathname}?section=${encodeURIComponent(section)}` +
             (naziv ? `&naziv=${encodeURIComponent(naziv)}` : ""),
@@ -383,22 +396,36 @@ export function Dashboard({
     return section ? (section as MenuSection) : null;
   });
 
-  // Naziv taba otvorenog preko ikonice "novi tab" (?naziv=...); vraća se na
-  // podrazumijevani čim se u tom tabu pređe na drugi ekran.
-  const [initTab] = useState(() => {
+  // Naziv taba = naziv otvorenog ekrana. Naziv se uzima iz teksta stavke menija
+  // na koju je kliknuto (stavke su označene sa data-tab-section u
+  // OpenInNewTabIcon); tab otvoren preko ikonice dobija naziv kroz ?naziv=...
+  const [defaultTitle] = useState(() => document.title);
+  const naziviSekcija = useRef<Record<string, string>>({});
+  const [, setNazivVerzija] = useState(0);
+  useState(() => {
     const p = new URLSearchParams(window.location.search);
-    return {
-      section: p.get("section"),
-      naziv: p.get("naziv"),
-      defaultTitle: document.title,
-    };
+    const s = p.get("section");
+    const n = p.get("naziv");
+    if (s && n) naziviSekcija.current[s] = n;
   });
   useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const btn = (e.target as HTMLElement | null)?.closest("button");
+      const marker = btn?.querySelector<HTMLElement>("[data-tab-section]");
+      const s = marker?.dataset.tabSection;
+      const n = btn ? nazivStavkeMenija(btn) : "";
+      if (s && n && naziviSekcija.current[s] !== n) {
+        naziviSekcija.current[s] = n;
+        setNazivVerzija((v) => v + 1);
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+  useEffect(() => {
     document.title =
-      initTab.naziv && activeSection === initTab.section
-        ? initTab.naziv
-        : initTab.defaultTitle;
-  }, [activeSection, initTab]);
+      (activeSection && naziviSekcija.current[activeSection]) || defaultTitle;
+  });
 
   useEffect(() => {
     if (window.location.search) {

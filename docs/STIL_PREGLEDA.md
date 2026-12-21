@@ -101,6 +101,35 @@ Kad red ima smjer novca, cijeli red se boji (naizmjenično svjetlije/tamnije):
 
 Redoslijed: prvo uplate, pa isplate (pa transferi) — unutar grupe od najvećeg iznosa ka najmanjem.
 
+## Virtualizacija — OBAVEZNO za svaki pregled
+
+Svaki pregled koji može vratiti veći broj redova (sve što ide po periodu,
+partneru, artiklu...) **uvijek** mora biti virtualizovan: u DOM se crtaju samo
+redovi koji se vide u okviru za skrol (+ nekoliko iznad/ispod), ne svi redovi.
+Bez toga period od godinu dana (hiljade redova × 15 kolona) zaledi cijelu
+aplikaciju na nekoliko sekundi, a i svaka promjena filtera/pretrage je spora.
+
+Pravila:
+- Tabela je u omotaču sa fiksnom maksimalnom visinom i `overflow-auto`
+  (npr. `max-h-[calc(100vh-240px)]`), zaglavlje `sticky top-0`.
+- Red ima **fiksnu visinu** (konstanta `VISINA_REDA`, postavljena i na `<tr>`
+  kroz `style={{ height: VISINA_REDA }}`) — računanje vidljivih redova zavisi od nje.
+- Iz `scrollTop` i visine okvira računa se `od`/`do` (+ `OVERSCAN` ~15 redova),
+  crta se samo `filtrirani.slice(od, do)`, a iznad i ispod ide po jedan
+  prazan `<tr>` visine `od * VISINA_REDA` i `(n - do) * VISINA_REDA`
+  (tako ostaje obična `<table>` i skrol traka ima pravu dužinu).
+- Kolone imaju **fiksne širine**: `table-fixed` + `<colgroup>` sa `width` po
+  koloni (jedna tekstualna kolona, npr. partner, bez širine — uzima ostatak, sa
+  `truncate`), i `min-w-[...]` na tabeli. Inače se širine pomjeraju dok se
+  skroluje, jer se mjere samo iz trenutno nacrtanih redova.
+- Kod promjene filtera/pretrage skrol se vraća na vrh.
+- Zbirovi, rekapitulacija i štampa se računaju iz **svih** filtriranih redova,
+  ne iz onih koji se vide.
+- Na redovima ne koristiti CSS `filter` (npr. `hover:brightness-*`) — za hover
+  samo promjena pozadine.
+- Referenca: `src/components/RucPoRacunima.tsx`. Alternativa za ne-tabelarne
+  liste je `react-window` (već u projektu).
+
 ## Raspored stranice pregleda
 
 - Spoljni kontejner: `space-y-4` (Izvodi/Blagajna: `w-[90%] mx-auto`).
