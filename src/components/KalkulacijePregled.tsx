@@ -218,16 +218,27 @@ function StatTile({
   );
 }
 
+// Stopa ulaznog PDV-a (isto kao na štampi kalkulacije).
+const PDV_STOPA = 0.17;
+
+// Vertikalna linija lijevo od kolone (odvaja VP vrijednost od Ukupno).
+const ODVOJENO = "2px solid #9ca3af";
+
 const TH = ({
   children,
   right,
+  odvojeno,
 }: {
   children: React.ReactNode;
   right?: boolean;
+  odvojeno?: boolean;
 }) => (
   <th
     className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
-    style={{ background: PRIMARY }}
+    style={{
+      background: PRIMARY,
+      ...(odvojeno ? { borderLeft: "2px solid #ffffff" } : {}),
+    }}
   >
     {children}
   </th>
@@ -238,16 +249,21 @@ const TD = ({
   right,
   bold,
   naglaseno,
+  odvojeno,
 }: {
   children: React.ReactNode;
   right?: boolean;
   bold?: boolean;
   // Bold u primarnoj boji — KALK red koji ima zavisne troškove.
   naglaseno?: boolean;
+  odvojeno?: boolean;
 }) => (
   <td
     className={`px-3 py-2.5 whitespace-nowrap ${right ? "text-right" : "text-left"} ${bold || naglaseno ? "font-bold text-gray-800 dark:text-[#ede9f6]" : "text-gray-600 dark:text-[#c5bfd8]"}`}
-    style={naglaseno ? { color: PRIMARY } : undefined}
+    style={{
+      ...(naglaseno ? { color: PRIMARY } : {}),
+      ...(odvojeno ? { borderLeft: ODVOJENO } : {}),
+    }}
   >
     {children}
   </td>
@@ -561,6 +577,21 @@ export function KalkulacijePregled() {
     jeZt(k) && troskoviZt(k).length > 0
       ? osnovicaZt(k)
       : Number(k.ukupno_km || 0);
+
+  // PDV reda: ZT — ukupno_pdv troškova; KALK — 17% na osnovicu samo za
+  // domaćeg dobavljača u sistemu PDV-a (isto pravilo kao na štampi).
+  const pdvReda = (k: KalkulacijaGlavni) =>
+    jeZt(k)
+      ? pdvZt(k)
+      : obracunPdv(k)
+        ? Number(k.ukupno_km || 0) * PDV_STOPA
+        : 0;
+
+  const ukupnoPdv = useMemo(
+    () => filtrirano.reduce((s, k) => s + pdvReda(k), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filtrirano, troskoviPoZt, drzave],
+  );
 
   const ukupnoZt = useMemo(
     () => filtrirano.filter(jeZt).reduce((s, k) => s + iznosBezPdv(k), 0),
@@ -998,10 +1029,11 @@ export function KalkulacijePregled() {
                   <TH>Dobavljač</TH>
                   <TH>JIB / PIB</TH>
                   <TH>Vrsta</TH>
-                  <TH right>Stavki</TH>
-                  <TH right>Rabat / ZT bez PDV · PDV</TH>
-                  <TH right>VP vrijednost</TH>
+                  <TH right>Rabat</TH>
+                  <TH right>Osnovica</TH>
+                  <TH right>PDV</TH>
                   <TH right>Ukupno</TH>
+                  <TH right odvojeno>VP vrijednost</TH>
                   <TH>Status</TH>
                 </tr>
               </thead>
@@ -1111,52 +1143,30 @@ export function KalkulacijePregled() {
                       </div>
                     </TD>
                     <TD right naglaseno={kalkSaZt}>
-                      {(zt
-                        ? troskoviPoZt
-                        : stavkePoKalkulaciji
-                      ).get(Number(k.sifra_kalkulacije))?.length ?? 0}
+                      {/* ZT nema rabat. */}
+                      {zt ? "—" : formatIznos(k.ukupno_rab)}
                     </TD>
                     <TD right naglaseno={kalkSaZt}>
-                      {/* ZT nema rabat — umjesto njega iznos bez PDV i PDV. */}
-                      {zt ? (
-                        <>
-                          <div>
-                            <span className="text-[10px] text-gray-400 dark:text-[#5f5878] mr-1">
-                              bez PDV
-                            </span>
-                            {formatIznos(osnovicaZt(k))}
-                          </div>
-                          <div>
-                            <span className="text-[10px] text-gray-400 dark:text-[#5f5878] mr-1">
-                              PDV
-                            </span>
-                            {formatIznos(pdvZt(k))}
-                          </div>
-                        </>
-                      ) : (
-                        formatIznos(k.ukupno_rab)
-                      )}
-                    </TD>
-                    <TD right naglaseno={kalkSaZt}>
-                      {zt ? "—" : formatIznos(k.vp_vrednost)}
-                    </TD>
-                    <TD right bold naglaseno={kalkSaZt}>
-                      {/* ZT: zbir bez PDV + PDV. */}
-                      <div>
-                        {formatIznos(
-                          zt ? osnovicaZt(k) + pdvZt(k) : k.ukupno_km,
-                        )}
-                      </div>
+                      <div>{formatIznos(iznosBezPdv(k))}</div>
                       {k === g.glavna && g.zt.length > 0 && (
                         <div
                           className="text-[10px] font-semibold"
                           style={{ color: ZT_BOJA }}
-                          title="Kalkulacija + zavisni troškovi"
+                          title="Osnovica kalkulacije + zavisni troškovi (bez PDV)"
                         >
                           + ZT {formatIznos(ztUkupno)} ={" "}
                           {formatIznos(Number(k.ukupno_km || 0) + ztUkupno)}
                         </div>
                       )}
+                    </TD>
+                    <TD right naglaseno={kalkSaZt}>
+                      {formatIznos(pdvReda(k))}
+                    </TD>
+                    <TD right bold naglaseno={kalkSaZt}>
+                      {formatIznos(iznosBezPdv(k) + pdvReda(k))}
+                    </TD>
+                    <TD right naglaseno={kalkSaZt} odvojeno>
+                      {formatIznos(zt ? 0 : k.vp_vrednost)}
                     </TD>
                     <TD>
                       <div className="flex gap-1">
@@ -1165,16 +1175,13 @@ export function KalkulacijePregled() {
                         ) : (
                           <Znacka tekst="NEPLAĆEN" boja="#e0564f" />
                         )}
-                        {jeDa(k.u_sistemu_pdv) && (
-                          <Znacka tekst="PDV" boja={PRIMARY} />
-                        )}
                       </div>
                     </TD>
                   </tr>
                   {otvorena && (
                     <tr>
                       <td
-                        colSpan={11}
+                        colSpan={12}
                         className="px-4 py-3 bg-[#faf9fc] dark:bg-[#1e1a2d]"
                         style={{ borderLeft: `4px solid ${PRIMARY}` }}
                       >
@@ -1198,12 +1205,13 @@ export function KalkulacijePregled() {
                   <TD>{""}</TD>
                   <TD>{""}</TD>
                   <TD>{""}</TD>
-                  <TD>{""}</TD>
                   <TD right>{formatIznos(ukupnoRab)}</TD>
-                  <TD right>{formatIznos(ukupnoVp)}</TD>
+                  <TD right>{formatIznos(ukupnoKm)}</TD>
+                  <TD right>{formatIznos(ukupnoPdv)}</TD>
                   <TD right bold>
-                    {formatIznos(ukupnoKm)}
+                    {formatIznos(ukupnoKm + ukupnoPdv)}
                   </TD>
+                  <TD right odvojeno>{formatIznos(ukupnoVp)}</TD>
                   <TD>{""}</TD>
                 </tr>
               </tfoot>

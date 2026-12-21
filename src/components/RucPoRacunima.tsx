@@ -56,6 +56,15 @@ const VRSTE_RACUNA: { kod: number; naziv: string; kratko: string }[] = [
   { kod: 4, naziv: "Žiralni KO", kratko: "VP KO" },
 ];
 const jeKO = (vrsta: number) => vrsta === 3 || vrsta === 4;
+// q_racun_po.vrsta: 1 = proizvodi, 2 = roba.
+const VRSTE_ARTIKLA: { kod: number; naziv: string }[] = [
+  { kod: 0, naziv: "Sve" },
+  { kod: 2, naziv: "Roba" },
+  { kod: 1, naziv: "Proizvodi" },
+];
+const nazivVrsteArtikla = (v: number | null) =>
+  v === 2 ? "Roba" : v === 1 ? "Proizvodi" : String(v ?? 0);
+
 // MP = gotovinski (1, 3), VP = žiralni (2, 4).
 const jeMP = (vrsta: number) => vrsta === 1 || vrsta === 3;
 
@@ -104,7 +113,7 @@ const TH = ({
   right?: boolean;
 }) => (
   <th
-    className={`sticky top-0 z-10 px-3 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
+    className={`sticky top-0 z-10 px-1.5 py-2 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap text-white ${right ? "text-right" : "text-left"}`}
     style={{ background: PRIMARY }}
   >
     {children}
@@ -125,7 +134,7 @@ const TD = ({
   style?: React.CSSProperties;
 }) => (
   <td
-    className={`px-3 py-2.5 whitespace-nowrap ${right ? "text-right" : "text-left"} ${bold ? "font-bold text-gray-800 dark:text-[#ede9f6]" : "text-gray-600 dark:text-[#c5bfd8]"} ${className}`}
+    className={`px-1.5 py-2.5 whitespace-nowrap ${right ? "text-right" : "text-left"} ${bold ? "font-bold text-gray-800 dark:text-[#ede9f6]" : "text-gray-600 dark:text-[#c5bfd8]"} ${className}`}
     style={style}
   >
     {children}
@@ -173,17 +182,15 @@ function StatTile({
   );
 }
 
-// Boja RUC iznosa: negativan crveno, pozitivan zeleno.
-const bojaRuc = (v: number) =>
-  v < 0 ? "#ef4444" : v > 0 ? ACCENT : undefined;
-
 export function RucPoRacunima() {
   const [datumOd, setDatumOd] = useState(prviDanMjeseca());
   const [datumDo, setDatumDo] = useState(danas());
-  const [poVrsti, setPoVrsti] = useState(false);
+  // 0 = sve (jedan red po računu), 1 = proizvodi, 2 = roba.
+  const [vrstaArtikla, setVrstaArtikla] = useState(0);
   const [redovi, setRedovi] = useState<RucRed[]>([]);
   const [brojevi, setBrojevi] = useState<BrojeviRacuna | null>(null);
-  const [ucitanoPoVrsti, setUcitanoPoVrsti] = useState(false);
+  const [ucitanaVrsta, setUcitanaVrsta] = useState(0);
+  const ucitanoPoVrsti = ucitanaVrsta !== 0;
   const [loading, setLoading] = useState(true);
   const [greska, setGreska] = useState<string | null>(null);
   const [pretraga, setPretraga] = useState("");
@@ -203,9 +210,9 @@ export function RucPoRacunima() {
     if (!datumOd || !datumDo) return;
     setLoading(true);
     setGreska(null);
-    const zahtjevPoVrsti = poVrsti;
+    const zahtjevVrsta = vrstaArtikla;
     fetch(
-      `${API_URL}/api/ruc/po-racunima?datumOd=${datumOd}&datumDo=${datumDo}&poVrsti=${zahtjevPoVrsti ? 1 : 0}`,
+      `${API_URL}/api/ruc/po-racunima?datumOd=${datumOd}&datumDo=${datumDo}&poVrsti=${zahtjevVrsta !== 0 ? 1 : 0}`,
       { credentials: "include" },
     )
       .then((res) => {
@@ -215,7 +222,7 @@ export function RucPoRacunima() {
       .then((json) => {
         setRedovi(json.data?.redovi ?? []);
         setBrojevi(json.data?.brojevi ?? null);
-        setUcitanoPoVrsti(zahtjevPoVrsti);
+        setUcitanaVrsta(zahtjevVrsta);
       })
       .catch((err) =>
         setGreska(err instanceof Error ? err.message : "Nepoznata greška"),
@@ -223,7 +230,8 @@ export function RucPoRacunima() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(ucitaj, []);
+  // Promjena vrste artikla odmah ponovo učitava (mijenja se oblik podataka).
+  useEffect(ucitaj, [vrstaArtikla]);
 
   const toggleVrsta = (kod: number) =>
     setVrsteFilter((prev) => {
@@ -236,6 +244,8 @@ export function RucPoRacunima() {
   const filtrirani = useMemo(() => {
     const q = pretraga.trim().toLowerCase();
     return redovi.filter((r) => {
+      if (ucitanaVrsta !== 0 && broj(r.vrsta_artikla) !== ucitanaVrsta)
+        return false;
       if (vrsteFilter.size > 0 && !vrsteFilter.has(broj(r.vrsta_racuna)))
         return false;
       if (!q) return true;
@@ -246,7 +256,7 @@ export function RucPoRacunima() {
         (r.napomena ?? "").toLowerCase().includes(q)
       );
     });
-  }, [redovi, pretraga, vrsteFilter]);
+  }, [redovi, pretraga, vrsteFilter, ucitanaVrsta]);
 
   const ukupno = useMemo(() => {
     const z = filtrirani.reduce(
@@ -331,15 +341,30 @@ export function RucPoRacunima() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-[#3a3158] cursor-pointer select-none text-gray-700 dark:text-[#c5bfd8]">
-            <input
-              type="checkbox"
-              checked={poVrsti}
-              onChange={(e) => setPoVrsti(e.target.checked)}
-              className="accent-[#785E9E]"
-            />
-            Razdvoji po vrsti artikla
-          </label>
+          <div>
+            <span className={labelClass}>Vrsta artikla</span>
+            <div className="flex gap-1">
+              {VRSTE_ARTIKLA.map((v) => {
+                const aktivan = vrstaArtikla === v.kod;
+                return (
+                  <button
+                    key={v.kod}
+                    type="button"
+                    onClick={() => setVrstaArtikla(v.kod)}
+                    disabled={loading}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all disabled:opacity-60 ${
+                      aktivan
+                        ? "text-white border-transparent"
+                        : "text-gray-600 dark:text-[#c5bfd8] border-gray-200 dark:border-[#3a3158] hover:bg-purple-50 dark:hover:bg-[#2d2648]"
+                    }`}
+                    style={aktivan ? { background: PRIMARY } : {}}
+                  >
+                    {v.naziv}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <button
             type="button"
@@ -398,9 +423,10 @@ export function RucPoRacunima() {
         </div>
       </div>
 
-      {/* Statistika */}
+      <div className="flex gap-4 items-start">
+      {/* Rekapitulacija — lijevo */}
       {!loading && !greska && (
-        <div className="flex flex-wrap gap-3">
+        <div className="w-60 flex-shrink-0 flex flex-col gap-3">
           <StatTile
             icon={<Receipt size={16} />}
             vrijednost={String(ukupno.racuna)}
@@ -422,9 +448,22 @@ export function RucPoRacunima() {
           />
           <StatTile
             icon={<BarChart2 size={16} />}
+            vrijednost={formatIznos(ukupno.ruc1)}
+            naziv="RUC distr."
+            podnaslov={formatProc(procenat(ukupno.ruc1, ukupno.nabavna))}
+            boja={ukupno.ruc1 < 0 ? "#ef4444" : PRIMARY}
+          />
+          <StatTile
+            icon={<BarChart2 size={16} />}
+            vrijednost={formatIznos(ukupno.ruc2)}
+            naziv="RUC proiz."
+            podnaslov={formatProc(procenat(ukupno.ruc2, ukupno.vrProizvoda))}
+            boja={ukupno.ruc2 < 0 ? "#ef4444" : PRIMARY}
+          />
+          <StatTile
+            icon={<BarChart2 size={16} />}
             vrijednost={formatIznos(ukupno.ruc)}
             naziv="RUC ukupno"
-            podnaslov={`RUC 1 ${formatBroj(ukupno.ruc1)} · RUC 2 ${formatBroj(ukupno.ruc2)}`}
             boja={ukupno.ruc < 0 ? "#ef4444" : ACCENT}
           />
           <StatTile
@@ -433,22 +472,23 @@ export function RucPoRacunima() {
             naziv="RUC %"
             boja={ukupno.ruc < 0 ? "#ef4444" : ACCENT}
           />
+          {brojevi &&
+            broj(brojevi.broj_razni_kupac) +
+              broj(brojevi.broj_razni_kupac_ko) >
+              0 && (
+              <div className="text-xs text-gray-400 dark:text-[#5f5878] px-1">
+                Razni kupac: <strong>{broj(brojevi.broj_razni_kupac)}</strong>{" "}
+                gotovinskih,{" "}
+                <strong>{broj(brojevi.broj_razni_kupac_ko)}</strong> KO
+                <br />
+                Ukupno računa u periodu:{" "}
+                <strong>{broj(brojevi.ukupan_broj_racuna)}</strong>
+              </div>
+            )}
         </div>
       )}
 
-      {brojevi &&
-        !loading &&
-        !greska &&
-        broj(brojevi.broj_razni_kupac) + broj(brojevi.broj_razni_kupac_ko) >
-          0 && (
-          <div className="text-xs text-gray-400 dark:text-[#5f5878] px-1">
-            Razni kupac: <strong>{broj(brojevi.broj_razni_kupac)}</strong>{" "}
-            gotovinskih, <strong>{broj(brojevi.broj_razni_kupac_ko)}</strong>{" "}
-            KO · ukupno računa u periodu:{" "}
-            <strong>{broj(brojevi.ukupan_broj_racuna)}</strong>
-          </div>
-        )}
-
+      <div className="flex-1 min-w-0">
       {loading && (
         <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm flex items-center justify-center py-20 gap-3">
           <Loader2
@@ -487,7 +527,7 @@ export function RucPoRacunima() {
 
       {!loading && !greska && filtrirani.length > 0 && (
         <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
-          <div className="overflow-auto max-h-[calc(100vh-330px)]">
+          <div className="overflow-auto max-h-[calc(100vh-240px)]">
             <table className="w-full text-sm">
               <thead>
                 <tr>
@@ -495,15 +535,15 @@ export function RucPoRacunima() {
                   <TH right>Broj</TH>
                   <TH>Vrsta</TH>
                   <TH>Partner</TH>
-                  {ucitanoPoVrsti && <TH right>Vrsta art.</TH>}
+                  {ucitanoPoVrsti && <TH>Vrsta art.</TH>}
                   <TH right>Nabavna</TH>
                   <TH right>Prodajna</TH>
                   <TH right>PDV</TH>
-                  <TH right>RUC 1</TH>
-                  <TH right>RUC 1 %</TH>
+                  <TH right>RUC distr.</TH>
+                  <TH right>RUC distr. %</TH>
                   <TH right>Vr. proizvoda</TH>
-                  <TH right>RUC 2</TH>
-                  <TH right>RUC 2 %</TH>
+                  <TH right>RUC proiz.</TH>
+                  <TH right>RUC proiz. %</TH>
                   <TH right>RUC</TH>
                   <TH right>RUC %</TH>
                 </tr>
@@ -549,7 +589,7 @@ export function RucPoRacunima() {
                         </span>
                       </TD>
                       {ucitanoPoVrsti && (
-                        <TD right>{r.vrsta_artikla ?? 0}</TD>
+                        <TD>{nazivVrsteArtikla(r.vrsta_artikla)}</TD>
                       )}
                       <TD right>{formatBroj(r.nabavna_vrednost)}</TD>
                       <TD right>{formatBroj(r.prodajna_vrednost)}</TD>
@@ -559,10 +599,10 @@ export function RucPoRacunima() {
                       <TD right>{formatBroj(r.vrednost_proizvoda)}</TD>
                       <TD right>{formatBroj(r.ruc_2)}</TD>
                       <TD right>{formatProc(r.ruc_2_proc)}</TD>
-                      <TD right bold style={{ color: bojaRuc(ruc) }}>
+                      <TD right bold style={{ color: PRIMARY }}>
                         {formatBroj(ruc)}
                       </TD>
-                      <TD right bold style={{ color: bojaRuc(ruc) }}>
+                      <TD right bold style={{ color: PRIMARY }}>
                         {formatProc(r.ruc_proc)}
                       </TD>
                     </tr>
@@ -602,10 +642,10 @@ export function RucPoRacunima() {
                   <TD right bold>
                     {formatProc(procenat(ukupno.ruc2, ukupno.vrProizvoda))}
                   </TD>
-                  <TD right bold style={{ color: bojaRuc(ukupno.ruc) }}>
+                  <TD right bold style={{ color: PRIMARY }}>
                     {formatBroj(ukupno.ruc)}
                   </TD>
-                  <TD right bold style={{ color: bojaRuc(ukupno.ruc) }}>
+                  <TD right bold style={{ color: PRIMARY }}>
                     {formatProc(procenat(ukupno.ruc, ukupno.nabavna))}
                   </TD>
                 </tr>
@@ -614,6 +654,8 @@ export function RucPoRacunima() {
           </div>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

@@ -113,6 +113,7 @@ import {
   UserPlus,
   Users,
   Wallet,
+  ExternalLink,
 } from "lucide-react";
 
 const PRIMARY = "#785E9E";
@@ -158,6 +159,30 @@ function StatusIndikator({
         {dodatak ? ` (v${dodatak})` : ""}
       </p>
     </Tag>
+  );
+}
+
+// Ikonica u stavci menija: otvara isti ekran u novom tabu (?section=...).
+function OpenInNewTabIcon({ section }: { section: string | null }) {
+  if (!section) return null;
+  return (
+    <span
+      role="button"
+      title="Otvori u novom tabu"
+      onClick={(e) => {
+        e.stopPropagation();
+        const naziv =
+          (e.currentTarget.closest("button")?.textContent ?? "").trim();
+        window.open(
+          `${window.location.pathname}?section=${encodeURIComponent(section)}` +
+            (naziv ? `&naziv=${encodeURIComponent(naziv)}` : ""),
+          "_blank",
+        );
+      }}
+      className="ml-auto flex items-center justify-center w-6 h-6 rounded-md flex-shrink-0 opacity-40 hover:opacity-100 hover:bg-black/10 dark:hover:bg-white/10 transition-opacity"
+    >
+      <ExternalLink size={13} />
+    </span>
   );
 }
 
@@ -352,10 +377,25 @@ export function Dashboard({
     const section = new URLSearchParams(window.location.search).get(
       "section",
     );
-    return section === "artikli-kartica" || section === "partneri-kartica"
-      ? section
-      : null;
+    return section ? (section as MenuSection) : null;
   });
+
+  // Naziv taba otvorenog preko ikonice "novi tab" (?naziv=...); vraća se na
+  // podrazumijevani čim se u tom tabu pređe na drugi ekran.
+  const [initTab] = useState(() => {
+    const p = new URLSearchParams(window.location.search);
+    return {
+      section: p.get("section"),
+      naziv: p.get("naziv"),
+      defaultTitle: document.title,
+    };
+  });
+  useEffect(() => {
+    document.title =
+      initTab.naziv && activeSection === initTab.section
+        ? initTab.naziv
+        : initTab.defaultTitle;
+  }, [activeSection, initTab]);
 
   useEffect(() => {
     if (window.location.search) {
@@ -994,6 +1034,7 @@ export function Dashboard({
                             />
                           </span>
                           Opcije
+                          <OpenInNewTabIcon section={"file-opcije"} />
                         </button>
 
                         <button
@@ -1030,6 +1071,7 @@ export function Dashboard({
                             />
                           </span>
                           Backup baze
+                          <OpenInNewTabIcon section={"file-backup"} />
                         </button>
 
                         {/* Arhiva toggle */}
@@ -1105,6 +1147,7 @@ export function Dashboard({
                                       className="text-gray-400 dark:text-[#5f5878] flex-shrink-0"
                                     />
                                     {year}
+                                    <OpenInNewTabIcon section={val} />
                                   </button>
                                 );
                               },
@@ -1200,6 +1243,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos radnika
+                          <OpenInNewTabIcon section={"radnici-unos"} />
                         </button>
 
                         <button
@@ -1238,6 +1282,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled radnika
+                          <OpenInNewTabIcon section={"radnici-pregled"} />
                         </button>
 
                         <button
@@ -1276,6 +1321,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos prisutnosti
+                          <OpenInNewTabIcon section={"radnici-prisutnost-unos"} />
                         </button>
 
                         <button
@@ -1315,6 +1361,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled prisutnosti
+                          <OpenInNewTabIcon section={"radnici-prisutnost-pregled"} />
                         </button>
                       </div>
                     </div>,
@@ -1405,6 +1452,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos
+                          <OpenInNewTabIcon section={"partneri-unos"} />
                         </button>
 
                         <button
@@ -1443,6 +1491,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled
+                          <OpenInNewTabIcon section={"partneri-pregled"} />
                         </button>
 
                         <button
@@ -1479,6 +1528,7 @@ export function Dashboard({
                             />
                           </span>
                           Razni
+                          <OpenInNewTabIcon section={"partneri-razni"} />
                         </button>
 
                         <button
@@ -1517,6 +1567,7 @@ export function Dashboard({
                             />
                           </span>
                           Kartica partnera
+                          <OpenInNewTabIcon section={"partneri-kartica"} />
                         </button>
 
                         <button
@@ -1555,6 +1606,7 @@ export function Dashboard({
                             />
                           </span>
                           Sintetika partnera
+                          <OpenInNewTabIcon section={"partneri-sintetika"} />
                         </button>
 
                         <button
@@ -1593,6 +1645,7 @@ export function Dashboard({
                             />
                           </span>
                           Dugovanja sva
+                          <OpenInNewTabIcon section={"partneri-dugovanja"} />
                         </button>
 
                         <button
@@ -1631,6 +1684,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos država - gradova
+                          <OpenInNewTabIcon section={"partneri-drzave-gradovi"} />
                         </button>
                       </div>
                     </div>,
@@ -1721,6 +1775,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos
+                          <OpenInNewTabIcon section={"artikli-unos"} />
                         </button>
 
                         <button
@@ -1757,6 +1812,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled
+                          <OpenInNewTabIcon section={"artikli-pregled"} />
                         </button>
 
                         <button
@@ -1793,6 +1849,7 @@ export function Dashboard({
                             />
                           </span>
                           Kartica artikla
+                          <OpenInNewTabIcon section={"artikli-kartica"} />
                         </button>
 
                         <button
@@ -1831,6 +1888,7 @@ export function Dashboard({
                             />
                           </span>
                           Lager liste
+                          <OpenInNewTabIcon section={"artikli-lager-liste"} />
                         </button>
 
                         {/* Nivelacija toggle */}
@@ -1882,6 +1940,7 @@ export function Dashboard({
                                 }}
                               />
                               Unos nivelacije
+                              <OpenInNewTabIcon section={"artikli-nivelacija-unos"} />
                             </button>
 
                             <button
@@ -1911,6 +1970,7 @@ export function Dashboard({
                                 }}
                               />
                               Pregled nivelacije
+                              <OpenInNewTabIcon section={"artikli-nivelacija-pregled"} />
                             </button>
                           </div>
                         )}
@@ -2006,6 +2066,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregledi računa
+                          <OpenInNewTabIcon section={"pregledi-racuna"} />
                         </button>
 
                         <button
@@ -2044,6 +2105,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled kalkulacija
+                          <OpenInNewTabIcon section={"pregled-kalkulacija"} />
                         </button>
 
                         <button
@@ -2080,6 +2142,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled troškova
+                          <OpenInNewTabIcon section={"pregled-troskova"} />
                         </button>
 
                         <button
@@ -2118,6 +2181,7 @@ export function Dashboard({
                             />
                           </span>
                           Ugovorene cijene
+                          <OpenInNewTabIcon section={"ugovorene-cijene"} />
                         </button>
                       </div>
                     </div>,
@@ -2210,6 +2274,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos kalkulacija
+                          <OpenInNewTabIcon section={"ulazi-kalkulacija-unos"} />
                         </button>
                         <button
                           onClick={() =>
@@ -2247,6 +2312,7 @@ export function Dashboard({
                             />
                           </span>
                           Storniranje kalkulacija
+                          <OpenInNewTabIcon section={"ulazi-kalkulacija-storno"} />
                         </button>
                         <button
                           onClick={() =>
@@ -2285,6 +2351,7 @@ export function Dashboard({
                             />
                           </span>
                           Storno stavki kalkulacije
+                          <OpenInNewTabIcon section={"ulazi-kalkulacija-storno-stavke"} />
                         </button>
                         <button
                           onClick={() =>
@@ -2322,6 +2389,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos troškova
+                          <OpenInNewTabIcon section={"ulazi-troskovi-unos"} />
                         </button>
                       </div>
                     </div>,
@@ -2410,6 +2478,7 @@ export function Dashboard({
                             />
                           </span>
                           Pregled narudžbi
+                          <OpenInNewTabIcon section={"narudzbe-pregled"} />
                         </button>
 
                         <button
@@ -2442,6 +2511,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos narudžbe teren
+                          <OpenInNewTabIcon section={"narudzbe-teren"} />
                         </button>
 
                         <button
@@ -2476,6 +2546,7 @@ export function Dashboard({
                             />
                           </span>
                           Unos narudžbe lokalno
+                          <OpenInNewTabIcon section={"narudzbe-lokalno"} />
                         </button>
 
                         <button
@@ -2510,6 +2581,7 @@ export function Dashboard({
                             />
                           </span>
                           Završene lokalne narudžbe
+                          <OpenInNewTabIcon section={"narudzbe-zavrsene-lokalno"} />
                         </button>
                       </div>
                     </div>,
@@ -2616,6 +2688,7 @@ export function Dashboard({
                                 }}
                               />
                               Pregled izvoda
+                              <OpenInNewTabIcon section={"finansije-izvodi-pregled"} />
                             </button>
 
                             <button
@@ -2645,6 +2718,7 @@ export function Dashboard({
                                 }}
                               />
                               Status izvoda
+                              <OpenInNewTabIcon section={"finansije-izvodi-status"} />
                             </button>
 
                             <button
@@ -2673,6 +2747,7 @@ export function Dashboard({
                                 }}
                               />
                               Unos uplata / isplata
+                              <OpenInNewTabIcon section={"finansije-izvodi-unos"} />
                             </button>
                           </div>
                         )}
@@ -2728,6 +2803,7 @@ export function Dashboard({
                                 }}
                               />
                               Pregled blagajne
+                              <OpenInNewTabIcon section={"finansije-blagajna-pregled"} />
                             </button>
 
                             <button
@@ -2759,6 +2835,7 @@ export function Dashboard({
                                 }}
                               />
                               Status blagajne
+                              <OpenInNewTabIcon section={"finansije-blagajna-status"} />
                             </button>
 
                             <button
@@ -2823,6 +2900,7 @@ export function Dashboard({
                             <Receipt size={13} style={{ color: PRIMARY }} />
                           </span>
                           Plaćenost računa
+                          <OpenInNewTabIcon section={"finansije-placenost"} />
                         </button>
 
                         {/* Trgovačke knjige toggle */}
@@ -2877,6 +2955,7 @@ export function Dashboard({
                                 <Truck size={13} />
                               </span>
                               Veleprodaje
+                              <OpenInNewTabIcon section={"trgovacke-knjige-veleprodaja"} />
                             </button>
 
                             <button
@@ -2909,6 +2988,7 @@ export function Dashboard({
                                 <ShoppingCart size={13} />
                               </span>
                               Maloprodaje
+                              <OpenInNewTabIcon section={"trgovacke-knjige-maloprodaja"} />
                             </button>
                           </div>
                         )}
@@ -2998,6 +3078,7 @@ export function Dashboard({
                             />
                           </span>
                           Gotovinski račun
+                          <OpenInNewTabIcon section={"racuni-gotovinski"} />
                         </button>
 
                         <button
@@ -3032,6 +3113,7 @@ export function Dashboard({
                             />
                           </span>
                           Virmanski račun
+                          <OpenInNewTabIcon section={"racuni-virmanski"} />
                         </button>
 
                         <div className="my-1.5 border-t border-dashed border-gray-200 dark:border-[#3a3158]" />
@@ -3068,6 +3150,7 @@ export function Dashboard({
                             />
                           </span>
                           Izvještaj teren
+                          <OpenInNewTabIcon section={"racuni-izvjestaj-teren"} />
                         </button>
 
                         <div className="my-1.5 border-t border-dashed border-gray-200 dark:border-[#3a3158]" />
@@ -3104,6 +3187,7 @@ export function Dashboard({
                             />
                           </span>
                           Knjižna gotovinski
+                          <OpenInNewTabIcon section={"racuni-knjizna-gotovinski"} />
                         </button>
 
                         <button
@@ -3138,6 +3222,7 @@ export function Dashboard({
                             />
                           </span>
                           Knjižna virmanski
+                          <OpenInNewTabIcon section={"racuni-knjizna-virmanski"} />
                         </button>
                       </div>
                     </div>,
@@ -3260,6 +3345,7 @@ export function Dashboard({
                                     {icon}
                                   </span>
                                   {label}
+                                  <OpenInNewTabIcon section={key} />
                                 </button>
                               );
                             })}
@@ -3286,6 +3372,7 @@ export function Dashboard({
                             <ClipboardList size={13} style={{ color: PRIMARY }} />
                           </span>
                           Radni nalog
+                          <OpenInNewTabIcon section={"proizvodnja-radni-nalog"} />
                         </button>
 
                         {/* Pregledi toggle */}
@@ -3340,6 +3427,7 @@ export function Dashboard({
                                     {icon}
                                   </span>
                                   {label}
+                                  <OpenInNewTabIcon section={key} />
                                 </button>
                               );
                             })}
@@ -3433,6 +3521,7 @@ export function Dashboard({
                             />
                           </span>
                           Mjesečni prihodi
+                          <OpenInNewTabIcon section={"analitika-mjesecni-prihodi"} />
                         </button>
 
                         <button
@@ -3465,6 +3554,7 @@ export function Dashboard({
                             />
                           </span>
                           Knjiga izlaznih faktura
+                          <OpenInNewTabIcon section={"analitika-kif"} />
                         </button>
 
                         <button
@@ -3497,6 +3587,7 @@ export function Dashboard({
                             />
                           </span>
                           Knjiga ulaznih faktura
+                          <OpenInNewTabIcon section={"analitika-kuf"} />
                         </button>
 
                         <button
@@ -3529,6 +3620,7 @@ export function Dashboard({
                             />
                           </span>
                           Izvod otvorenih stavki (IOS)
+                          <OpenInNewTabIcon section={"analitika-ios"} />
                         </button>
 
                         <button
@@ -3561,6 +3653,7 @@ export function Dashboard({
                             />
                           </span>
                           IOS – pregled
+                          <OpenInNewTabIcon section={"analitika-ios-pregled"} />
                         </button>
 
                         {/* Poslovanje toggle */}
@@ -3616,6 +3709,7 @@ export function Dashboard({
                                   }}
                                 />
                                 {naziv}
+                                <OpenInNewTabIcon section={sekcija} />
                               </button>
                             ))}
                           </div>
@@ -3673,6 +3767,7 @@ export function Dashboard({
                                   }}
                                 />
                                 {naziv}
+                                <OpenInNewTabIcon section={sekcija} />
                               </button>
                             ))}
                           </div>

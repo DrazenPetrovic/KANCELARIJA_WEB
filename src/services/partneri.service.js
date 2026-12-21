@@ -269,6 +269,7 @@ export const getPartneriZaLokalnuDostavu = async () => {
 // maticni_broj, sifra_ranije, koristiti_u_azuriranju i sinhronizovano su konstante
 // za svaki nov unos (nema odgovarajućeg polja u formi za unos partnera).
 const izgradiJsonStaraBaza = (partner) => ({
+  sifra_partnera: partner.sifra_partnera ?? null,
   vrsta_partnera: partner.tip_partnera === "dobavljac" ? 2 : 1,
   naziv_partnera: partner.naziv ?? null,
   adresa_partnera: partner.adresa ?? null,
@@ -308,9 +309,9 @@ export const setPartneriStaraBaza = async (partner) => {
 // bilo koji dio pukne). Šifra partnera se dodjeljuje automatski. Vidi
 // erp.partneri_unos_podataka.
 //
-// Nakon uspješnog unosa u glavnu bazu, isti partner se (best-effort) sinhronizuje
-// i u staru (LEGACY) bazu — ako ta sinhronizacija padne, ne obara glavni unos
-// (partner je već ispravno sačuvan u ERP-u), greška se samo loguje.
+// Nakon uspješnog unosa u glavnu bazu, isti partner se upisuje i u staru (LEGACY)
+// bazu sa istom šifrom (partner_id). Ako to padne, korisnik dobija grešku koja
+// kaže da je partner u ERP-u, a nije u staroj bazi.
 export const setPartneriGlavno = async (partner) => {
   return withConnection(async (connection) => {
     const json = JSON.stringify(partner);
@@ -333,12 +334,29 @@ export const setPartneriGlavno = async (partner) => {
       );
     }
 
+    // Partner u staroj bazi mora imati ISTU šifru kao u ERP-u
+    // (ziralni.partneri.sifra_partnera = erp.partneri.partner_id).
+    const partnerId = rezultat.partner_id;
+    if (partnerId == null) {
+      throw new Error(
+        "Partner je upisan u ERP, ali procedura nije vratila partner_id — NIJE upisan u staru bazu",
+      );
+    }
+
     try {
-      await unesiPartneraUStaruBazu(connection, partner);
+      await unesiPartneraUStaruBazu(connection, {
+        ...partner,
+        sifra_partnera: partnerId,
+      });
     } catch (error) {
       console.error(
         "Sinhronizacija partnera u staru (LEGACY) bazu nije uspjela:",
         error,
+      );
+      throw new Error(
+        `Partner je upisan u ERP (šifra ${partnerId}), ali NIJE upisan u staru bazu: ${
+          error.sqlMessage || error.message
+        }`,
       );
     }
 
@@ -346,46 +364,45 @@ export const setPartneriGlavno = async (partner) => {
   });
 };
 
-// Sinhronizacija izmjene partnera u staru (LEGACY) bazu. erp.partneri_izmjena_podataka_staro
-// ažurira po ziralni.partneri.sifra_partnera, koji je POTPUNO ODVOJENA numeracija
-// od erp.partneri.partner_id (nema kolone koja ih direktno povezuje) — zato se
-// prije poziva mora pronaći odgovarajući zapis u staroj bazi preko JIB-a (jedini
-// pouzdan zajednički identifikator). Ako partner nema JIB ili nema zapis u staroj
-// bazi (npr. kreiran nakon što je sinhronizacija pri unosu izostala), sinhronizacija
-// se preskače umjesto da tiho ne uradi ništa.
-const azurirajPartneraUStaruBazu = async (connection, partner) => {
-  const jib = partner.jib ? String(partner.jib).trim() : "";
-  if (!jib) {
-    return { uspjesno: false, poruka: "Partner nema JIB — sinhronizacija sa starom bazom preskočena" };
-  }
-
+// Sinhronizacija izmjene partnera u staru (LEGACY) bazu. Šifra je ista u obje
+// baze (ziralni.partneri.sifra_partnera = erp.partneri.partner_id), pa se
+// ažurira direktno po partnerId. Vidi erp.partneri_izmjena_podataka_staro.
+// Ako partner ne postoji u staroj bazi ili procedura pukne — baca grešku.
+const azurirajPartneraUStaruBazu = async (connection, partnerId, partner) => {
   const [postojeci] = await connection.execute(
-    "SELECT sifra_partnera FROM ziralni.partneri WHERE JIB = ? LIMIT 1",
-    [jib],
+    "SELECT sifra_partnera FROM ziralni.partneri WHERE sifra_partnera = ? LIMIT 1",
+    [partnerId],
   );
   if (!Array.isArray(postojeci) || postojeci.length === 0) {
-    return { uspjesno: false, poruka: `Partner sa JIB-om "${jib}" ne postoji u staroj bazi — sinhronizacija preskočena` };
+    throw new Error(`Partner sa šifrom ${partnerId} ne postoji u staroj bazi`);
   }
-  const sifraPartneraStaro = postojeci[0].sifra_partnera;
 
   const json = JSON.stringify(izgradiJsonStaraBaza(partner));
   const [rows] = await connection.query(
     "CALL erp.partneri_izmjena_podataka_staro(?, ?)",
-    [sifraPartneraStaro, json],
+    [partnerId, json],
   );
   const rezultatSet = Array.isArray(rows) && rows.length > 0 ? rows[0] : [];
-  return Array.isArray(rezultatSet) && rezultatSet.length > 0
-    ? rezultatSet[0]
-    : { uspjesno: true };
+  const rezultat =
+    Array.isArray(rezultatSet) && rezultatSet.length > 0
+      ? rezultatSet[0]
+      : { uspjesno: true };
+  if (
+    rezultat.uspjesno === false ||
+    rezultat.status === 0 ||
+    rezultat.status === false
+  ) {
+    throw new Error(rezultat.poruka || "Procedura nije uspjela");
+  }
+  return rezultat;
 };
 
 // Izmjena postojećeg partnera — JSON poziv ažurira osnovne podatke partnera u
 // glavnoj (ERP) bazi. Vidi erp.partneri_izmjena_podataka.
 //
-// Nakon uspješne izmjene u glavnoj bazi, isti partner se (best-effort)
-// sinhronizuje i u staru (LEGACY) bazu — ako ta sinhronizacija padne, ne
-// obara glavnu izmjenu (partner je već ispravno ažuriran u ERP-u), greška se
-// samo loguje.
+// Nakon uspješne izmjene u glavnoj bazi, isti partner se ažurira i u staroj
+// (LEGACY) bazi po istoj šifri. Ako to padne, korisnik dobija grešku koja kaže
+// da je partner izmijenjen u ERP-u, a nije u staroj bazi.
 export const azurirajPartneriGlavno = async (partnerId, partner) => {
   return withConnection(async (connection) => {
     const json = JSON.stringify({ ...partner, partner_id: partnerId });
@@ -409,17 +426,16 @@ export const azurirajPartneriGlavno = async (partnerId, partner) => {
     }
 
     try {
-      const staroRezultat = await azurirajPartneraUStaruBazu(connection, partner);
-      if (staroRezultat?.uspjesno === false) {
-        console.warn(
-          "Izmjena partnera nije sinhronizovana sa starom (LEGACY) bazom:",
-          staroRezultat.poruka,
-        );
-      }
+      await azurirajPartneraUStaruBazu(connection, partnerId, partner);
     } catch (error) {
       console.error(
         "Sinhronizacija izmjene partnera u staru (LEGACY) bazu nije uspjela:",
         error,
+      );
+      throw new Error(
+        `Partner je izmijenjen u ERP-u (šifra ${partnerId}), ali NIJE izmijenjen u staroj bazi: ${
+          error.sqlMessage || error.message
+        }`,
       );
     }
 
