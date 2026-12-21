@@ -57,11 +57,6 @@ const VRSTE_RACUNA: { kod: number; naziv: string; kratko: string }[] = [
 ];
 const jeKO = (vrsta: number) => vrsta === 3 || vrsta === 4;
 // q_racun_po.vrsta: 1 = proizvodi, 2 = roba.
-const VRSTE_ARTIKLA: { kod: number; naziv: string }[] = [
-  { kod: 0, naziv: "Sve" },
-  { kod: 2, naziv: "Roba" },
-  { kod: 1, naziv: "Proizvodi" },
-];
 const nazivVrsteArtikla = (v: number | null) =>
   v === 2 ? "Roba" : v === 1 ? "Proizvodi" : String(v ?? 0);
 
@@ -185,12 +180,11 @@ function StatTile({
 export function RucPoRacunima() {
   const [datumOd, setDatumOd] = useState(prviDanMjeseca());
   const [datumDo, setDatumDo] = useState(danas());
-  // 0 = sve (jedan red po računu), 1 = proizvodi, 2 = roba.
-  const [vrstaArtikla, setVrstaArtikla] = useState(0);
+  // false = jedan red po računu; true = red po računu i vrsti (roba/proizvodi).
+  const [razdvoji, setRazdvoji] = useState(false);
   const [redovi, setRedovi] = useState<RucRed[]>([]);
   const [brojevi, setBrojevi] = useState<BrojeviRacuna | null>(null);
-  const [ucitanaVrsta, setUcitanaVrsta] = useState(0);
-  const ucitanoPoVrsti = ucitanaVrsta !== 0;
+  const [ucitanoPoVrsti, setUcitanoPoVrsti] = useState(false);
   const [loading, setLoading] = useState(true);
   const [greska, setGreska] = useState<string | null>(null);
   const [pretraga, setPretraga] = useState("");
@@ -210,9 +204,9 @@ export function RucPoRacunima() {
     if (!datumOd || !datumDo) return;
     setLoading(true);
     setGreska(null);
-    const zahtjevVrsta = vrstaArtikla;
+    const zahtjevPoVrsti = razdvoji;
     fetch(
-      `${API_URL}/api/ruc/po-racunima?datumOd=${datumOd}&datumDo=${datumDo}&poVrsti=${zahtjevVrsta !== 0 ? 1 : 0}`,
+      `${API_URL}/api/ruc/po-racunima?datumOd=${datumOd}&datumDo=${datumDo}&poVrsti=${zahtjevPoVrsti ? 1 : 0}`,
       { credentials: "include" },
     )
       .then((res) => {
@@ -222,7 +216,7 @@ export function RucPoRacunima() {
       .then((json) => {
         setRedovi(json.data?.redovi ?? []);
         setBrojevi(json.data?.brojevi ?? null);
-        setUcitanaVrsta(zahtjevVrsta);
+        setUcitanoPoVrsti(zahtjevPoVrsti);
       })
       .catch((err) =>
         setGreska(err instanceof Error ? err.message : "Nepoznata greška"),
@@ -230,8 +224,8 @@ export function RucPoRacunima() {
       .finally(() => setLoading(false));
   };
 
-  // Promjena vrste artikla odmah ponovo učitava (mijenja se oblik podataka).
-  useEffect(ucitaj, [vrstaArtikla]);
+  // Uključivanje/isključivanje razdvajanja odmah ponovo učitava.
+  useEffect(ucitaj, [razdvoji]);
 
   const toggleVrsta = (kod: number) =>
     setVrsteFilter((prev) => {
@@ -244,8 +238,6 @@ export function RucPoRacunima() {
   const filtrirani = useMemo(() => {
     const q = pretraga.trim().toLowerCase();
     return redovi.filter((r) => {
-      if (ucitanaVrsta !== 0 && broj(r.vrsta_artikla) !== ucitanaVrsta)
-        return false;
       if (vrsteFilter.size > 0 && !vrsteFilter.has(broj(r.vrsta_racuna)))
         return false;
       if (!q) return true;
@@ -256,7 +248,7 @@ export function RucPoRacunima() {
         (r.napomena ?? "").toLowerCase().includes(q)
       );
     });
-  }, [redovi, pretraga, vrsteFilter, ucitanaVrsta]);
+  }, [redovi, pretraga, vrsteFilter]);
 
   const ukupno = useMemo(() => {
     const z = filtrirani.reduce(
@@ -341,30 +333,16 @@ export function RucPoRacunima() {
             </div>
           </div>
 
-          <div>
-            <span className={labelClass}>Vrsta artikla</span>
-            <div className="flex gap-1">
-              {VRSTE_ARTIKLA.map((v) => {
-                const aktivan = vrstaArtikla === v.kod;
-                return (
-                  <button
-                    key={v.kod}
-                    type="button"
-                    onClick={() => setVrstaArtikla(v.kod)}
-                    disabled={loading}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all disabled:opacity-60 ${
-                      aktivan
-                        ? "text-white border-transparent"
-                        : "text-gray-600 dark:text-[#c5bfd8] border-gray-200 dark:border-[#3a3158] hover:bg-purple-50 dark:hover:bg-[#2d2648]"
-                    }`}
-                    style={aktivan ? { background: PRIMARY } : {}}
-                  >
-                    {v.naziv}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <label className="flex items-center gap-2 px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-[#3a3158] cursor-pointer select-none text-gray-700 dark:text-[#c5bfd8]">
+            <input
+              type="checkbox"
+              checked={razdvoji}
+              onChange={(e) => setRazdvoji(e.target.checked)}
+              disabled={loading}
+              className="accent-[#785E9E]"
+            />
+            Razdvoji robu i proizvode
+          </label>
 
           <button
             type="button"
@@ -554,6 +532,23 @@ export function RucPoRacunima() {
                   const ko = jeKO(vrsta);
                   const mp = jeMP(vrsta);
                   const ruc = broj(r.ruc);
+                  // Kad je razdvojeno po robi/proizvodima, redovi istog
+                  // računa (više od jednog) dobijaju zajednički okvir.
+                  const prvi =
+                    i === 0 ||
+                    filtrirani[i - 1].sifra_tabele !== r.sifra_tabele;
+                  const zadnji =
+                    i === filtrirani.length - 1 ||
+                    filtrirani[i + 1].sifra_tabele !== r.sifra_tabele;
+                  const uGrupi = ucitanoPoVrsti && !(prvi && zadnji);
+                  const okvir = uGrupi
+                    ? [
+                        "[&>td:first-child]:border-l-2 [&>td:first-child]:border-l-[#785E9E]",
+                        "[&>td:last-child]:border-r-2 [&>td:last-child]:border-r-[#785E9E]",
+                        prvi ? "[&>td]:border-t-2 [&>td]:border-t-[#785E9E]" : "",
+                        zadnji ? "[&>td]:border-b-2 [&>td]:border-b-[#785E9E]" : "",
+                      ].join(" ")
+                    : "";
                   return (
                     <tr
                       key={`${r.sifra_tabele}-${r.vrsta_artikla ?? ""}-${i}`}
@@ -561,7 +556,7 @@ export function RucPoRacunima() {
                         mp
                           ? "bg-[#f3eefa] dark:bg-[#2a2240]"
                           : "bg-[#eef7e4] dark:bg-[#1f2a1c]"
-                      } ${ko ? "[&>td]:!text-red-600 dark:[&>td]:!text-red-400" : ""}`}
+                      } ${ko ? "[&>td]:!text-red-600 dark:[&>td]:!text-red-400" : ""} ${okvir}`}
                     >
                       <TD>{formatDatumDMY(r.datum_racuna)}</TD>
                       <TD right bold>
