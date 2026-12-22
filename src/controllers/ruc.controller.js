@@ -43,3 +43,28 @@ export const getRucPoProizvodima = async (req, res) => {
     });
   }
 };
+
+export const getKretanjeProizvoda = async (req, res) => {
+  try {
+    const { sifra, datumOd, datumDo } = req.query;
+    const sifraBroj = Number(sifra);
+    if (!sifra || !Number.isInteger(sifraBroj) || !datumOd || !datumDo) {
+      return res.status(400).json({
+        success: false,
+        error: "Parametri 'sifra', 'datumOd' i 'datumDo' su obavezni",
+      });
+    }
+    const data = await RucService.getKretanjeProizvoda(
+      sifraBroj,
+      datumOd,
+      datumDo,
+    );
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error("Kretanje proizvoda error:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Greška pri učitavanju kretanja proizvoda",
+    });
+  }
+};

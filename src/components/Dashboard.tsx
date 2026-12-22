@@ -43,6 +43,7 @@ import { IosPartnera } from "./IosPartnera";
 import { IosPregled } from "./IosPregled";
 import { RucPoRacunima } from "./RucPoRacunima";
 import { RucPoProizvodima } from "./RucPoProizvodima";
+import { KretanjeProizvoda } from "./KretanjeProizvoda";
 import { KalkulacijePregled } from "./KalkulacijePregled";
 import { KalkulacijaUnos } from "./KalkulacijaUnos";
 import { TroskoviUnos } from "./TroskoviUnos";
@@ -272,6 +273,7 @@ type MenuSection =
   | "analitika-ios-pregled"
   | "analitika-ruc-po-racunima"
   | "analitika-ruc-po-proizvodima"
+  | "analitika-kretanje-proizvoda"
   | null;
 
 const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
@@ -335,6 +337,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "analitika-ios-pregled": "IOS – pregled",
   "analitika-ruc-po-racunima": "RUC – po računima",
   "analitika-ruc-po-proizvodima": "RUC – po proizvodima",
+  "analitika-kretanje-proizvoda": "Kretanje proizvoda",
 };
 
 export function Dashboard({
@@ -389,6 +392,16 @@ export function Dashboard({
   const [initSifraKartica] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get("sifra"),
   );
+  // Dodatni parametri za Kretanje proizvoda (otvara se iz RUC po proizvodima).
+  const [initKretanje] = useState(() => {
+    const p = new URLSearchParams(window.location.search);
+    return {
+      proizvod: p.get("proizvod"),
+      od: p.get("od"),
+      do: p.get("do"),
+      magacin: p.get("magacin"),
+    };
+  });
   const [activeSection, setActiveSection] = useState<MenuSection>(() => {
     const section = new URLSearchParams(window.location.search).get(
       "section",
@@ -3839,6 +3852,7 @@ export function Dashboard({
                       activeSection === "analitika-ios-pregled" ||
                       activeSection === "analitika-ruc-po-racunima" ||
                       activeSection === "analitika-ruc-po-proizvodima" ||
+                      activeSection === "analitika-kretanje-proizvoda" ||
                       activeSection === "finansije-blagajna-unos"
                     ? "pt-[10px] pb-8"
                     : activeSection === "trgovacke-knjige-veleprodaja"
@@ -4118,6 +4132,15 @@ export function Dashboard({
           {activeSection === "analitika-ruc-po-racunima" && <RucPoRacunima />}
           {activeSection === "analitika-ruc-po-proizvodima" && (
             <RucPoProizvodima />
+          )}
+          {activeSection === "analitika-kretanje-proizvoda" && (
+            <KretanjeProizvoda
+              initialSifra={initSifraKartica}
+              initialProizvod={initKretanje.proizvod}
+              initialOd={initKretanje.od}
+              initialDo={initKretanje.do}
+              initialMagacin={initKretanje.magacin}
+            />
           )}
         </main>
       </BazaContext.Provider>

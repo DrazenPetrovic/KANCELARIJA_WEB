@@ -27,3 +27,17 @@ export const getRucPoProizvodima = async (datumOd, datumDo) => {
     return Array.isArray(rows?.[0]) ? rows[0] : [];
   });
 };
+
+// erp.ruc_kretanje_proizvoda(p_sifra_proizvoda, p_od, p_do) — količina jednog
+// proizvoda po kupcu, za izabrani period i isti period 1 i 2 godine ranije.
+// Očekivane kolone: magacin, period, sifra_partnera, naziv_partnera, jm,
+// kolicina, nabavna_vrednost, prodajna_vrednost, ruc.
+export const getKretanjeProizvoda = async (sifraProizvoda, datumOd, datumDo) => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.query(
+      "CALL erp.ruc_kretanje_proizvoda(?, ?, ?)",
+      [sifraProizvoda, datumOd, datumDo],
+    );
+    return Array.isArray(rows?.[0]) ? rows[0] : [];
+  });
+};

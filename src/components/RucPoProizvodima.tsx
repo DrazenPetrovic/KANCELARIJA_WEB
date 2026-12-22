@@ -52,6 +52,12 @@ type SortKolona = "sifra" | "naziv" | "kolicina" | "prodajna" | "ruc" | "proc";
 
 const PERIODI = [0, 1, 2] as const;
 
+// Virtualizacija (vidi docs/STIL_PREGLEDA.md): fiksna visina reda.
+const VISINA_REDA = 30;
+const OVERSCAN = 15;
+const BROJ_KOLONA = 14;
+const NAZIV_MIN_SIRINA = 220;
+
 const broj = (v: unknown) => Number(v ?? 0) || 0;
 
 const formatBroj = (v: number | null | undefined) =>
@@ -206,6 +212,25 @@ export function RucPoProizvodima() {
   const [sortSmjer, setSortSmjer] = useState<"asc" | "desc">("asc");
 
   const filterAktivan = magacin !== 0 || grupa !== null;
+
+  // Otvara Kretanje proizvoda (kupci po godinama) u novom tabu, za učitani
+  // period i izabrani magacin. Stanje ide kroz query string (vidi Dashboard.tsx).
+  const otvoriKretanje = (p: Proizvod) => {
+    const q = new URLSearchParams({
+      section: "analitika-kretanje-proizvoda",
+      sifra: String(p.sifra),
+      proizvod: p.naziv,
+      od: ucitanOd,
+      do: ucitanDo,
+      magacin: String(magacin),
+      naziv: `Kretanje – ${p.naziv}`,
+    });
+    window.open(
+      `${window.location.origin}${import.meta.env.BASE_URL}?${q.toString()}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
   const hederBoja = filterAktivan ? FILTER_BOJA : PRIMARY;
 
   const datumOdRef = useRef<HTMLInputElement>(null);
@@ -372,6 +397,30 @@ export function RucPoProizvodima() {
         }, prazanZbir()),
       ),
     [prikazani],
+  );
+
+  const skrolRef = useRef<HTMLDivElement>(null);
+  const [skrolTop, setSkrolTop] = useState(0);
+  const [visinaOkvira, setVisinaOkvira] = useState(800);
+
+  useEffect(() => {
+    const el = skrolRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setVisinaOkvira(el.clientHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [loading, greska, prikazani.length > 0]);
+
+  // Novi filter/pretraga/sort/učitavanje — nazad na vrh.
+  useEffect(() => {
+    if (skrolRef.current) skrolRef.current.scrollTop = 0;
+    setSkrolTop(0);
+  }, [prikazani]);
+
+  const od = Math.max(0, Math.floor(skrolTop / VISINA_REDA) - OVERSCAN);
+  const doIdx = Math.min(
+    prikazani.length,
+    Math.ceil((skrolTop + visinaOkvira) / VISINA_REDA) + OVERSCAN,
   );
 
   // Zbir količina po JM i periodu (bivša _jm procedura).
@@ -640,11 +689,39 @@ export function RucPoProizvodima() {
 
           {!loading && !greska && prikazani.length > 0 && (
             <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
-              <div className="overflow-auto max-h-[calc(100vh-240px)]">
+              <div
+                ref={skrolRef}
+                onScroll={(e) => setSkrolTop(e.currentTarget.scrollTop)}
+                className="overflow-auto max-h-[calc(100vh-240px)]"
+              >
                 <table
-                  className="w-full text-sm"
-                  style={{ "--heder": hederBoja } as React.CSSProperties}
+                  className="w-full table-fixed text-[13px]"
+                  style={
+                    {
+                      "--heder": hederBoja,
+                      // Proizvod nikad uži od NAZIV_MIN_SIRINA (ostale su fiksne).
+                      minWidth: 986 + NAZIV_MIN_SIRINA,
+                    } as React.CSSProperties
+                  }
                 >
+                  {/* Fiksne širine — kolone se ne pomjeraju dok se skroluje.
+                      Proizvod uzima ostatak. */}
+                  <colgroup>
+                    <col style={{ width: 44 }} />
+                    <col />
+                    <col style={{ width: 110 }} />
+                    <col style={{ width: 70 }} />
+                    <col style={{ width: 86 }} />
+                    <col style={{ width: 86 }} />
+                    <col style={{ width: 82 }} />
+                    <col style={{ width: 68 }} />
+                    <col style={{ width: 70 }} />
+                    <col style={{ width: 82 }} />
+                    <col style={{ width: 68 }} />
+                    <col style={{ width: 70 }} />
+                    <col style={{ width: 82 }} />
+                    <col style={{ width: 68 }} />
+                  </colgroup>
                   <thead className="sticky top-0 z-10">
                     <tr>
                       <TH colSpan={3} className="!px-px">{""}</TH>
@@ -685,24 +762,37 @@ export function RucPoProizvodima() {
                     </tr>
                   </thead>
                   <tbody>
-                    {prikazani.map((p) => {
+                    {od > 0 && (
+                      <tr style={{ height: od * VISINA_REDA }}>
+                        <td colSpan={BROJ_KOLONA} />
+                      </tr>
+                    )}
+                    {prikazani.slice(od, doIdx).map((p) => {
                       const [t, p1, p2] = p.periodi;
                       const crveno = (v: number) =>
                         v < 0 ? { color: "#ef4444" } : undefined;
                       return (
                         <tr
                           key={p.kljuc}
+                          style={{ height: VISINA_REDA }}
                           className="border-b border-gray-200 dark:border-[#3a3158] hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d]"
                         >
                           <TD className="!px-px">{p.sifra}</TD>
-                          <TD bold className="max-w-[320px] truncate">
-                            <span title={p.naziv}>{p.naziv}</span>
+                          <TD bold className="truncate">
+                            <button
+                              type="button"
+                              onClick={() => otvoriKretanje(p)}
+                              title={`${p.naziv} — kretanje po kupcima (novi tab)`}
+                              className="hover:underline hover:text-[#785E9E] cursor-pointer text-left"
+                            >
+                              {p.naziv}
+                            </button>
                             <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-[#5f5878]">
                               {p.jm}
                             </span>
                           </TD>
-                          <TD className="max-w-[160px] truncate">
-                            <span className="text-[10px]">{p.grupa}</span>
+                          <TD className="truncate">
+                            <span className="text-[10px]" title={p.grupa}>{p.grupa}</span>
                           </TD>
                           <TD right className={ivica}>
                             {t ? formatBroj(t.kolicina) : ""}
@@ -731,11 +821,20 @@ export function RucPoProizvodima() {
                         </tr>
                       );
                     })}
+                    {doIdx < prikazani.length && (
+                      <tr
+                        style={{
+                          height: (prikazani.length - doIdx) * VISINA_REDA,
+                        }}
+                      >
+                        <td colSpan={BROJ_KOLONA} />
+                      </tr>
+                    )}
                   </tbody>
                   <tfoot>
                     <tr className="sticky bottom-0 border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d]">
                       <TD className="!px-px">{""}</TD>
-                      <TD bold>Ukupno · {prikazani.length} proizvoda</TD>
+                      <TD bold className="truncate">Ukupno · {prikazani.length} proizvoda</TD>
                       <TD>{""}</TD>
                       <TD right bold className={ivica}>{""}</TD>
                       <TD right bold>{formatBroj(ukupno[0].nabavna)}</TD>
