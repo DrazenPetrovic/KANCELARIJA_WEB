@@ -441,13 +441,20 @@ const pdvTroska = (
       : round2(t.iznos * PDV_STOPA);
 
 // Dug prema dobavljaču za stavku ZT: UIO — cijela uplata (PDV); domaći PDV —
-// iznos sa PDV-om; ino PDV i bez PDV-a — iznos bez PDV-a.
+// iznos sa PDV-om; ino PDV — sa PDV-om ako je ZT dobavljač domaći (fakturisao
+// je PDV), bez PDV-a ako je ZT dobavljač iz inostranstva; bez PDV-a — iznos.
 const dugTroska = (
   t: Pick<VezaniTrosak, "iznos" | "pdv" | "samoPdv" | "pdvIznos">,
+  domaciDobavljac: boolean,
 ) =>
   t.samoPdv
     ? round2(t.pdvIznos ?? 0)
-    : round2(t.iznos + (t.pdv === "domaci" ? pdvTroska(t) : 0));
+    : round2(
+        t.iznos +
+          (t.pdv === "domaci" || (t.pdv === "ino" && domaciDobavljac)
+            ? pdvTroska(t)
+            : 0),
+      );
 
 const PDV_TROSKA_NAZIV: Record<PdvTroska, string> = {
   bez: "Bez PDV",
@@ -472,6 +479,7 @@ function VezaniRacunModal({
   vrste,
   pocetni,
   glavniPartnerId,
+  samoInoPdv,
   zauzetiRacuni,
   proizvodi,
   onSacuvaj,
@@ -480,6 +488,9 @@ function VezaniRacunModal({
   partneri: Partner[];
   vrste: VrstaTroska[];
   pocetni: VezaniRacun | null;
+  // Glavni dobavljač je iz inostranstva — PDV na ZT može biti samo INO
+  // (ne odnosi se na UIO).
+  samoInoPdv: boolean;
   // Dobavljač glavne kalkulacije — ne smije biti partner vezanog troška.
   glavniPartnerId: number | null;
   // Ostali ZT računi na ovoj kalkulaciji — isti partner može imati više
@@ -578,6 +589,10 @@ function VezaniRacunModal({
   const izabranaVrsta = vrste.find((v) => String(v.sifra) === sifraVrste);
   const jeUioPdv =
     jeUio && jeVrstaPdv(izabranaVrsta?.naziv_zavisnog_troska);
+  // Glavni dobavljač iz inostranstva: UIO PDV je uvijek uvozni — bira se sam.
+  useEffect(() => {
+    if (jeUioPdv && samoInoPdv && vrstaPdv !== "ino") setVrstaPdv("ino");
+  }, [jeUioPdv, samoInoPdv, vrstaPdv]);
   const osnovicaStavke = jeUioPdv ? 0 : iznosBroj;
   const iznosPdv = jeUioPdv
     ? iznosBroj
@@ -636,6 +651,14 @@ function VezaniRacunModal({
         jeUioPdv
           ? "Izaberite da li je PDV domaći ili uvozni."
           : "Izaberite da li je PDV domaći ili INO.",
+      );
+    if (
+      (jeUioPdv || (!jeUio && saPdv)) &&
+      samoInoPdv &&
+      vrstaPdv === "domaci"
+    )
+      return setGreska(
+        "Glavni dobavljač je iz inostranstva — PDV na vezani trošak može biti samo INO.",
       );
     const stavka: StavkaTroska = jeUioPdv
       ? {
@@ -953,8 +976,14 @@ function VezaniRacunModal({
                     <button
                       key={v}
                       type="button"
+                      disabled={samoInoPdv && v === "domaci"}
+                      title={
+                        samoInoPdv && v === "domaci"
+                          ? "Glavni dobavljač je iz inostranstva — samo uvozni PDV"
+                          : undefined
+                      }
                       onClick={() => setVrstaPdv(v)}
-                      className={izborDugmeClass(vrstaPdv === v)}
+                      className={`${izborDugmeClass(vrstaPdv === v)} disabled:opacity-40 disabled:cursor-not-allowed`}
                       style={izborDugmeStyle(
                         vrstaPdv === v,
                         v === "ino" ? SIROVINA_BOJA : PRIMARY,
@@ -983,7 +1012,10 @@ function VezaniRacunModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSaPdv(true)}
+                  onClick={() => {
+                    setSaPdv(true);
+                    if (samoInoPdv) setVrstaPdv("ino");
+                  }}
                   className={izborDugmeClass(saPdv)}
                   style={izborDugmeStyle(saPdv)}
                 >
@@ -998,8 +1030,14 @@ function VezaniRacunModal({
                     <button
                       key={v}
                       type="button"
+                      disabled={samoInoPdv && v === "domaci"}
+                      title={
+                        samoInoPdv && v === "domaci"
+                          ? "Glavni dobavljač je iz inostranstva — samo INO PDV"
+                          : undefined
+                      }
                       onClick={() => setVrstaPdv(v)}
-                      className={izborDugmeClass(vrstaPdv === v)}
+                      className={`${izborDugmeClass(vrstaPdv === v)} disabled:opacity-40 disabled:cursor-not-allowed`}
                       style={izborDugmeStyle(
                         vrstaPdv === v,
                         v === "ino" ? SIROVINA_BOJA : PRIMARY,
@@ -1386,6 +1424,13 @@ export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
     const d = drzave.find((x) => x.naziv_drzave === partner.drzava);
     return !!d && Number(d.sifra_drzave) !== SIFRA_DRZAVE_BIH;
   }, [partner, drzave]);
+  // Da li je partner (po šifri) iz inostranstva — za ZT dobavljače.
+  const jeInoPartnerId = (partnerId: number) => {
+    const p = partneri.find((x) => x.partner_id === partnerId);
+    if (!p?.drzava) return false;
+    const d = drzave.find((x) => x.naziv_drzave === p.drzava);
+    return !!d && Number(d.sifra_drzave) !== SIFRA_DRZAVE_BIH;
+  };
   const uSistemuPdv = Number(partner?.pdv_obveznik ?? 0) === 1;
   // Ulazni PDV se obračunava samo za domaćeg dobavljača koji je u sistemu PDV.
   const obracunPdv = !!partner && !jeIno && uSistemuPdv;
@@ -1906,7 +1951,10 @@ export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
       ukupno_km: round2(r.stavke.reduce((z, s) => z + s.iznos, 0)),
       ukupno_pdv: round2(r.stavke.reduce((z, s) => z + pdvTroska(s), 0)),
       duzi_se_za_iznos: round2(
-        r.stavke.reduce((z, s) => z + dugTroska(s), 0),
+        r.stavke.reduce(
+          (z, s) => z + dugTroska(s, !jeInoPartnerId(r.partnerId)),
+          0,
+        ),
       ),
       stavke: r.stavke.map((s) => ({
         sifra_vrste_troska: s.sifraVrste,
@@ -1922,7 +1970,7 @@ export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
         samo_pdv: s.samoPdv ? 1 : 0,
         // Proizvod na koji je trošak stavljen cijeli; null = svi proizvodi.
         sifra_proizvoda: s.sifraProizvoda ?? null,
-        duzi_se_za_iznos: dugTroska(s),
+        duzi_se_za_iznos: dugTroska(s, !jeInoPartnerId(r.partnerId)),
       })),
     })),
   });
@@ -1944,6 +1992,17 @@ export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
           .map((t) => `${t.nazivPartnera}: ${t.nazivVrste}`)
           .join(", ")}) — izmijenite taj račun.`,
       );
+    if (jeIno) {
+      const saDomacim = racuni.filter((r) =>
+        r.stavke.some((s) => s.pdv === "domaci"),
+      );
+      if (saDomacim.length > 0)
+        return setGreska(
+          `Glavni dobavljač je iz inostranstva — PDV na vezani trošak može biti samo INO (${saDomacim
+            .map((r) => `${r.nazivPartnera} ${r.brojRacuna}`)
+            .join(", ")}) — izmijenite taj račun.`,
+        );
+    }
     setPotvrda(
       storno
         ? {
@@ -2304,6 +2363,7 @@ export function KalkulacijaUnos({ storno = false }: { storno?: boolean } = {}) {
           vrste={vrsteTroska}
           pocetni={trosakModal === "novi" ? null : trosakModal}
           glavniPartnerId={partner?.partner_id ?? null}
+          samoInoPdv={jeIno}
           proizvodi={stavke.map((s) => ({
             sifra: s.sifra_proizvoda,
             naziv: s.naziv_proizvoda,
