@@ -1222,8 +1222,8 @@ export function SintetikaPartnera() {
                   </SortableTH>
                   <TH>Adresa</TH>
                   <TH>Grad</TH>
-                  <TH right>Računi</TH>
-                  <TH right>Uplate</TH>
+                  <TH right>Duguje</TH>
+                  <TH right>Potražuje</TH>
                   <TH right>Saldo</TH>
                   <TH>Konto</TH>
                   <TH>Izuzetak</TH>

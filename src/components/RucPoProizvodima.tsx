@@ -56,7 +56,7 @@ const PERIODI = [0, 1, 2] as const;
 const VISINA_REDA = 30;
 const OVERSCAN = 15;
 const BROJ_KOLONA = 14;
-const NAZIV_MIN_SIRINA = 220;
+const NAZIV_MIN_SIRINA = 160;
 
 const broj = (v: unknown) => Number(v ?? 0) || 0;
 
@@ -204,14 +204,22 @@ export function RucPoProizvodima() {
   const [loading, setLoading] = useState(true);
   const [greska, setGreska] = useState<string | null>(null);
   const [pretraga, setPretraga] = useState("");
-  // 0 = oba magacina.
-  const [magacin, setMagacin] = useState<0 | 1 | 2>(0);
-  // null = sve grupe.
-  const [grupa, setGrupa] = useState<number | null>(null);
+  // Prikazuje se samo magacin 1 (Magacin distribucije).
+  const magacin = 1;
+  // Grupe isključene u listi desno — ne prikazuju se i ne sabiraju.
+  const [iskljucene, setIskljucene] = useState<Set<number>>(new Set());
   const [sortKolona, setSortKolona] = useState<SortKolona>("naziv");
   const [sortSmjer, setSortSmjer] = useState<"asc" | "desc">("asc");
 
-  const filterAktivan = magacin !== 0 || grupa !== null;
+  const filterAktivan = iskljucene.size > 0;
+
+  const prebaciGrupu = (sifra: number) =>
+    setIskljucene((prev) => {
+      const s = new Set(prev);
+      if (s.has(sifra)) s.delete(sifra);
+      else s.add(sifra);
+      return s;
+    });
 
   // Otvara Kretanje proizvoda (kupci po godinama) u novom tabu, za učitani
   // period i izabrani magacin. Stanje ide kroz query string (vidi Dashboard.tsx).
@@ -286,10 +294,11 @@ export function RucPoProizvodima() {
     [ucitanOd, ucitanDo],
   );
 
-  // Grupe iz podataka (za padajuću listu).
+  // Grupe iz podataka (za listu desno).
   const grupe = useMemo(() => {
     const m = new Map<number, string>();
     for (const r of redovi) {
+      if (broj(r.magacin) !== magacin) continue;
       const s = broj(r.sifra_grupe);
       if (!m.has(s) || (!m.get(s) && r.naziv_grupe))
         m.set(s, r.naziv_grupe ?? "");
@@ -303,8 +312,8 @@ export function RucPoProizvodima() {
   const proizvodi = useMemo(() => {
     const m = new Map<string, Proizvod>();
     for (const r of redovi) {
-      if (magacin !== 0 && broj(r.magacin) !== magacin) continue;
-      if (grupa !== null && broj(r.sifra_grupe) !== grupa) continue;
+      if (broj(r.magacin) !== magacin) continue;
+      if (iskljucene.has(broj(r.sifra_grupe))) continue;
       const jm = r.jm ?? "";
       const kljuc = `${r.sifra_proizvoda}|${jm}`;
       let p = m.get(kljuc);
@@ -332,7 +341,7 @@ export function RucPoProizvodima() {
       z.ruc += broj(r.ruc);
     }
     return [...m.values()];
-  }, [redovi, magacin, grupa]);
+  }, [redovi, iskljucene]);
 
   const prikazani = useMemo(() => {
     const q = pretraga.trim().toLowerCase();
@@ -503,55 +512,12 @@ export function RucPoProizvodima() {
 
           <div>
             <span className={labelClass}>Magacin</span>
-            <div className="flex gap-1">
-              {(
-                [
-                  [0, "Oba"],
-                  [1, "Magacin 1"],
-                  [2, "Magacin 2"],
-                ] as const
-              ).map(([kod, naziv]) => {
-                const aktivan = magacin === kod;
-                return (
-                  <button
-                    key={kod}
-                    type="button"
-                    onClick={() => setMagacin(kod)}
-                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                      aktivan
-                        ? "text-white border-transparent"
-                        : "text-gray-600 dark:text-[#c5bfd8] border-gray-200 dark:border-[#3a3158] hover:bg-purple-50 dark:hover:bg-[#2d2648]"
-                    }`}
-                    style={
-                      aktivan
-                        ? { background: kod === 0 ? PRIMARY : FILTER_BOJA }
-                        : {}
-                    }
-                  >
-                    {naziv}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <span className={labelClass}>Grupa</span>
-            <select
-              value={grupa ?? ""}
-              onChange={(e) =>
-                setGrupa(e.target.value === "" ? null : Number(e.target.value))
-              }
-              className="px-3 py-2 w-52 text-sm border border-gray-200 dark:border-[#3a3158] rounded-xl focus:outline-none focus:border-[#785E9E] bg-white dark:bg-[#1e1a2d] text-gray-800 dark:text-[#ede9f6] cursor-pointer"
-              style={grupa !== null ? { borderColor: FILTER_BOJA } : {}}
+            <div
+              className="px-2.5 py-2 rounded-xl text-xs font-semibold text-white"
+              style={{ background: PRIMARY }}
             >
-              <option value="">Sve grupe</option>
-              {grupe.map((g) => (
-                <option key={g.sifra} value={g.sifra}>
-                  {g.naziv}
-                </option>
-              ))}
-            </select>
+              Magacin distribucije
+            </div>
           </div>
 
           <div>
@@ -699,28 +665,28 @@ export function RucPoProizvodima() {
                   style={
                     {
                       "--heder": hederBoja,
-                      // Proizvod nikad uži od NAZIV_MIN_SIRINA (ostale su fiksne).
-                      minWidth: 986 + NAZIV_MIN_SIRINA,
+                      // 930 = zbir fiksnih kolona; Proizvod nikad uži od NAZIV_MIN_SIRINA.
+                      minWidth: 930 + NAZIV_MIN_SIRINA,
                     } as React.CSSProperties
                   }
                 >
                   {/* Fiksne širine — kolone se ne pomjeraju dok se skroluje.
-                      Proizvod uzima ostatak. */}
+                      Grupa je ispred Proizvoda (bez rupe), Proizvod uzima ostatak. */}
                   <colgroup>
                     <col style={{ width: 44 }} />
+                    <col style={{ width: 100 }} />
                     <col />
-                    <col style={{ width: 110 }} />
-                    <col style={{ width: 70 }} />
-                    <col style={{ width: 86 }} />
-                    <col style={{ width: 86 }} />
-                    <col style={{ width: 82 }} />
-                    <col style={{ width: 68 }} />
-                    <col style={{ width: 70 }} />
-                    <col style={{ width: 82 }} />
-                    <col style={{ width: 68 }} />
-                    <col style={{ width: 70 }} />
-                    <col style={{ width: 82 }} />
-                    <col style={{ width: 68 }} />
+                    <col style={{ width: 64 }} />
+                    <col style={{ width: 84 }} />
+                    <col style={{ width: 84 }} />
+                    <col style={{ width: 80 }} />
+                    <col style={{ width: 62 }} />
+                    <col style={{ width: 64 }} />
+                    <col style={{ width: 80 }} />
+                    <col style={{ width: 62 }} />
+                    <col style={{ width: 64 }} />
+                    <col style={{ width: 80 }} />
+                    <col style={{ width: 62 }} />
                   </colgroup>
                   <thead className="sticky top-0 z-10">
                     <tr>
@@ -735,10 +701,10 @@ export function RucPoProizvodima() {
                       <TH className="!px-px" onClick={() => klikSort("sifra")} sort={sortOznaka("sifra")}>
                         Šifra
                       </TH>
+                      <TH>Grupa</TH>
                       <TH onClick={() => klikSort("naziv")} sort={sortOznaka("naziv")}>
                         Proizvod
                       </TH>
-                      <TH>Grupa</TH>
                       <TH right onClick={() => klikSort("kolicina")} sort={sortOznaka("kolicina")}>
                         Kol.
                       </TH>
@@ -778,6 +744,9 @@ export function RucPoProizvodima() {
                           className="border-b border-gray-200 dark:border-[#3a3158] hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d]"
                         >
                           <TD className="!px-px">{p.sifra}</TD>
+                          <TD className="truncate">
+                            <span className="text-[10px]" title={p.grupa}>{p.grupa}</span>
+                          </TD>
                           <TD bold className="truncate">
                             <button
                               type="button"
@@ -790,9 +759,6 @@ export function RucPoProizvodima() {
                             <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-[#5f5878]">
                               {p.jm}
                             </span>
-                          </TD>
-                          <TD className="truncate">
-                            <span className="text-[10px]" title={p.grupa}>{p.grupa}</span>
                           </TD>
                           <TD right className={ivica}>
                             {t ? formatBroj(t.kolicina) : ""}
@@ -834,8 +800,8 @@ export function RucPoProizvodima() {
                   <tfoot>
                     <tr className="sticky bottom-0 border-t-2 border-gray-200 dark:border-[#3a3158] bg-[#faf9fc] dark:bg-[#1e1a2d]">
                       <TD className="!px-px">{""}</TD>
-                      <TD bold className="truncate">Ukupno · {prikazani.length} proizvoda</TD>
                       <TD>{""}</TD>
+                      <TD bold className="truncate">Ukupno · {prikazani.length} proizvoda</TD>
                       <TD right bold className={ivica}>{""}</TD>
                       <TD right bold>{formatBroj(ukupno[0].nabavna)}</TD>
                       <TD right bold>{formatBroj(ukupno[0].prodajna)}</TD>
@@ -862,6 +828,42 @@ export function RucPoProizvodima() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Grupe proizvoda — desno; isključene se ne prikazuju i ne sabiraju */}
+        <div className="w-44 flex-shrink-0 flex flex-col gap-3">
+          <div
+            className="rounded-xl px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-white"
+            style={{ background: hederBoja }}
+          >
+            Grupe proizvoda
+          </div>
+          <div className="bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm py-2 max-h-[calc(100vh-240px)] overflow-y-auto">
+            {grupe.length === 0 ? (
+              <div className="px-4 py-3 text-sm text-gray-400 dark:text-[#5f5878]">
+                Nema grupa.
+              </div>
+            ) : (
+              grupe.map((g) => (
+                <label
+                  key={g.sifra}
+                  className="flex items-center gap-2 px-3 py-1.5 cursor-pointer hover:bg-[#faf9fc] dark:hover:bg-[#1e1a2d] text-sm text-gray-700 dark:text-[#c5bfd8]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={!iskljucene.has(g.sifra)}
+                    onChange={() => prebaciGrupu(g.sifra)}
+                    className="w-4 h-4 cursor-pointer flex-shrink-0"
+                    style={{ accentColor: PRIMARY }}
+                  />
+                  <span className="truncate" title={g.naziv}>{g.naziv}</span>
+                  <span className="ml-auto text-xs text-gray-400 dark:text-[#5f5878]">
+                    {g.sifra}
+                  </span>
+                </label>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </div>

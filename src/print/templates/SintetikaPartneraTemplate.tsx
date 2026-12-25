@@ -124,8 +124,8 @@ export function SintetikaPartneraTemplate({
               <th style={thStyle}>Naziv</th>
               <th style={thStyle}>Adresa</th>
               <th style={thStyle}>Grad</th>
-              <th style={{ ...thStyle, textAlign: "right" }}>Računi</th>
-              <th style={{ ...thStyle, textAlign: "right" }}>Uplate</th>
+              <th style={{ ...thStyle, textAlign: "right" }}>Duguje</th>
+              <th style={{ ...thStyle, textAlign: "right" }}>Potražuje</th>
               <th style={{ ...thStyle, textAlign: "right" }}>Saldo</th>
               <th style={{ ...thStyle, textAlign: "center", width: 22 }}>K/D</th>
             </tr>
