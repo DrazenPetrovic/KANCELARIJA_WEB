@@ -3,6 +3,7 @@ import {
   CreditCard,
   Loader2,
   MapPin,
+  Printer,
   Receipt,
   RefreshCcw,
   Search,
@@ -14,6 +15,11 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { usePrint } from "../context/PrintContext";
+import {
+  KarticaPartneraTemplate,
+  type KarticaPrintSekcija,
+} from "../print/templates/KarticaPartneraTemplate";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
@@ -170,6 +176,23 @@ function formatIznos(v: number | null | undefined) {
   const cijeliBezZnaka = negativan ? cijeliDio.slice(1) : cijeliDio;
   const grupisano = cijeliBezZnaka.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return `${negativan ? "-" : ""}${grupisano}.${decimalniDio} KM`;
+}
+
+// Rekapitulacija jedne kartice. Prva stavka (hronološki) je početno stanje
+// samo ako je vrste "početno stanje" — partner ga ne mora imati. Njen
+// duguje/potražuje se izdvaja iz ukupnog zaduženja/razduženja da bi ono
+// prikazivalo samo stvarni promet tokom perioda.
+function rekapitulacija(k: KarticaVrsta | null | undefined) {
+  const prva = k?.stavke?.[0] ?? null;
+  const pocetna =
+    prva && Number(prva.vrsta_prometa) === VRSTA_PROMETA_POCETNO_STANJE
+      ? prva
+      : null;
+  return {
+    pocetnoStanje: pocetna?.saldo ?? 0,
+    zaduzenje: (k?.ukupno_duguje ?? 0) - (pocetna?.duguje ?? 0),
+    razduzenje: (k?.ukupno_potrazuje ?? 0) - (pocetna?.potrazuje ?? 0),
+  };
 }
 
 function formatDatum(v: string) {
@@ -432,24 +455,69 @@ export function KarticaPartnera({
   const imaDobavljaca = !!kartica?.dobavljac;
   const aktivnaKartica = kartica ? kartica[aktivnaVrsta] : null;
 
-  // Prva stavka (hronološki) je uvijek početno stanje — vidi
-  // erp.kartica_partnera_pregled. Njen saldo je preneseno stanje, a njegov
-  // duguje/potražuje dio se izdvaja iz ukupnog zaduženja/razduženja da bi ono
-  // prikazivalo samo stvarni promet tokom perioda (isto kao stvarniUlaz kod
-  // kartice proizvoda).
-  // Partner ne mora imati početno stanje (npr. novi partner) — tada je prva
-  // stavka običan promet i ne smije se tretirati kao početno stanje.
-  const prvaStavka = aktivnaKartica?.stavke?.[0] ?? null;
-  const pocetnaStavka =
-    prvaStavka &&
-    Number(prvaStavka.vrsta_prometa) === VRSTA_PROMETA_POCETNO_STANJE
-      ? prvaStavka
-      : null;
-  const pocetnoStanje = pocetnaStavka?.saldo ?? 0;
-  const stvarnoZaduzenje =
-    (aktivnaKartica?.ukupno_duguje ?? 0) - (pocetnaStavka?.duguje ?? 0);
-  const stvarnoRazduzenje =
-    (aktivnaKartica?.ukupno_potrazuje ?? 0) - (pocetnaStavka?.potrazuje ?? 0);
+  const {
+    pocetnoStanje,
+    zaduzenje: stvarnoZaduzenje,
+    razduzenje: stvarnoRazduzenje,
+  } = rekapitulacija(aktivnaKartica);
+
+  const { openPrint } = usePrint();
+
+  // Štampa: štampa se kartica koja je trenutno izabrana (kupac ili
+  // dobavljač). Stavke idu hronološki (kao na klasičnoj kartici),
+  // a ne obrnuto kao na ekranu.
+  const stampajKarticu = () => {
+    if (!odabraniPartner || !kartica) return;
+    const sekcije: KarticaPrintSekcija[] = [aktivnaVrsta]
+      .filter((v) => kartica[v])
+      .map((v) => {
+        const k = kartica[v] as KarticaVrsta;
+        const r = rekapitulacija(k);
+        const jeDob = v === "dobavljac";
+        return {
+          naslov: jeDob ? "Kartica dobavljača" : "Kartica kupca",
+          jeDobavljac: jeDob,
+          pocetnoStanje: formatIznos(r.pocetnoStanje),
+          zaduzenje: formatIznos(r.zaduzenje),
+          razduzenje: formatIznos(r.razduzenje),
+          saldo: formatIznos(k.saldo),
+          stavke: k.stavke.map((s) => ({
+            rb: s.rb,
+            datum: formatDatum(s.datum),
+            vrsta: s.vrsta_prometa_opis,
+            podvrsta: s.vrsta_uplate_opis ?? undefined,
+            opis: s.opis ?? "–",
+            datumFakture: s.datum_fakture ? formatDatum(s.datum_fakture) : "–",
+            referenca: s.izvor_id != null ? String(s.izvor_id) : "–",
+            duguje: s.duguje ? formatIznos(s.duguje) : "–",
+            potrazuje: s.potrazuje ? formatIznos(s.potrazuje) : "–",
+            saldo: formatIznos(s.saldo),
+          })),
+        };
+      });
+    const p = odabraniPartner;
+    openPrint({
+      title: `Kartica partnera - ${p.naziv}`,
+      orientation: "portrait",
+      format: "A4",
+      component: (
+        <KarticaPartneraTemplate
+          datum={formatDatum(new Date().toISOString())}
+          partner={{
+            sifra: p.partner_id,
+            naziv: p.naziv,
+            adresa: p.adresa || "–",
+            grad:
+              [p.postanski_broj, p.grad].filter(Boolean).join(" ") +
+                (p.drzava ? `, ${p.drzava}` : "") || "–",
+            jib: p.jib || "–",
+            pib: p.pib || "–",
+          }}
+          sekcije={sekcije}
+        />
+      ),
+    });
+  };
 
   // Tabela jedne kartice. Renderuju se obje (kupac i dobavljač) u istoj
   // grid ćeliji, a neaktivna je nevidljiva i bez visine — tako je širina
@@ -700,6 +768,19 @@ export function KarticaPartnera({
           >
             <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
             Prikaži
+          </button>
+          <button
+            type="button"
+            onClick={stampajKarticu}
+            disabled={
+              !odabraniPartner || loading || !!greska || (!imaKupca && !imaDobavljaca)
+            }
+            title="Štampaj karticu partnera"
+            className="flex flex-shrink-0 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50"
+            style={{ background: PRIMARY }}
+          >
+            <Printer size={14} />
+            Štampaj
           </button>
         </div>
 
