@@ -36,6 +36,28 @@ export const getKarticaPartnera = async (partnerId) => {
   });
 };
 
+// Izmjena vrste uplate iz kartice partnera (izvor_id stavke = sifra_uplate).
+// Dozvoljeno i kad je izvod/blagajna zatvorena — vrsta utiče samo na
+// pozicioniranje u kartici i opis. sifra_veze se namjerno ne dira.
+export const promjenaVrsteUplate = async ({ sifraUplate, vrstaUplate }) => {
+  const uplata = Number(sifraUplate);
+  const vrsta = Number(vrstaUplate);
+  if (!Number.isInteger(uplata) || uplata <= 0) {
+    throw new Error("Neispravna šifra uplate");
+  }
+  if (!Number.isInteger(vrsta) || vrsta < 0 || vrsta > 14) {
+    throw new Error("Neispravna vrsta uplate");
+  }
+  return withConnection(async (connection) => {
+    const [res] = await connection.execute(
+      "UPDATE ziralni.uplate SET vrsta_uplate = ? WHERE sifra_uplate = ?",
+      [vrsta, uplata],
+    );
+    if (!res.affectedRows) throw new Error(`Uplata ${uplata} ne postoji`);
+    return { sifra_uplate: uplata, vrsta_uplate: vrsta };
+  });
+};
+
 // Izvod otvorenih stavki (IOS) — kartica kupca svedena samo na žiralni promet:
 //  - početno stanje (prenos iz prethodne godine),
 //  - žiralni računi i knjižna odobrenja (vrsta_racuna_novi 2 = VP, 4 = KO VP),

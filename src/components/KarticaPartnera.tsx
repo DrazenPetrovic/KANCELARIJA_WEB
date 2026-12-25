@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   CreditCard,
   Loader2,
   MapPin,
+  Pencil,
   Printer,
   Receipt,
   RefreshCcw,
@@ -226,6 +228,37 @@ const VRSTA_UPLATE_BOJE: Record<number, string> = {
   12: "#eda100", // Povrat pretplate kupcu
 };
 
+// Šifarnik za izmjenu vrste uplate iz kartice (usklađen sa IzvodiUnosForma
+// i BlagajnaUnos).
+const VRSTE_UPLATE_IZMJENA: {
+  kod: number;
+  naziv: string;
+  tip: "uplata" | "isplata";
+}[] = [
+  { kod: 0, naziv: "Dugovanja kupaca", tip: "uplata" },
+  { kod: 1, naziv: "Uplate kupaca", tip: "uplata" },
+  { kod: 2, naziv: "Uplata dobavljačima (kalk)", tip: "isplata" },
+  { kod: 3, naziv: "Uplata (KUF)", tip: "isplata" },
+  { kod: 4, naziv: "Dugovanja (dobavljaču)", tip: "isplata" },
+  { kod: 5, naziv: "Davanje pozajmice", tip: "isplata" },
+  { kod: 6, naziv: "Vraćanje date pozajmice", tip: "uplata" },
+  { kod: 7, naziv: "Primanje pozajmice", tip: "uplata" },
+  { kod: 8, naziv: "Vraćanje primljene pozajmice", tip: "isplata" },
+  { kod: 9, naziv: "Povrat pretplate dobavljaču", tip: "isplata" },
+  { kod: 10, naziv: "Prijem pretplate (povrat od kupca)", tip: "uplata" },
+  { kod: 11, naziv: "Prijem pretplate dobavljača", tip: "uplata" },
+  { kod: 12, naziv: "Povrat pretplate kupcu", tip: "isplata" },
+  { kod: 13, naziv: "Transfer ka banci", tip: "uplata" },
+  { kod: 14, naziv: "Transfer od banke", tip: "isplata" },
+];
+
+const vrstaIzmjene = (kod: number) =>
+  VRSTE_UPLATE_IZMJENA.find((v) => v.kod === kod) ?? {
+    kod,
+    naziv: `Vrsta ${kod}`,
+    tip: "uplata" as const,
+  };
+
 function bojaVrsteUplate(v: number | null): string {
   if (v === null) return "#9ca3af";
   return VRSTA_UPLATE_BOJE[v] ?? "#9ca3af";
@@ -293,6 +326,19 @@ export function KarticaPartnera({
     uplata: UplataDetalji | null;
     kuf: KufDetalji | null;
     kalkulacija: KalkulacijaDetalji | null;
+  } | null>(null);
+
+  // Izmjena vrste uplate (stavka kartice sa izvor_id = sifra_uplate).
+  const [izmjenaVrste, setIzmjenaVrste] = useState<{
+    sifraUplate: number;
+    staraVrsta: number;
+    novaVrsta: number;
+    opis: string;
+    cuvanje: boolean;
+    greska: string | null;
+    // Drugi korak — modal upozorenja i potvrde prije upisa.
+    potvrda: boolean;
+    razumijem: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -363,7 +409,9 @@ export function KarticaPartnera({
     setGreska(null);
   };
 
-  const ucitajKarticu = () => {
+  // zadrziVrstu — poslije izmjene vrste uplate ostaje izabrana ista kartica
+  // (kupac/dobavljač), ako i dalje postoji.
+  const ucitajKarticu = (zadrziVrstu = false) => {
     if (!odabraniPartner) return;
     setLoading(true);
     setGreska(null);
@@ -380,7 +428,13 @@ export function KarticaPartnera({
           dobavljac: null,
         };
         setKartica(data);
-        setAktivnaVrsta(data.kupac ? "kupac" : "dobavljac");
+        setAktivnaVrsta((prev) =>
+          zadrziVrstu && data[prev]
+            ? prev
+            : data.kupac
+              ? "kupac"
+              : "dobavljac",
+        );
       })
       .catch((err) =>
         setGreska(err instanceof Error ? err.message : "Nepoznata greška"),
@@ -449,6 +503,36 @@ export function KarticaPartnera({
             : prev,
         );
       });
+  };
+
+  const sacuvajVrstuUplate = () => {
+    if (!izmjenaVrste) return;
+    const { sifraUplate, novaVrsta } = izmjenaVrste;
+    setIzmjenaVrste({ ...izmjenaVrste, cuvanje: true, greska: null });
+    fetch(`${API_URL}/api/kartice/uplata/vrsta`, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sifraUplate, vrstaUplate: novaVrsta }),
+    })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success)
+          throw new Error(json?.error || "Greška pri promjeni vrste uplate");
+        setIzmjenaVrste(null);
+        ucitajKarticu(true);
+      })
+      .catch((err) =>
+        setIzmjenaVrste((prev) =>
+          prev
+            ? {
+                ...prev,
+                cuvanje: false,
+                greska: err instanceof Error ? err.message : "Nepoznata greška",
+              }
+            : prev,
+        ),
+      );
   };
 
   const imaKupca = !!kartica?.kupac;
@@ -626,10 +710,34 @@ export function KarticaPartnera({
                               {s.vrsta_prometa_opis}
                               {s.vrsta_uplate_opis && (
                                 <div
-                                  className="text-xs font-medium"
+                                  className="text-xs font-medium flex items-center gap-1"
                                   style={{ color: bojaVrsteUplate(s.vrsta_uplate) }}
                                 >
                                   {s.vrsta_uplate_opis}
+                                  {s.vrsta_prometa === 5 &&
+                                    s.izvor_id != null &&
+                                    s.vrsta_uplate != null && (
+                                      <button
+                                        type="button"
+                                        title="Izmijeni vrstu uplate"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setIzmjenaVrste({
+                                            sifraUplate: s.izvor_id as number,
+                                            staraVrsta: s.vrsta_uplate as number,
+                                            novaVrsta: s.vrsta_uplate as number,
+                                            opis: `${formatDatum(s.datum)} · ${s.opis ?? ""}`,
+                                            cuvanje: false,
+                                            greska: null,
+                                            potvrda: false,
+                                            razumijem: false,
+                                          });
+                                        }}
+                                        className="p-0.5 rounded text-gray-400 hover:text-white hover:bg-[#785E9E] transition-colors"
+                                      >
+                                        <Pencil size={12} />
+                                      </button>
+                                    )}
                                 </div>
                               )}
                             </td>
@@ -761,7 +869,7 @@ export function KarticaPartnera({
 
           <button
             type="button"
-            onClick={ucitajKarticu}
+            onClick={() => ucitajKarticu()}
             disabled={!odabraniPartner || loading}
             className="flex flex-shrink-0 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50"
             style={{ background: PRIMARY }}
@@ -853,7 +961,7 @@ export function KarticaPartnera({
           <p className="text-sm text-red-500 dark:text-red-400">{greska}</p>
           <button
             type="button"
-            onClick={ucitajKarticu}
+            onClick={() => ucitajKarticu()}
             className="text-xs font-semibold px-3 py-1.5 rounded-lg"
             style={{ background: `${PRIMARY}1f`, color: PRIMARY }}
           >
@@ -991,6 +1099,206 @@ export function KarticaPartnera({
           )}
         </>
       )}
+
+      {izmjenaVrste && (
+        <div
+          className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/45"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !izmjenaVrste.cuvanje)
+              setIzmjenaVrste(null);
+          }}
+        >
+          <div className="bg-white dark:bg-[#261f38] rounded-2xl shadow-2xl border border-gray-100 dark:border-[#2d2648] w-[420px] max-w-[92vw] overflow-hidden">
+            <div
+              className="px-6 py-4 flex items-center justify-between gap-3"
+              style={{ background: PRIMARY }}
+            >
+              <div className="flex items-center gap-2 text-white">
+                <Pencil size={16} />
+                <span className="font-bold text-base">Izmjena vrste uplate</span>
+              </div>
+              <button
+                type="button"
+                disabled={izmjenaVrste.cuvanje}
+                onClick={() => setIzmjenaVrste(null)}
+                className="text-white/80 hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="px-6 py-5 space-y-4">
+              <div className="text-xs text-gray-500 dark:text-[#a99fc2]">
+                Uplata {izmjenaVrste.sifraUplate} · {izmjenaVrste.opis}
+              </div>
+              <select
+                value={izmjenaVrste.novaVrsta}
+                disabled={izmjenaVrste.cuvanje}
+                onChange={(e) =>
+                  setIzmjenaVrste({
+                    ...izmjenaVrste,
+                    novaVrsta: Number(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-[#3a3158] bg-white dark:bg-[#1e1830] text-gray-800 dark:text-[#ede9f6] focus:outline-none focus:ring-2 focus:ring-[#785E9E]/40"
+              >
+                {VRSTE_UPLATE_IZMJENA.map((v) => (
+                  <option key={v.kod} value={v.kod}>
+                    {v.kod} – {v.naziv}
+                  </option>
+                ))}
+              </select>
+              {izmjenaVrste.greska && (
+                <div className="text-sm text-red-600">{izmjenaVrste.greska}</div>
+              )}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={izmjenaVrste.cuvanje}
+                  onClick={() => setIzmjenaVrste(null)}
+                  className="px-4 py-2 text-sm rounded-xl border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648]"
+                >
+                  Odustani
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    izmjenaVrste.cuvanje ||
+                    izmjenaVrste.novaVrsta === izmjenaVrste.staraVrsta
+                  }
+                  onClick={() =>
+                    setIzmjenaVrste({
+                      ...izmjenaVrste,
+                      potvrda: true,
+                      razumijem: false,
+                      greska: null,
+                    })
+                  }
+                  className="px-4 py-2 text-sm rounded-xl font-semibold text-white flex items-center gap-2 disabled:opacity-50"
+                  style={{ background: PRIMARY }}
+                >
+                  Sačuvaj
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {izmjenaVrste?.potvrda &&
+        (() => {
+          const stara = vrstaIzmjene(izmjenaVrste.staraVrsta);
+          const nova = vrstaIzmjene(izmjenaVrste.novaVrsta);
+          const promjenaSmjera = stara.tip !== nova.tip;
+          return (
+            <div className="fixed inset-0 z-[10002] flex items-center justify-center bg-black/55">
+              <div className="bg-white dark:bg-[#261f38] rounded-2xl shadow-2xl border border-gray-100 dark:border-[#2d2648] w-[460px] max-w-[92vw] overflow-hidden">
+                <div
+                  className={`px-6 py-4 flex items-center gap-2 text-white ${
+                    promjenaSmjera ? "bg-red-600" : "bg-amber-500"
+                  }`}
+                >
+                  <AlertTriangle size={18} />
+                  <span className="font-bold text-base">
+                    {promjenaSmjera
+                      ? "Pažnja — mijenja se smjer novca!"
+                      : "Potvrda izmjene vrste uplate"}
+                  </span>
+                </div>
+                <div className="px-6 py-5 space-y-4 text-sm text-gray-700 dark:text-[#c5bfd8]">
+                  <p>
+                    Mijenjate vrstu uplate{" "}
+                    <b>{izmjenaVrste.sifraUplate}</b>. Izmjena se upisuje
+                    direktno u bazu, i ako je izvod već zatvoren.
+                  </p>
+                  <div className="rounded-xl border border-gray-200 dark:border-[#3a3158] px-4 py-3 space-y-1">
+                    <div>
+                      <span className="text-gray-400">Sa: </span>
+                      <b>
+                        {stara.kod} – {stara.naziv}
+                      </b>{" "}
+                      <span className="uppercase text-xs font-bold">
+                        ({stara.tip})
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-400">Na: </span>
+                      <b>
+                        {nova.kod} – {nova.naziv}
+                      </b>{" "}
+                      <span
+                        className={`uppercase text-xs font-bold ${
+                          promjenaSmjera ? "text-red-600" : ""
+                        }`}
+                      >
+                        ({nova.tip})
+                      </span>
+                    </div>
+                  </div>
+                  {promjenaSmjera && (
+                    <>
+                      <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-red-700 dark:text-red-300">
+                        <b>{stara.tip.toUpperCase()}</b> postaje{" "}
+                        <b>{nova.tip.toUpperCase()}</b>. Stavka može preći na
+                        drugu karticu (kupac ↔ dobavljač), a zbir uplata i
+                        isplata zatvorenog izvoda se neće preračunati.
+                      </div>
+                      <label className="flex items-start gap-2 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={izmjenaVrste.razumijem}
+                          disabled={izmjenaVrste.cuvanje}
+                          onChange={(e) =>
+                            setIzmjenaVrste({
+                              ...izmjenaVrste,
+                              razumijem: e.target.checked,
+                            })
+                          }
+                        />
+                        <span>
+                          Razumijem da mijenjam {stara.tip} u {nova.tip}.
+                        </span>
+                      </label>
+                    </>
+                  )}
+                  {izmjenaVrste.greska && (
+                    <div className="text-sm text-red-600">
+                      {izmjenaVrste.greska}
+                    </div>
+                  )}
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={izmjenaVrste.cuvanje}
+                      onClick={() =>
+                        setIzmjenaVrste({ ...izmjenaVrste, potvrda: false })
+                      }
+                      className="px-4 py-2 text-sm rounded-xl border border-gray-200 dark:border-[#3a3158] text-gray-600 dark:text-[#c5bfd8] hover:bg-gray-50 dark:hover:bg-[#2d2648]"
+                    >
+                      Nazad
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        izmjenaVrste.cuvanje ||
+                        (promjenaSmjera && !izmjenaVrste.razumijem)
+                      }
+                      onClick={sacuvajVrstuUplate}
+                      className={`px-4 py-2 text-sm rounded-xl font-semibold text-white flex items-center gap-2 disabled:opacity-50 ${
+                        promjenaSmjera ? "bg-red-600" : "bg-amber-500"
+                      }`}
+                    >
+                      {izmjenaVrste.cuvanje && (
+                        <Loader2 size={14} className="animate-spin" />
+                      )}
+                      Potvrdi izmjenu
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
       {otvorenaStavka && (
         <div

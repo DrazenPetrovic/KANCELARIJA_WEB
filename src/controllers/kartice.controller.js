@@ -11,6 +11,20 @@ export const getKarticaPartnera = async (req, res) => {
   }
 };
 
+export const promjenaVrsteUplate = async (req, res) => {
+  const { sifraUplate, vrstaUplate } = req.body ?? {};
+  if (sifraUplate == null || vrstaUplate == null) {
+    return res.status(400).json({ success: false, error: "Uplata i vrsta uplate su obavezni" });
+  }
+  try {
+    const data = await KarticeService.promjenaVrsteUplate({ sifraUplate, vrstaUplate });
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error("Promjena vrste uplate error:", error);
+    return res.status(500).json({ success: false, error: error.message || "Greška pri promjeni vrste uplate" });
+  }
+};
+
 export const getIosPartnera = async (req, res) => {
   try {
     const partnerId = Number(req.params.id);
