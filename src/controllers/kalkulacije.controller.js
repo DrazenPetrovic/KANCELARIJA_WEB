@@ -206,6 +206,54 @@ export const stornoStavkiKalkulacije = async (req, res) => {
   }
 };
 
+// Body: { sifra_dobavljaca, broj_racuna, datum_kalkulacije, valuta,
+// ukupno_km, ukupno_pdv } — iznosi pozitivni, procedura okreće predznak.
+export const unosFinancijskogOdobrenja = async (req, res) => {
+  try {
+    const b = req.body ?? {};
+    const jeDatum = (v) =>
+      typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const podaci = {
+      sifra_dobavljaca: Number(b.sifra_dobavljaca),
+      broj_racuna: String(b.broj_racuna ?? "").trim(),
+      datum_kalkulacije: b.datum_kalkulacije,
+      valuta: b.valuta,
+      ukupno_km: Number(b.ukupno_km),
+      ukupno_pdv: Number(b.ukupno_pdv ?? 0),
+    };
+    if (
+      !Number.isInteger(podaci.sifra_dobavljaca) ||
+      podaci.sifra_dobavljaca <= 0 ||
+      !podaci.broj_racuna ||
+      !jeDatum(podaci.datum_kalkulacije) ||
+      !jeDatum(podaci.valuta)
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Nedostaju obavezni podaci (dobavljač, broj dokumenta, datumi)",
+      });
+    }
+    if (
+      !Number.isFinite(podaci.ukupno_km) ||
+      podaci.ukupno_km <= 0 ||
+      !Number.isFinite(podaci.ukupno_pdv) ||
+      podaci.ukupno_pdv < 0
+    ) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Neispravan iznos odobrenja" });
+    }
+    const data = await KalkulacijeService.unosFinancijskogOdobrenja(podaci);
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error("Unos financijskog odobrenja error:", error);
+    return res.status(500).json({
+      success: false,
+      error: error?.sqlMessage || "Greška pri unosu financijskog odobrenja",
+    });
+  }
+};
+
 export const getKalkulacijeStavke = async (req, res) => {
   try {
     const data = await KalkulacijeService.getKalkulacijeStavke();

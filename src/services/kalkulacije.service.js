@@ -124,6 +124,24 @@ export const stornoStavkiKalkulacije = async (jsonTekst) => {
   });
 };
 
+// Financijsko odobrenje dobavljača — KO bez uticaja na stanje: jedna stavka,
+// proizvod 2000, količina -1. Vraća red sa sifra_kalkulacije, poruka.
+// Vidi docs/kalkulacija_financijsko_odobrenje.sql.
+const PROCEDURA_FINANCIJSKO_ODOBRENJE =
+  "erp.kalkulacija_financijsko_odobrenje_unos";
+
+export const unosFinancijskogOdobrenja = async (podaci) => {
+  return withConnection(async (connection) => {
+    const [rows] = await connection.query(
+      `CALL ${PROCEDURA_FINANCIJSKO_ODOBRENJE}(?)`,
+      [JSON.stringify(podaci)],
+    );
+    const rezultat =
+      Array.isArray(rows) && Array.isArray(rows[0]) ? rows[0] : [];
+    return rezultat[0] ?? null;
+  });
+};
+
 // Redni broj u KUF-u koji operater upisuje na fakturu dobavljača. Procedura
 // broji q_kalkulacija_gl + q_kuf, pa se poziva tek nakon uspješnog upisa
 // kalkulacije (nova kalkulacija je tada već uračunata). Vraća broj ili null.

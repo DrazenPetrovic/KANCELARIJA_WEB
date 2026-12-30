@@ -21,5 +21,9 @@ router.get(
 router.post("/unos", KalkulacijeController.unosKalkulacije);
 router.post("/storno", KalkulacijeController.stornoKalkulacije);
 router.post("/storno-stavke", KalkulacijeController.stornoStavkiKalkulacije);
+router.post(
+  "/financijsko-odobrenje",
+  KalkulacijeController.unosFinancijskogOdobrenja,
+);
 
 export default router;

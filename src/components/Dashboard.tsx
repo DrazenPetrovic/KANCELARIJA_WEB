@@ -47,6 +47,7 @@ import { KretanjeProizvoda } from "./KretanjeProizvoda";
 import { KalkulacijePregled } from "./KalkulacijePregled";
 import { KalkulacijaUnos } from "./KalkulacijaUnos";
 import { TroskoviUnos } from "./TroskoviUnos";
+import { FinancijskoOdobrenjeUnos } from "./FinancijskoOdobrenjeUnos";
 import { TroskoviPregled } from "./TroskoviPregled";
 import { KalkulacijaStorno } from "./KalkulacijaStorno";
 import { IzvodiPregled } from "./IzvodiPregled";
@@ -236,6 +237,7 @@ type MenuSection =
   | "ulazi-kalkulacija-storno"
   | "ulazi-kalkulacija-storno-stavke"
   | "ulazi-troskovi-unos"
+  | "ulazi-financijsko-odobrenje"
   | "pregledi-racuna"
   | "pregled-kalkulacija"
   | "pregled-troskova"
@@ -294,6 +296,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "ulazi-kalkulacija-storno": "Storniranje kalkulacija",
   "ulazi-kalkulacija-storno-stavke": "Storno stavki kalkulacije",
   "ulazi-troskovi-unos": "Unos troškova",
+  "ulazi-financijsko-odobrenje": "Financijsko odobrenje",
   "pregledi-racuna": "Pregledi računa",
   "pregled-kalkulacija": "Pregled kalkulacija",
   "pregled-troskova": "Pregled troškova",
@@ -2434,6 +2437,44 @@ export function Dashboard({
                           Unos troškova
                           <OpenInNewTabIcon section={"ulazi-troskovi-unos"} />
                         </button>
+                        <button
+                          onClick={() =>
+                            handleSectionChange("ulazi-financijsko-odobrenje")
+                          }
+                          className={dropdownItemClass(
+                            activeSection === "ulazi-financijsko-odobrenje",
+                          )}
+                          style={
+                            activeSection === "ulazi-financijsko-odobrenje"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${
+                              activeSection === "ulazi-financijsko-odobrenje"
+                                ? ""
+                                : "bg-[#ede8f5] dark:bg-[#312a50]"
+                            }`}
+                            style={
+                              activeSection === "ulazi-financijsko-odobrenje"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <Banknote
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "ulazi-financijsko-odobrenje"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Financijsko odobrenje
+                          <OpenInNewTabIcon section={"ulazi-financijsko-odobrenje"} />
+                        </button>
                       </div>
                     </div>,
                     document.body,
@@ -3834,7 +3875,8 @@ export function Dashboard({
               ? "pt-[10px] pb-0"
               : activeSection === "ulazi-kalkulacija-unos" ||
                   activeSection === "ulazi-kalkulacija-storno-stavke" ||
-                  activeSection === "ulazi-troskovi-unos"
+                  activeSection === "ulazi-troskovi-unos" ||
+                  activeSection === "ulazi-financijsko-odobrenje"
                 ? "pt-[10px] pb-8"
                 : activeSection === "racuni-virmanski"
                 ? "pt-[5px] pb-0"
@@ -4059,6 +4101,9 @@ export function Dashboard({
           {activeSection === "finansije-izvodi-unos" && <IzvodiUnos />}
           {activeSection === "finansije-placenost" && <PlacenostRacuna />}
           {activeSection === "ulazi-troskovi-unos" && <TroskoviUnos />}
+          {activeSection === "ulazi-financijsko-odobrenje" && (
+            <FinancijskoOdobrenjeUnos />
+          )}
 
           {activeSection === "finansije-blagajna-pregled" && (
             <BlagajnaPregled />
