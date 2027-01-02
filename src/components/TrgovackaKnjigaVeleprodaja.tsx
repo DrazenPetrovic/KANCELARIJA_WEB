@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { usePrint } from "../context/PrintContext";
 import { TrgovackaKnjigaTemplate } from "../print/templates/TrgovackaKnjigaTemplate";
+import { pocetniPeriod } from "../utils/godina";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
@@ -34,19 +35,6 @@ const formatIznos = (v: number | string | null | undefined) =>
       maximumFractionDigits: 2,
     })
     .replace(/,/g, " ")} KM`;
-
-// Formatira lokalni datum kao yyyy-MM-dd (bez prolaska kroz UTC).
-const formatDatumISO = (d: Date): string => {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-const prviDanMjeseca = () => {
-  const d = new Date();
-  return formatDatumISO(new Date(d.getFullYear(), d.getMonth(), 1));
-};
-
-const danas = () => formatDatumISO(new Date());
 
 const formatDatumDMY = (v: string | undefined | null): string | null => {
   if (!v) return null;
@@ -87,10 +75,10 @@ function StatTile({
   );
 }
 
-export function TrgovackaKnjigaVeleprodaja() {
+export function TrgovackaKnjigaVeleprodaja({ godina }: { godina: number }) {
   const { openPrint } = usePrint();
-  const [datumOd, setDatumOd] = useState(prviDanMjeseca());
-  const [datumDo, setDatumDo] = useState(danas());
+  const [datumOd, setDatumOd] = useState(pocetniPeriod(godina).od);
+  const [datumDo, setDatumDo] = useState(pocetniPeriod(godina).do);
   const [redovi, setRedovi] = useState<TrgovackaKnjigaRed[]>([]);
   const [loading, setLoading] = useState(true);
   const [greska, setGreska] = useState<string | null>(null);
@@ -113,7 +101,7 @@ export function TrgovackaKnjigaVeleprodaja() {
     setLoading(true);
     setGreska(null);
     fetch(
-      `${API_URL}/api/trgovacke-knjige/veleprodaja?datumOd=${datumOd}&datumDo=${datumDo}`,
+      `${API_URL}/api/trgovacke-knjige/veleprodaja?datumOd=${datumOd}&datumDo=${datumDo}&godina=${godina}`,
       { credentials: "include" },
     )
       .then((res) => {

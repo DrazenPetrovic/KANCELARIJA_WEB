@@ -12,6 +12,7 @@ export const getMjesecniPrihodi = async (req, res) => {
     const data = await MjesecniPrihodiService.getMjesecniPrihodi(
       datumOd,
       datumDo,
+      req.arhivskaGodina,
     );
     return res.json({ success: true, data, count: data.length });
   } catch (error) {
@@ -35,6 +36,7 @@ export const getMjesecniPrihodiIzvoz = async (req, res) => {
     const data = await MjesecniPrihodiService.getMjesecniPrihodiIzvoz(
       datumOd,
       datumDo,
+      req.arhivskaGodina,
     );
     return res.json({ success: true, data });
   } catch (error) {

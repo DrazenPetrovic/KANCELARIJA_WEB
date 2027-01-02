@@ -4,6 +4,7 @@ import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import { env } from "./config/env.js";
+import { citajGodinu } from "./config/godine.js";
 
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
@@ -66,14 +67,14 @@ export const createApp = () => {
   app.use("/api/radnici", radniciRoutes);
   app.use("/api/nivelacije", nivelacijeRoutes);
   app.use("/api/racuni", racuniRoutes);
-  app.use("/api/mjesecni-prihodi", mjesecniPrihodiRoutes);
-  app.use("/api/pregledi-razni", preglediRazniRoutes);
+  app.use("/api/mjesecni-prihodi", citajGodinu, mjesecniPrihodiRoutes);
+  app.use("/api/pregledi-razni", citajGodinu, preglediRazniRoutes);
   app.use("/api/izvodi", izvodiRoutes);
   app.use("/api/banke", bankeRoutes);
   app.use("/api/blagajna", blagajnaRoutes);
   app.use("/api/kartice", karticeRoutes);
   app.use("/api/kalkulacije", kalkulacijeRoutes);
-  app.use("/api/trgovacke-knjige", trgovackeKnjigeRoutes);
+  app.use("/api/trgovacke-knjige", citajGodinu, trgovackeKnjigeRoutes);
   app.use("/api/backup", backupRoutes);
   app.use("/api/poslovanje", poslovanjeRoutes);
   app.use("/api/radni-nalog", radniNalogRoutes);

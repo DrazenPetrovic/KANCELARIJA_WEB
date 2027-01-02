@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { usePrint } from "../context/PrintContext";
 import { MjesecniPrihodiTemplate } from "../print/templates/MjesecniPrihodiTemplate";
+import { pocetniPeriod } from "../utils/godina";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
@@ -85,20 +86,6 @@ const pronadjiCeliju = (
     vpc: Number(red.veleprodajna_vrednost || 0),
   };
 };
-
-// Formatira lokalni datum kao yyyy-MM-dd (bez prolaska kroz UTC, jer
-// toISOString() pomjera datum unazad za korisnike u zonama ispred UTC-a).
-const formatDatumISO = (d: Date): string => {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-const prviDanMjeseca = () => {
-  const d = new Date();
-  return formatDatumISO(new Date(d.getFullYear(), d.getMonth(), 1));
-};
-
-const danas = () => formatDatumISO(new Date());
 
 // dd.MM.yyyy — za prikaz u poljima Datum od / Datum do.
 const formatDatumDMY = (v: string | undefined | null): string | null => {
@@ -228,10 +215,10 @@ interface IzvozInfo {
   ukupno: number;
 }
 
-export function MjesecniPrihodi() {
+export function MjesecniPrihodi({ godina }: { godina: number }) {
   const { openPrint } = usePrint();
-  const [datumOd, setDatumOd] = useState(prviDanMjeseca());
-  const [datumDo, setDatumDo] = useState(danas());
+  const [datumOd, setDatumOd] = useState(pocetniPeriod(godina).od);
+  const [datumDo, setDatumDo] = useState(pocetniPeriod(godina).do);
   const [redovi, setRedovi] = useState<PrihodRed[]>([]);
   const [loading, setLoading] = useState(true);
   const [greska, setGreska] = useState<string | null>(null);
@@ -256,7 +243,7 @@ export function MjesecniPrihodi() {
     setLoading(true);
     setGreska(null);
     fetch(
-      `${API_URL}/api/mjesecni-prihodi?datumOd=${datumOd}&datumDo=${datumDo}`,
+      `${API_URL}/api/mjesecni-prihodi?datumOd=${datumOd}&datumDo=${datumDo}&godina=${godina}`,
       { credentials: "include" },
     )
       .then((res) => {
@@ -273,7 +260,7 @@ export function MjesecniPrihodi() {
     // samo se ne prikazuje informativni red o izvozu.
     setIzvoz(null);
     fetch(
-      `${API_URL}/api/mjesecni-prihodi/izvoz?datumOd=${datumOd}&datumDo=${datumDo}`,
+      `${API_URL}/api/mjesecni-prihodi/izvoz?datumOd=${datumOd}&datumDo=${datumDo}&godina=${godina}`,
       { credentials: "include" },
     )
       .then((res) => (res.ok ? res.json() : null))

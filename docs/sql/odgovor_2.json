@@ -1,0 +1,1964 @@
+[
+  {
+    "sifra_proizvoda": 1,
+    "naziv_proizvoda": "HD vrećica 225+(2x65)x450x00090",
+    "stanje_erp": "72.000",
+    "stanje_ziralni": "113.000"
+  },
+  {
+    "sifra_proizvoda": 4,
+    "naziv_proizvoda": "Brašno T-500 Žitoprerada namj.",
+    "stanje_erp": "500.000",
+    "stanje_ziralni": "700.000"
+  },
+  {
+    "sifra_proizvoda": 6,
+    "naziv_proizvoda": "Brašno T-500 Žitoprerada",
+    "stanje_erp": "1225.000",
+    "stanje_ziralni": "375.000"
+  },
+  {
+    "sifra_proizvoda": 7,
+    "naziv_proizvoda": "Pelat 2550 g / ROSSOGARGANO",
+    "stanje_erp": "5018.000",
+    "stanje_ziralni": "4582.000"
+  },
+  {
+    "sifra_proizvoda": 11,
+    "naziv_proizvoda": "PET DOZA-T-2000 ml / 300/1",
+    "stanje_erp": "7.500",
+    "stanje_ziralni": "0.100"
+  },
+  {
+    "sifra_proizvoda": 12,
+    "naziv_proizvoda": "Kutija pomfrit S (500/1)",
+    "stanje_erp": "9.000",
+    "stanje_ziralni": "8.000"
+  },
+  {
+    "sifra_proizvoda": 13,
+    "naziv_proizvoda": "PVC TERMO FILM 15 my / 250 mm",
+    "stanje_erp": "2717.800",
+    "stanje_ziralni": "2471.500"
+  },
+  {
+    "sifra_proizvoda": 14,
+    "naziv_proizvoda": "Kečap blagi 10/1 / TOMICO",
+    "stanje_erp": "140.000",
+    "stanje_ziralni": "68.000"
+  },
+  {
+    "sifra_proizvoda": 17,
+    "naziv_proizvoda": "Kečap ljuti 5/1 / TOMICO",
+    "stanje_erp": "26.000",
+    "stanje_ziralni": "16.000"
+  },
+  {
+    "sifra_proizvoda": 20,
+    "naziv_proizvoda": "OPS ANIS 2035 / 400/1",
+    "stanje_erp": "4.150",
+    "stanje_ziralni": "0.800"
+  },
+  {
+    "sifra_proizvoda": 21,
+    "naziv_proizvoda": "OPS ANIS 2015 / 600/1",
+    "stanje_erp": "6.400",
+    "stanje_ziralni": "2.400"
+  },
+  {
+    "sifra_proizvoda": 27,
+    "naziv_proizvoda": "EPS podložak bijeli 166 / 500/1",
+    "stanje_erp": "5.500",
+    "stanje_ziralni": "3.500"
+  },
+  {
+    "sifra_proizvoda": 30,
+    "naziv_proizvoda": "Kutija pizza 28 BT/E",
+    "stanje_erp": "900.000",
+    "stanje_ziralni": "1000.000"
+  },
+  {
+    "sifra_proizvoda": 37,
+    "naziv_proizvoda": "PET V05 R4 VEMP.550ml / 500/1",
+    "stanje_erp": "0.300",
+    "stanje_ziralni": "0.900"
+  },
+  {
+    "sifra_proizvoda": 41,
+    "naziv_proizvoda": "EPS HP 4 / 250/1",
+    "stanje_erp": "37.500",
+    "stanje_ziralni": "10.000"
+  },
+  {
+    "sifra_proizvoda": 42,
+    "naziv_proizvoda": "Kutija pizza 33 kocka BT/E LOGO",
+    "stanje_erp": "-500.000",
+    "stanje_ziralni": "200.000"
+  },
+  {
+    "sifra_proizvoda": 44,
+    "naziv_proizvoda": "Trokut 1/4 V-PR (500/1)",
+    "stanje_erp": "46.000",
+    "stanje_ziralni": "39.000"
+  },
+  {
+    "sifra_proizvoda": 45,
+    "naziv_proizvoda": "Kutija 35x45x18 BPK/E",
+    "stanje_erp": "-50.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 50,
+    "naziv_proizvoda": "Trokut 1/6 V-PR (500/1)",
+    "stanje_erp": "41.000",
+    "stanje_ziralni": "32.000"
+  },
+  {
+    "sifra_proizvoda": 56,
+    "naziv_proizvoda": "Kutija 45x45x4 BPK/E",
+    "stanje_erp": "-300.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 64,
+    "naziv_proizvoda": "Kutija pizza 50 BT/E",
+    "stanje_erp": "-310.000",
+    "stanje_ziralni": "90.000"
+  },
+  {
+    "sifra_proizvoda": 68,
+    "naziv_proizvoda": "Kutija pizza 29 BT/E LOGO",
+    "stanje_erp": "700.000",
+    "stanje_ziralni": "900.000"
+  },
+  {
+    "sifra_proizvoda": 69,
+    "naziv_proizvoda": "Kutija pizza 31 BT/E",
+    "stanje_erp": "-100.000",
+    "stanje_ziralni": "700.000"
+  },
+  {
+    "sifra_proizvoda": 77,
+    "naziv_proizvoda": "Kutija pizza 41 BT/E",
+    "stanje_erp": "450.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 80,
+    "naziv_proizvoda": "Kutija pizza 44 BT/E LOGO",
+    "stanje_erp": "550.000",
+    "stanje_ziralni": "750.000"
+  },
+  {
+    "sifra_proizvoda": 85,
+    "naziv_proizvoda": "Vodotopiva boja SMEĐA (Pantone 476U)",
+    "stanje_erp": "39.480",
+    "stanje_ziralni": "0.930"
+  },
+  {
+    "sifra_proizvoda": 87,
+    "naziv_proizvoda": "Kutija torta 30x42x15 BT/E",
+    "stanje_erp": "50.000",
+    "stanje_ziralni": "20.000"
+  },
+  {
+    "sifra_proizvoda": 92,
+    "naziv_proizvoda": "EPS HP 4/3 / 250/1",
+    "stanje_erp": "1.750",
+    "stanje_ziralni": "1.500"
+  },
+  {
+    "sifra_proizvoda": 94,
+    "naziv_proizvoda": "EPS HP 3 / 280/1",
+    "stanje_erp": "5.500",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 95,
+    "naziv_proizvoda": "NATRON k.100+65x370",
+    "stanje_erp": "9.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 103,
+    "naziv_proizvoda": "EPS HP 4/2 / 250/1",
+    "stanje_erp": "17.625",
+    "stanje_ziralni": "4.875"
+  },
+  {
+    "sifra_proizvoda": 104,
+    "naziv_proizvoda": "Pizza šunka / VIZION",
+    "stanje_erp": "1383.994",
+    "stanje_ziralni": "432.690"
+  },
+  {
+    "sifra_proizvoda": 106,
+    "naziv_proizvoda": "HD vrećica 225+(2x55)x420x00070",
+    "stanje_erp": "22.000",
+    "stanje_ziralni": "80.000"
+  },
+  {
+    "sifra_proizvoda": 107,
+    "naziv_proizvoda": "Vodotopiva boja CYAN PLAVA",
+    "stanje_erp": "42.830",
+    "stanje_ziralni": "0.250"
+  },
+  {
+    "sifra_proizvoda": 118,
+    "naziv_proizvoda": "Majoneza 5/1 / ECO MAYO 50%",
+    "stanje_erp": "49.000",
+    "stanje_ziralni": "18.000"
+  },
+  {
+    "sifra_proizvoda": 119,
+    "naziv_proizvoda": "Ribon 30 mm x 122 m",
+    "stanje_erp": "100.000",
+    "stanje_ziralni": "50.000"
+  },
+  {
+    "sifra_proizvoda": 120,
+    "naziv_proizvoda": "Pelat 2550 g / VALGRI",
+    "stanje_erp": "3249.000",
+    "stanje_ziralni": "3198.000"
+  },
+  {
+    "sifra_proizvoda": 122,
+    "naziv_proizvoda": "Čaša za kafu 200 ml / 50/1",
+    "stanje_erp": "4.900",
+    "stanje_ziralni": "3.400"
+  },
+  {
+    "sifra_proizvoda": 123,
+    "naziv_proizvoda": "Masline zelene 4250 ml / ISKA",
+    "stanje_erp": "426.000",
+    "stanje_ziralni": "403.000"
+  },
+  {
+    "sifra_proizvoda": 126,
+    "naziv_proizvoda": "EPS podložak bijeli 12 MT (200/1)",
+    "stanje_erp": "0.600",
+    "stanje_ziralni": "0.800"
+  },
+  {
+    "sifra_proizvoda": 127,
+    "naziv_proizvoda": "So kuhinjska 10/1 Tuzla",
+    "stanje_erp": "136.000",
+    "stanje_ziralni": "76.000"
+  },
+  {
+    "sifra_proizvoda": 128,
+    "naziv_proizvoda": "Sir gauda dimljena / MLEKOVITA",
+    "stanje_erp": "12.285",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 132,
+    "naziv_proizvoda": "HD vrećica 250x510x0008 / REZANI HLJEB",
+    "stanje_erp": "14.600",
+    "stanje_ziralni": "18.600"
+  },
+  {
+    "sifra_proizvoda": 133,
+    "naziv_proizvoda": "Papir u listu SC 30x40",
+    "stanje_erp": "710.000",
+    "stanje_ziralni": "660.000"
+  },
+  {
+    "sifra_proizvoda": 134,
+    "naziv_proizvoda": "Kajmak 5/1 - EKO BEHAR",
+    "stanje_erp": "318.000",
+    "stanje_ziralni": "174.000"
+  },
+  {
+    "sifra_proizvoda": 142,
+    "naziv_proizvoda": "HD vrećica 280+(2x80)x550x00100",
+    "stanje_erp": "126.000",
+    "stanje_ziralni": "144.000"
+  },
+  {
+    "sifra_proizvoda": 152,
+    "naziv_proizvoda": "Papir u listu SC 40x50",
+    "stanje_erp": "750.000",
+    "stanje_ziralni": "710.000"
+  },
+  {
+    "sifra_proizvoda": 156,
+    "naziv_proizvoda": "Papir omotni+PE 40x50",
+    "stanje_erp": "140.000",
+    "stanje_ziralni": "90.000"
+  },
+  {
+    "sifra_proizvoda": 164,
+    "naziv_proizvoda": "NEPROPUSNA k.140+70x290 / LOGO",
+    "stanje_erp": "-73.000",
+    "stanje_ziralni": "39.000"
+  },
+  {
+    "sifra_proizvoda": 177,
+    "naziv_proizvoda": "BIJELA k.140+70x370",
+    "stanje_erp": "3.000",
+    "stanje_ziralni": "1.000"
+  },
+  {
+    "sifra_proizvoda": 180,
+    "naziv_proizvoda": "NATRON k.100+65x220",
+    "stanje_erp": "25.000",
+    "stanje_ziralni": "15.000"
+  },
+  {
+    "sifra_proizvoda": 181,
+    "naziv_proizvoda": "Hamburger kutija SMEĐA 11 x 11 x 8 (200/1)",
+    "stanje_erp": "11999.800",
+    "stanje_ziralni": "12000.000"
+  },
+  {
+    "sifra_proizvoda": 190,
+    "naziv_proizvoda": "NATRON k.220+90x460 / LOGO",
+    "stanje_erp": "-17.000",
+    "stanje_ziralni": "3.000"
+  },
+  {
+    "sifra_proizvoda": 191,
+    "naziv_proizvoda": "NATRON k.220+90x370",
+    "stanje_erp": "19.000",
+    "stanje_ziralni": "97.000"
+  },
+  {
+    "sifra_proizvoda": 197,
+    "naziv_proizvoda": "Paradajz pire 4250 g / TOMICO",
+    "stanje_erp": "183.000",
+    "stanje_ziralni": "98.000"
+  },
+  {
+    "sifra_proizvoda": 202,
+    "naziv_proizvoda": "Pizza sos aroma - 4050 g / STERLITOM DOLCE VITA",
+    "stanje_erp": "1635.000",
+    "stanje_ziralni": "1641.000"
+  },
+  {
+    "sifra_proizvoda": 203,
+    "naziv_proizvoda": "Pizza sos 12/14 - 4050 g / STERLITOM DOLCE VITA",
+    "stanje_erp": "1115.000",
+    "stanje_ziralni": "488.000"
+  },
+  {
+    "sifra_proizvoda": 204,
+    "naziv_proizvoda": "HD vrećica 300+(2x80)x600x00200 LOGO / 500/1",
+    "stanje_erp": "20.200",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 206,
+    "naziv_proizvoda": "Šunka stišnjena / KRAINER ",
+    "stanje_erp": "372.717",
+    "stanje_ziralni": "47.387"
+  },
+  {
+    "sifra_proizvoda": 211,
+    "naziv_proizvoda": "Čaša za kafu 180 ml / 100/1",
+    "stanje_erp": "5.200",
+    "stanje_ziralni": "2.700"
+  },
+  {
+    "sifra_proizvoda": 214,
+    "naziv_proizvoda": "PVC VILJUŠKA",
+    "stanje_erp": "29.500",
+    "stanje_ziralni": "10.800"
+  },
+  {
+    "sifra_proizvoda": 215,
+    "naziv_proizvoda": "Pršut dalmatinski vp 1/2 / PPK",
+    "stanje_erp": "106.730",
+    "stanje_ziralni": "29.813"
+  },
+  {
+    "sifra_proizvoda": 217,
+    "naziv_proizvoda": "NATRON k.280+110x370",
+    "stanje_erp": "5.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 234,
+    "naziv_proizvoda": "ALU OVAL V1-111 (25/1)",
+    "stanje_erp": "3.667",
+    "stanje_ziralni": "3.367"
+  },
+  {
+    "sifra_proizvoda": 235,
+    "naziv_proizvoda": "PVC NOŽ",
+    "stanje_erp": "111.700",
+    "stanje_ziralni": "97.700"
+  },
+  {
+    "sifra_proizvoda": 236,
+    "naziv_proizvoda": "PVC KAŠKICA",
+    "stanje_erp": "157.450",
+    "stanje_ziralni": "191.150"
+  },
+  {
+    "sifra_proizvoda": 239,
+    "naziv_proizvoda": "PET DOZA-T-1000 ml / 600/1",
+    "stanje_erp": "14.600",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 240,
+    "naziv_proizvoda": "PET DOZA-T-500 ml / 900/1",
+    "stanje_erp": "110.050",
+    "stanje_ziralni": "92.850"
+  },
+  {
+    "sifra_proizvoda": 243,
+    "naziv_proizvoda": "Podložak za čaše / 4 rupe",
+    "stanje_erp": "-50.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 251,
+    "naziv_proizvoda": "Podmetač kocka S 500/1",
+    "stanje_erp": "10.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 253,
+    "naziv_proizvoda": "Podmetač zlatni 330x330",
+    "stanje_erp": "185.000",
+    "stanje_ziralni": "150.000"
+  },
+  {
+    "sifra_proizvoda": 254,
+    "naziv_proizvoda": "Podmetač zlatni 330x430",
+    "stanje_erp": "242.000",
+    "stanje_ziralni": "177.000"
+  },
+  {
+    "sifra_proizvoda": 255,
+    "naziv_proizvoda": "Kečap tuba blagi 500ml (12/1) / POLIMARK",
+    "stanje_erp": "264.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 256,
+    "naziv_proizvoda": "Kečap tuba ljuti 500ml (12/1) / POLIMARK",
+    "stanje_erp": "384.000",
+    "stanje_ziralni": "144.000"
+  },
+  {
+    "sifra_proizvoda": 258,
+    "naziv_proizvoda": "Salvete 30x30 (100/1) jedan sloj",
+    "stanje_erp": "3239.100",
+    "stanje_ziralni": "840.000"
+  },
+  {
+    "sifra_proizvoda": 260,
+    "naziv_proizvoda": "Poklopac čaše za kafu 180 ml / 100/1",
+    "stanje_erp": "3.400",
+    "stanje_ziralni": "1.400"
+  },
+  {
+    "sifra_proizvoda": 263,
+    "naziv_proizvoda": "NATRON k.120+65x220",
+    "stanje_erp": "-14.000",
+    "stanje_ziralni": "1.000"
+  },
+  {
+    "sifra_proizvoda": 265,
+    "naziv_proizvoda": "Majoneza kantica 2/1 / POLIMARK",
+    "stanje_erp": "51.000",
+    "stanje_ziralni": "41.000"
+  },
+  {
+    "sifra_proizvoda": 267,
+    "naziv_proizvoda": "Sir edamer / ARLA 10/1",
+    "stanje_erp": "24776.037",
+    "stanje_ziralni": "14259.663"
+  },
+  {
+    "sifra_proizvoda": 270,
+    "naziv_proizvoda": "Sir edamer / MLEKPOL 3/1",
+    "stanje_erp": "5237.847",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 271,
+    "naziv_proizvoda": "Sir edamer / CAMPINA 15/1",
+    "stanje_erp": "911.609",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 272,
+    "naziv_proizvoda": "Sir svježi 10/1 - EKO BEHAR",
+    "stanje_erp": "1570.000",
+    "stanje_ziralni": "10.000"
+  },
+  {
+    "sifra_proizvoda": 276,
+    "naziv_proizvoda": "OPS ANIS 2037 / 300/1",
+    "stanje_erp": "1.050",
+    "stanje_ziralni": "0.750"
+  },
+  {
+    "sifra_proizvoda": 277,
+    "naziv_proizvoda": "Pizza šunka / Karliko",
+    "stanje_erp": "3336.181",
+    "stanje_ziralni": "754.155"
+  },
+  {
+    "sifra_proizvoda": 278,
+    "naziv_proizvoda": "HD vrećica 280+(2x80)x520x00100",
+    "stanje_erp": "131.000",
+    "stanje_ziralni": "128.000"
+  },
+  {
+    "sifra_proizvoda": 280,
+    "naziv_proizvoda": "Trokut S 500/1-PR",
+    "stanje_erp": "81.000",
+    "stanje_ziralni": "53.000"
+  },
+  {
+    "sifra_proizvoda": 281,
+    "naziv_proizvoda": "Trokut 1/8 V-PR (500/1)",
+    "stanje_erp": "43.000",
+    "stanje_ziralni": "59.000"
+  },
+  {
+    "sifra_proizvoda": 284,
+    "naziv_proizvoda": "Pizza šunka / NEOPLANTA",
+    "stanje_erp": "489.082",
+    "stanje_ziralni": "118.909"
+  },
+  {
+    "sifra_proizvoda": 289,
+    "naziv_proizvoda": "Papirna vr. sa ručkom 22+10x28 REC (250/1)",
+    "stanje_erp": "65750.000",
+    "stanje_ziralni": "65000.000"
+  },
+  {
+    "sifra_proizvoda": 290,
+    "naziv_proizvoda": "Papirna vr. sa ručkom 26+17x35 REC (250/1)",
+    "stanje_erp": "37000.000",
+    "stanje_ziralni": "35750.000"
+  },
+  {
+    "sifra_proizvoda": 292,
+    "naziv_proizvoda": "Papirna vr. sa ručkom 32+16x44 REC (250/1)",
+    "stanje_erp": "12250.000",
+    "stanje_ziralni": "11250.000"
+  },
+  {
+    "sifra_proizvoda": 295,
+    "naziv_proizvoda": "PET V117 R4 VEMP.500ml / 400/1-32",
+    "stanje_erp": "5.000",
+    "stanje_ziralni": "4.500"
+  },
+  {
+    "sifra_proizvoda": 296,
+    "naziv_proizvoda": "Štancanje korpice 185x240x40",
+    "stanje_erp": "58286.800",
+    "stanje_ziralni": "34238.800"
+  },
+  {
+    "sifra_proizvoda": 299,
+    "naziv_proizvoda": "NATRON k.120+65x290",
+    "stanje_erp": "-14.000",
+    "stanje_ziralni": "12.000"
+  },
+  {
+    "sifra_proizvoda": 300,
+    "naziv_proizvoda": "PP DOZA R6 500ml / 400/1",
+    "stanje_erp": "4.250",
+    "stanje_ziralni": "4.350"
+  },
+  {
+    "sifra_proizvoda": 302,
+    "naziv_proizvoda": "FOLIJA PE 400x600 crvena",
+    "stanje_erp": "180.000",
+    "stanje_ziralni": "160.000"
+  },
+  {
+    "sifra_proizvoda": 303,
+    "naziv_proizvoda": "PLOČA 0770-1220 BT/E",
+    "stanje_erp": "104814.882",
+    "stanje_ziralni": "88372.882"
+  },
+  {
+    "sifra_proizvoda": 304,
+    "naziv_proizvoda": "PET V64 OVAL VEMP.0500ml / 500/1",
+    "stanje_erp": "22.400",
+    "stanje_ziralni": "19.800"
+  },
+  {
+    "sifra_proizvoda": 310,
+    "naziv_proizvoda": "EPS podložak bijeli 73 / PANAPACK (500/1)",
+    "stanje_erp": "27.250",
+    "stanje_ziralni": "20.750"
+  },
+  {
+    "sifra_proizvoda": 311,
+    "naziv_proizvoda": "PET V63 OVAL VEMP.0375ml / 600/1",
+    "stanje_erp": "21.400",
+    "stanje_ziralni": "18.100"
+  },
+  {
+    "sifra_proizvoda": 317,
+    "naziv_proizvoda": "PLOČA 0495-0940 BT/E",
+    "stanje_erp": "35746.500",
+    "stanje_ziralni": "31212.500"
+  },
+  {
+    "sifra_proizvoda": 318,
+    "naziv_proizvoda": "PLOČA 0520-1000 BT/E",
+    "stanje_erp": "21577.000",
+    "stanje_ziralni": "17577.000"
+  },
+  {
+    "sifra_proizvoda": 321,
+    "naziv_proizvoda": "PLOČA 0590-0910 BT/E",
+    "stanje_erp": "58857.840",
+    "stanje_ziralni": "46288.840"
+  },
+  {
+    "sifra_proizvoda": 322,
+    "naziv_proizvoda": "PLOČA 0615-1180 BT/E",
+    "stanje_erp": "30008.000",
+    "stanje_ziralni": "23553.000"
+  },
+  {
+    "sifra_proizvoda": 324,
+    "naziv_proizvoda": "PLOČA 0680-1000 BT/E",
+    "stanje_erp": "48321.890",
+    "stanje_ziralni": "40849.890"
+  },
+  {
+    "sifra_proizvoda": 325,
+    "naziv_proizvoda": "IRIPACK FGB greaseproof white",
+    "stanje_erp": "5027.000",
+    "stanje_ziralni": "3160.400"
+  },
+  {
+    "sifra_proizvoda": 326,
+    "naziv_proizvoda": "PLOČA 0760-1080 BT/E",
+    "stanje_erp": "44512.000",
+    "stanje_ziralni": "38645.000"
+  },
+  {
+    "sifra_proizvoda": 327,
+    "naziv_proizvoda": "PET V65 OVAL VEMP.0750ml / 400/1",
+    "stanje_erp": "11.700",
+    "stanje_ziralni": "11.400"
+  },
+  {
+    "sifra_proizvoda": 328,
+    "naziv_proizvoda": "PLOČA 0870-1030 BT/E",
+    "stanje_erp": "13107.000",
+    "stanje_ziralni": "13007.000"
+  },
+  {
+    "sifra_proizvoda": 329,
+    "naziv_proizvoda": "PLOČA 0960-1200 BT/E",
+    "stanje_erp": "25679.000",
+    "stanje_ziralni": "23128.000"
+  },
+  {
+    "sifra_proizvoda": 330,
+    "naziv_proizvoda": "PET torta kutija 26DXN03 poklopac prozirni / SREDNJA",
+    "stanje_erp": "0.290",
+    "stanje_ziralni": "0.260"
+  },
+  {
+    "sifra_proizvoda": 332,
+    "naziv_proizvoda": "Kutija kolač 270x270x90",
+    "stanje_erp": "-100.000",
+    "stanje_ziralni": "25.000"
+  },
+  {
+    "sifra_proizvoda": 334,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-36 cm",
+    "stanje_erp": "25057.300",
+    "stanje_ziralni": "19359.100"
+  },
+  {
+    "sifra_proizvoda": 337,
+    "naziv_proizvoda": "Amerikan kutija 600x400x455 - V slojna, ART.17",
+    "stanje_erp": "13848.910",
+    "stanje_ziralni": "13063.756"
+  },
+  {
+    "sifra_proizvoda": 339,
+    "naziv_proizvoda": "Panceta suha tabla / PPK",
+    "stanje_erp": "89.307",
+    "stanje_ziralni": "53.465"
+  },
+  {
+    "sifra_proizvoda": 341,
+    "naziv_proizvoda": "PVC TERMO FILM 15 my / 300 mm",
+    "stanje_erp": "2753.759",
+    "stanje_ziralni": "2559.159"
+  },
+  {
+    "sifra_proizvoda": 343,
+    "naziv_proizvoda": "MG smeđi-rebrasti(40 g/m2)-54 cm",
+    "stanje_erp": "40201.100",
+    "stanje_ziralni": "30766.100"
+  },
+  {
+    "sifra_proizvoda": 345,
+    "naziv_proizvoda": "Vodotopiva boja MAGENTA",
+    "stanje_erp": "86.000",
+    "stanje_ziralni": "0.100"
+  },
+  {
+    "sifra_proizvoda": 346,
+    "naziv_proizvoda": "Vodotopiva boja WARM RED",
+    "stanje_erp": "200.070",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 347,
+    "naziv_proizvoda": "Vodotopiva boja CRNA",
+    "stanje_erp": "189.480",
+    "stanje_ziralni": "33.900"
+  },
+  {
+    "sifra_proizvoda": 349,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 175 cm ",
+    "stanje_erp": "10484.850",
+    "stanje_ziralni": "6534.850"
+  },
+  {
+    "sifra_proizvoda": 357,
+    "naziv_proizvoda": "PET V66 OVAL VEMP.1000ml / 400/1",
+    "stanje_erp": "9.300",
+    "stanje_ziralni": "8.900"
+  },
+  {
+    "sifra_proizvoda": 359,
+    "naziv_proizvoda": "PLOČA 0590-1120 BT/E",
+    "stanje_erp": "26043.000",
+    "stanje_ziralni": "24043.000"
+  },
+  {
+    "sifra_proizvoda": 360,
+    "naziv_proizvoda": "ALU OVAL V2-110 (25/1)",
+    "stanje_erp": "0.319",
+    "stanje_ziralni": "0.144"
+  },
+  {
+    "sifra_proizvoda": 362,
+    "naziv_proizvoda": "OPS ANIS 2070 / 200/1",
+    "stanje_erp": "0.650",
+    "stanje_ziralni": "0.400"
+  },
+  {
+    "sifra_proizvoda": 363,
+    "naziv_proizvoda": "PLOČA 0700-1100 BT/E",
+    "stanje_erp": "68979.560",
+    "stanje_ziralni": "58659.560"
+  },
+  {
+    "sifra_proizvoda": 364,
+    "naziv_proizvoda": "Ljepilo 100B - (1000/1) / PACOL",
+    "stanje_erp": "4814.097",
+    "stanje_ziralni": "1221.785"
+  },
+  {
+    "sifra_proizvoda": 365,
+    "naziv_proizvoda": "PLOČA 0740-1130 BT/E",
+    "stanje_erp": "33864.920",
+    "stanje_ziralni": "30524.920"
+  },
+  {
+    "sifra_proizvoda": 366,
+    "naziv_proizvoda": "PET DOZA-T-375 ml / 1000/1",
+    "stanje_erp": "7.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 368,
+    "naziv_proizvoda": "Štancanje korpice 185x200x40",
+    "stanje_erp": "22398.280",
+    "stanje_ziralni": "18190.120"
+  },
+  {
+    "sifra_proizvoda": 370,
+    "naziv_proizvoda": "PET V118 R4 VEMP.1000ml / 150/1-33",
+    "stanje_erp": "7.750",
+    "stanje_ziralni": "6.950"
+  },
+  {
+    "sifra_proizvoda": 371,
+    "naziv_proizvoda": "PET V24 R4 VEMP.1250ml / 400/1",
+    "stanje_erp": "0.900",
+    "stanje_ziralni": "0.500"
+  },
+  {
+    "sifra_proizvoda": 388,
+    "naziv_proizvoda": "PP DOZA R6 375ml / 300/1",
+    "stanje_erp": "1.000",
+    "stanje_ziralni": "0.800"
+  },
+  {
+    "sifra_proizvoda": 391,
+    "naziv_proizvoda": "Ulje jestivo 1l / TOMICO",
+    "stanje_erp": "1330.000",
+    "stanje_ziralni": "915.000"
+  },
+  {
+    "sifra_proizvoda": 392,
+    "naziv_proizvoda": "Origano 1 kg / BRIŽ",
+    "stanje_erp": "8.000",
+    "stanje_ziralni": "80.000"
+  },
+  {
+    "sifra_proizvoda": 393,
+    "naziv_proizvoda": "Pizza šunka / PEKABESKO",
+    "stanje_erp": "259.000",
+    "stanje_ziralni": "69.000"
+  },
+  {
+    "sifra_proizvoda": 394,
+    "naziv_proizvoda": "Sir edamer / WEIDEGLUCK 3/1",
+    "stanje_erp": "35899.403",
+    "stanje_ziralni": "16292.633"
+  },
+  {
+    "sifra_proizvoda": 399,
+    "naziv_proizvoda": "Export-NATRON k.170+90x290 / LOGO",
+    "stanje_erp": "540.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 400,
+    "naziv_proizvoda": "Šampinjoni 2650 g / TREND",
+    "stanje_erp": "171.000",
+    "stanje_ziralni": "141.000"
+  },
+  {
+    "sifra_proizvoda": 401,
+    "naziv_proizvoda": "Majoneza 5/1 / SENNA 50%",
+    "stanje_erp": "80.000",
+    "stanje_ziralni": "46.000"
+  },
+  {
+    "sifra_proizvoda": 410,
+    "naziv_proizvoda": "PVC TERMO FILM 15 my / 400 mm",
+    "stanje_erp": "691.950",
+    "stanje_ziralni": "648.750"
+  },
+  {
+    "sifra_proizvoda": 412,
+    "naziv_proizvoda": "Export-NATRON k.120+50x350 / LOGO",
+    "stanje_erp": "-360.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 413,
+    "naziv_proizvoda": "Majoneza 5/1 / TOMICO",
+    "stanje_erp": "145.000",
+    "stanje_ziralni": "130.000"
+  },
+  {
+    "sifra_proizvoda": 416,
+    "naziv_proizvoda": "NATRON k.220+90x290",
+    "stanje_erp": "-1.000",
+    "stanje_ziralni": "25.000"
+  },
+  {
+    "sifra_proizvoda": 417,
+    "naziv_proizvoda": "Dimljeni sv.vrat / SARA",
+    "stanje_erp": "-3.982",
+    "stanje_ziralni": "-3.982"
+  },
+  {
+    "sifra_proizvoda": 427,
+    "naziv_proizvoda": "MG WS smeđi-rebrasti(40 g/m2)-170 cm",
+    "stanje_erp": "5754.300",
+    "stanje_ziralni": "4122.600"
+  },
+  {
+    "sifra_proizvoda": 428,
+    "naziv_proizvoda": "Bijeli masnootporni papir",
+    "stanje_erp": "1698.100",
+    "stanje_ziralni": "1678.100"
+  },
+  {
+    "sifra_proizvoda": 430,
+    "naziv_proizvoda": "Salvete 33x33 (100/1) LOGO",
+    "stanje_erp": "250.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 432,
+    "naziv_proizvoda": "PET čaša 260 ml (100/1)",
+    "stanje_erp": "3.750",
+    "stanje_ziralni": "2.850"
+  },
+  {
+    "sifra_proizvoda": 433,
+    "naziv_proizvoda": "Pureća šunka 400 g. / OVAKO",
+    "stanje_erp": "393.024",
+    "stanje_ziralni": "66.577"
+  },
+  {
+    "sifra_proizvoda": 452,
+    "naziv_proizvoda": "EPS EGG BOX 10/1 žuti 300/1",
+    "stanje_erp": "50.760",
+    "stanje_ziralni": "0.720"
+  },
+  {
+    "sifra_proizvoda": 455,
+    "naziv_proizvoda": "Kutija pizza 33 kocka BT/E ",
+    "stanje_erp": "-1500.000",
+    "stanje_ziralni": "300.000"
+  },
+  {
+    "sifra_proizvoda": 457,
+    "naziv_proizvoda": "Sir tvrdi ribani 1 kg / ZANETTI",
+    "stanje_erp": "48.000",
+    "stanje_ziralni": "25.000"
+  },
+  {
+    "sifra_proizvoda": 459,
+    "naziv_proizvoda": "PET V62 OVAL VEMP.0250ml / 600/1",
+    "stanje_erp": "9.000",
+    "stanje_ziralni": "3.600"
+  },
+  {
+    "sifra_proizvoda": 460,
+    "naziv_proizvoda": "PVC TERMO FILM 15 my / 350 mm",
+    "stanje_erp": "1619.426",
+    "stanje_ziralni": "1395.726"
+  },
+  {
+    "sifra_proizvoda": 462,
+    "naziv_proizvoda": "PET V23 R4 VEMP.1000ml / 300/1",
+    "stanje_erp": "5.800",
+    "stanje_ziralni": "2.200"
+  },
+  {
+    "sifra_proizvoda": 464,
+    "naziv_proizvoda": "PP POSUDA HEX. 500ml / 500/1 - CF11",
+    "stanje_erp": "7.650",
+    "stanje_ziralni": "3.300"
+  },
+  {
+    "sifra_proizvoda": 470,
+    "naziv_proizvoda": "SC papirna kesa 17x36",
+    "stanje_erp": "620.000",
+    "stanje_ziralni": "610.000"
+  },
+  {
+    "sifra_proizvoda": 472,
+    "naziv_proizvoda": "Vrhnje za kuhanje Fineste 0.5 l",
+    "stanje_erp": "2828.000",
+    "stanje_ziralni": "1108.000"
+  },
+  {
+    "sifra_proizvoda": 475,
+    "naziv_proizvoda": "PET DOZA-T-250 ml / 1000/1",
+    "stanje_erp": "150.800",
+    "stanje_ziralni": "135.400"
+  },
+  {
+    "sifra_proizvoda": 476,
+    "naziv_proizvoda": "PET V68 OVAL VEMP.1500ml / 500/1",
+    "stanje_erp": "0.700",
+    "stanje_ziralni": "0.600"
+  },
+  {
+    "sifra_proizvoda": 477,
+    "naziv_proizvoda": "PET DOZA-T-750 ml / 600/1",
+    "stanje_erp": "12.700",
+    "stanje_ziralni": "0.100"
+  },
+  {
+    "sifra_proizvoda": 478,
+    "naziv_proizvoda": "FOLIJA FILMFRESH 300mm/300m",
+    "stanje_erp": "332.000",
+    "stanje_ziralni": "267.000"
+  },
+  {
+    "sifra_proizvoda": 480,
+    "naziv_proizvoda": "PP DOZA R6 750ml / 200/1",
+    "stanje_erp": "1.750",
+    "stanje_ziralni": "1.350"
+  },
+  {
+    "sifra_proizvoda": 486,
+    "naziv_proizvoda": "PP POSUDA HEX. 375ml / 500/1 - CF10",
+    "stanje_erp": "3.050",
+    "stanje_ziralni": "2.650"
+  },
+  {
+    "sifra_proizvoda": 490,
+    "naziv_proizvoda": "PET DOZA ZA SOS TA-80 ml (100/1)",
+    "stanje_erp": "15.700",
+    "stanje_ziralni": "12.400"
+  },
+  {
+    "sifra_proizvoda": 492,
+    "naziv_proizvoda": "Podmetač zlatni okrugli Fi 250",
+    "stanje_erp": "61.000",
+    "stanje_ziralni": "11.000"
+  },
+  {
+    "sifra_proizvoda": 494,
+    "naziv_proizvoda": "Sir biljni GRISTIREN 2.50 kg",
+    "stanje_erp": "557.500",
+    "stanje_ziralni": "390.000"
+  },
+  {
+    "sifra_proizvoda": 501,
+    "naziv_proizvoda": "Sir gauda / WEIDEGLUCK 3/1",
+    "stanje_erp": "16111.944",
+    "stanje_ziralni": "3301.557"
+  },
+  {
+    "sifra_proizvoda": 502,
+    "naziv_proizvoda": "Dimljeni sv.vrat / VIZION",
+    "stanje_erp": "46.002",
+    "stanje_ziralni": "22.683"
+  },
+  {
+    "sifra_proizvoda": 510,
+    "naziv_proizvoda": "PET DOZA ZA SOS TA-50 ml (100/1)",
+    "stanje_erp": "10.900",
+    "stanje_ziralni": "0.100"
+  },
+  {
+    "sifra_proizvoda": 516,
+    "naziv_proizvoda": "OPS ANIS 2010 / 400/1",
+    "stanje_erp": "5.900",
+    "stanje_ziralni": "2.900"
+  },
+  {
+    "sifra_proizvoda": 519,
+    "naziv_proizvoda": "FOLIJA FILMFRESH 450mm/300m",
+    "stanje_erp": "149.000",
+    "stanje_ziralni": "114.000"
+  },
+  {
+    "sifra_proizvoda": 523,
+    "naziv_proizvoda": "PVC FILM 35 cm / 1500 m - PROP",
+    "stanje_erp": "89.000",
+    "stanje_ziralni": "76.000"
+  },
+  {
+    "sifra_proizvoda": 525,
+    "naziv_proizvoda": "HDPE rukavica 1000/1",
+    "stanje_erp": "20.000",
+    "stanje_ziralni": "16.000"
+  },
+  {
+    "sifra_proizvoda": 526,
+    "naziv_proizvoda": "Papir za pečenje u roli 57cm / 200/1",
+    "stanje_erp": "299.000",
+    "stanje_ziralni": "281.000"
+  },
+  {
+    "sifra_proizvoda": 527,
+    "naziv_proizvoda": "Poklopac čaše za kafu 200 ml / 100/1",
+    "stanje_erp": "2.200",
+    "stanje_ziralni": "1.100"
+  },
+  {
+    "sifra_proizvoda": 529,
+    "naziv_proizvoda": "Alu posuda veća 109 / 780 ml",
+    "stanje_erp": "11000.000",
+    "stanje_ziralni": "6400.000"
+  },
+  {
+    "sifra_proizvoda": 530,
+    "naziv_proizvoda": "Alu poklopac veći 109 / 780 ml",
+    "stanje_erp": "11000.000",
+    "stanje_ziralni": "6400.000"
+  },
+  {
+    "sifra_proizvoda": 533,
+    "naziv_proizvoda": "Export NATRON k.220(BOPP 80)+80x350 / LOGO",
+    "stanje_erp": "600.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 534,
+    "naziv_proizvoda": "PP doza za sos 80 ml",
+    "stanje_erp": "0.300",
+    "stanje_ziralni": "0.500"
+  },
+  {
+    "sifra_proizvoda": 535,
+    "naziv_proizvoda": "PP poklopac za sos 50ml i 80ml",
+    "stanje_erp": "5.900",
+    "stanje_ziralni": "6.300"
+  },
+  {
+    "sifra_proizvoda": 536,
+    "naziv_proizvoda": "PP doza za sos 50 ml",
+    "stanje_erp": "5.400",
+    "stanje_ziralni": "5.800"
+  },
+  {
+    "sifra_proizvoda": 539,
+    "naziv_proizvoda": "Mašina Heidelberg SM 52-2P",
+    "stanje_erp": "1.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 543,
+    "naziv_proizvoda": "OPS ANIS 2065 / 300/1",
+    "stanje_erp": "1.050",
+    "stanje_ziralni": "0.950"
+  },
+  {
+    "sifra_proizvoda": 546,
+    "naziv_proizvoda": "Masline crne bez košpe 4300 g / SEVILLA",
+    "stanje_erp": "3.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 548,
+    "naziv_proizvoda": "Trokut 1/4 V-LOGO (500/1)",
+    "stanje_erp": "155.000",
+    "stanje_ziralni": "70.000"
+  },
+  {
+    "sifra_proizvoda": 552,
+    "naziv_proizvoda": "PET DOZA-T-1500 ml / 400/1",
+    "stanje_erp": "10.100",
+    "stanje_ziralni": "0.100"
+  },
+  {
+    "sifra_proizvoda": 554,
+    "naziv_proizvoda": "EPS hamburger box 10 / PANAPACK (300/1)",
+    "stanje_erp": "43.800",
+    "stanje_ziralni": "42.300"
+  },
+  {
+    "sifra_proizvoda": 563,
+    "naziv_proizvoda": "Stretch folija ručna 500mm/23my/1600 g",
+    "stanje_erp": "1045.000",
+    "stanje_ziralni": "715.000"
+  },
+  {
+    "sifra_proizvoda": 567,
+    "naziv_proizvoda": "PET poklopac za čašu 260 ml / (100/1) - KUPOLA",
+    "stanje_erp": "2.800",
+    "stanje_ziralni": "1.900"
+  },
+  {
+    "sifra_proizvoda": 597,
+    "naziv_proizvoda": "Kartonski uglovi 50x50x2000",
+    "stanje_erp": "358.579",
+    "stanje_ziralni": "52.271"
+  },
+  {
+    "sifra_proizvoda": 602,
+    "naziv_proizvoda": "Vrhnje za kuhanje 1lit / HALTA",
+    "stanje_erp": "1299.000",
+    "stanje_ziralni": "963.000"
+  },
+  {
+    "sifra_proizvoda": 613,
+    "naziv_proizvoda": "Margarin BELLIMAR cake 10/1",
+    "stanje_erp": "160.000",
+    "stanje_ziralni": "120.000"
+  },
+  {
+    "sifra_proizvoda": 615,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-54 cm",
+    "stanje_erp": "25867.200",
+    "stanje_ziralni": "24547.200"
+  },
+  {
+    "sifra_proizvoda": 618,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-170 cm",
+    "stanje_erp": "10106.650",
+    "stanje_ziralni": "6986.650"
+  },
+  {
+    "sifra_proizvoda": 621,
+    "naziv_proizvoda": "Sir Mozzarella / MLEKPOL 3/1",
+    "stanje_erp": "-0.584",
+    "stanje_ziralni": "-0.584"
+  },
+  {
+    "sifra_proizvoda": 625,
+    "naziv_proizvoda": "Export-NATRON k.170+90x360 / LOGO",
+    "stanje_erp": "540.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 627,
+    "naziv_proizvoda": "MG WS smeđi-rebrasti(40 g/m2)-74 cm",
+    "stanje_erp": "14688.000",
+    "stanje_ziralni": "8541.300"
+  },
+  {
+    "sifra_proizvoda": 629,
+    "naziv_proizvoda": "Glassine papir ERMOGLAS 420 mm - 35 gsm",
+    "stanje_erp": "37545.400",
+    "stanje_ziralni": "29366.700"
+  },
+  {
+    "sifra_proizvoda": 632,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-40 cm",
+    "stanje_erp": "17811.240",
+    "stanje_ziralni": "9370.240"
+  },
+  {
+    "sifra_proizvoda": 635,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-38 cm",
+    "stanje_erp": "5300.400",
+    "stanje_ziralni": "4141.500"
+  },
+  {
+    "sifra_proizvoda": 638,
+    "naziv_proizvoda": "Pelat 2500 g / ARDITA",
+    "stanje_erp": "540.000",
+    "stanje_ziralni": "1902.000"
+  },
+  {
+    "sifra_proizvoda": 639,
+    "naziv_proizvoda": "Pizza sos 12/14 - 4050 g / ARDITA",
+    "stanje_erp": "-127.000",
+    "stanje_ziralni": "274.000"
+  },
+  {
+    "sifra_proizvoda": 640,
+    "naziv_proizvoda": "Pizza sos aroma - 4050 g / ARDITA",
+    "stanje_erp": "-191.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 642,
+    "naziv_proizvoda": "PVC FILM 40 cm / 1500 m - PROP",
+    "stanje_erp": "78.000",
+    "stanje_ziralni": "75.000"
+  },
+  {
+    "sifra_proizvoda": 643,
+    "naziv_proizvoda": "PVC FILM 45 cm / 1500 m - PROP",
+    "stanje_erp": "66.000",
+    "stanje_ziralni": "69.000"
+  },
+  {
+    "sifra_proizvoda": 644,
+    "naziv_proizvoda": "PP POSUDA HEX. 750ml / 500/1 - CF12",
+    "stanje_erp": "2.500",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 649,
+    "naziv_proizvoda": "Sir GRAND tvrdi 12 mj / RIBANI 1.00 kg",
+    "stanje_erp": "18.000",
+    "stanje_ziralni": "10.000"
+  },
+  {
+    "sifra_proizvoda": 652,
+    "naziv_proizvoda": "Palmino ulje 20 lit / MOI",
+    "stanje_erp": "293.000",
+    "stanje_ziralni": "102.000"
+  },
+  {
+    "sifra_proizvoda": 654,
+    "naziv_proizvoda": "Palmina mast u bloku 20/1 / MOI",
+    "stanje_erp": "-500.000",
+    "stanje_ziralni": "280.000"
+  },
+  {
+    "sifra_proizvoda": 660,
+    "naziv_proizvoda": "PLOČA 0670-0700 BT/E",
+    "stanje_erp": "4948.000",
+    "stanje_ziralni": "3898.000"
+  },
+  {
+    "sifra_proizvoda": 663,
+    "naziv_proizvoda": "Kulen sremski vp / TRIVAS",
+    "stanje_erp": "172.102",
+    "stanje_ziralni": "68.894"
+  },
+  {
+    "sifra_proizvoda": 664,
+    "naziv_proizvoda": "Export-NATRON k.200+110x360",
+    "stanje_erp": "-6720.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 665,
+    "naziv_proizvoda": "Export-NATRON k.200+110x460",
+    "stanje_erp": "-2520.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 667,
+    "naziv_proizvoda": "Export-NATRON k.290+110x400",
+    "stanje_erp": "-1950.000",
+    "stanje_ziralni": "1250.000"
+  },
+  {
+    "sifra_proizvoda": 670,
+    "naziv_proizvoda": "Majoneza tuba 520ml (12/1) / POLIMARK",
+    "stanje_erp": "408.000",
+    "stanje_ziralni": "192.000"
+  },
+  {
+    "sifra_proizvoda": 671,
+    "naziv_proizvoda": "Majoneza kesa 50ml (32/1) / POLIMARK",
+    "stanje_erp": "352.000",
+    "stanje_ziralni": "160.000"
+  },
+  {
+    "sifra_proizvoda": 673,
+    "naziv_proizvoda": "Kečap kesa blagi 50ml (32/1) / POLIMARK",
+    "stanje_erp": "192.000",
+    "stanje_ziralni": "160.000"
+  },
+  {
+    "sifra_proizvoda": 676,
+    "naziv_proizvoda": "Amerikan kutija 500x300x250 - V slojna, ART.18",
+    "stanje_erp": "995.000",
+    "stanje_ziralni": "845.000"
+  },
+  {
+    "sifra_proizvoda": 677,
+    "naziv_proizvoda": "MG smeđi-rebrasti(40 g/m2)-44 cm",
+    "stanje_erp": "12040.200",
+    "stanje_ziralni": "6409.800"
+  },
+  {
+    "sifra_proizvoda": 678,
+    "naziv_proizvoda": "MG smeđi-rebrasti(40 g/m2)-48 cm",
+    "stanje_erp": "14446.000",
+    "stanje_ziralni": "8346.400"
+  },
+  {
+    "sifra_proizvoda": 681,
+    "naziv_proizvoda": "Export-NATRON k.140+90x300",
+    "stanje_erp": "-5980.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 684,
+    "naziv_proizvoda": "OPS ANIS K-65G 300/1",
+    "stanje_erp": "1.200",
+    "stanje_ziralni": "0.600"
+  },
+  {
+    "sifra_proizvoda": 687,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 40 cm",
+    "stanje_erp": "3319.900",
+    "stanje_ziralni": "2513.500"
+  },
+  {
+    "sifra_proizvoda": 688,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 45 cm",
+    "stanje_erp": "4620.650",
+    "stanje_ziralni": "4614.650"
+  },
+  {
+    "sifra_proizvoda": 689,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 55 cm",
+    "stanje_erp": "146.350",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 691,
+    "naziv_proizvoda": "Vodotopiva boja BIJELA",
+    "stanje_erp": "93.740",
+    "stanje_ziralni": "38.740"
+  },
+  {
+    "sifra_proizvoda": 698,
+    "naziv_proizvoda": "Polyolefin termo folija 500 mm / 15 my",
+    "stanje_erp": "21640.000",
+    "stanje_ziralni": "19980.000"
+  },
+  {
+    "sifra_proizvoda": 701,
+    "naziv_proizvoda": "ALU FOLIJA 1 KG / 9my",
+    "stanje_erp": "635.000",
+    "stanje_ziralni": "274.000"
+  },
+  {
+    "sifra_proizvoda": 707,
+    "naziv_proizvoda": "Ljepilo 300B / PACOL",
+    "stanje_erp": "11.900",
+    "stanje_ziralni": "2.100"
+  },
+  {
+    "sifra_proizvoda": 712,
+    "naziv_proizvoda": "Štancanje korpice 185x130x40",
+    "stanje_erp": "123754.000",
+    "stanje_ziralni": "102379.000"
+  },
+  {
+    "sifra_proizvoda": 718,
+    "naziv_proizvoda": "PET torta kutija 26DXN30 dno crno / SREDNJA",
+    "stanje_erp": "0.290",
+    "stanje_ziralni": "0.260"
+  },
+  {
+    "sifra_proizvoda": 726,
+    "naziv_proizvoda": "MG smeđi-rebrasti(40 g/m2)-50 cm",
+    "stanje_erp": "4160.000",
+    "stanje_ziralni": "1955.000"
+  },
+  {
+    "sifra_proizvoda": 738,
+    "naziv_proizvoda": "Vodotopiva boja SMEĐA (Pantone 4695U)",
+    "stanje_erp": "437.540",
+    "stanje_ziralni": "88.460"
+  },
+  {
+    "sifra_proizvoda": 750,
+    "naziv_proizvoda": "PVC TERMO FILM 15 my / 200 mm",
+    "stanje_erp": "847.640",
+    "stanje_ziralni": "777.290"
+  },
+  {
+    "sifra_proizvoda": 759,
+    "naziv_proizvoda": "Amerikan kutija 300x240x170 - V slojna, ART.01",
+    "stanje_erp": "4735.000",
+    "stanje_ziralni": "3001.000"
+  },
+  {
+    "sifra_proizvoda": 761,
+    "naziv_proizvoda": "Amerikan kutija 600x260x230 - V slojna, ART.15",
+    "stanje_erp": "51.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 762,
+    "naziv_proizvoda": "Amerikan kutija 400x180x280 - V slojna, ART.11",
+    "stanje_erp": "7366.000",
+    "stanje_ziralni": "5261.000"
+  },
+  {
+    "sifra_proizvoda": 763,
+    "naziv_proizvoda": "Amerikan kutija 400x230x280 - V slojna, ART.04",
+    "stanje_erp": "9480.000",
+    "stanje_ziralni": "7438.000"
+  },
+  {
+    "sifra_proizvoda": 764,
+    "naziv_proizvoda": "Amerikan kutija 600x150x280 - V slojna, ART.09",
+    "stanje_erp": "5475.000",
+    "stanje_ziralni": "5425.000"
+  },
+  {
+    "sifra_proizvoda": 766,
+    "naziv_proizvoda": "Amerikan kutija 600x120x200 - V slojna, ART.14",
+    "stanje_erp": "5063.000",
+    "stanje_ziralni": "4763.000"
+  },
+  {
+    "sifra_proizvoda": 774,
+    "naziv_proizvoda": "Pavlaka 20% m.m. 5/1 - EKO BEHAR",
+    "stanje_erp": "705.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 775,
+    "naziv_proizvoda": "Tehnomelt EM 735-22 14/1",
+    "stanje_erp": "1503.270",
+    "stanje_ziralni": "1011.770"
+  },
+  {
+    "sifra_proizvoda": 777,
+    "naziv_proizvoda": "Sir Mozzarella 1 kg / ALPINETTA",
+    "stanje_erp": "90.000",
+    "stanje_ziralni": "15.000"
+  },
+  {
+    "sifra_proizvoda": 780,
+    "naziv_proizvoda": "Amerikan kutija 400x110x280 - V slojna, ART.06",
+    "stanje_erp": "957.000",
+    "stanje_ziralni": "157.000"
+  },
+  {
+    "sifra_proizvoda": 787,
+    "naziv_proizvoda": "MG WS smeđi-rebrasti(40 g/m2)-68 cm",
+    "stanje_erp": "13526.900",
+    "stanje_ziralni": "8378.900"
+  },
+  {
+    "sifra_proizvoda": 788,
+    "naziv_proizvoda": "SENF 5/1 / SENNA",
+    "stanje_erp": "39.000",
+    "stanje_ziralni": "21.000"
+  },
+  {
+    "sifra_proizvoda": 795,
+    "naziv_proizvoda": "Amerikan kutija 600x210x210 - V slojna, ART.13",
+    "stanje_erp": "12728.000",
+    "stanje_ziralni": "10688.000"
+  },
+  {
+    "sifra_proizvoda": 796,
+    "naziv_proizvoda": "Amerikan kutija 400x300x140 - V slojna, ART.08",
+    "stanje_erp": "7896.000",
+    "stanje_ziralni": "4058.000"
+  },
+  {
+    "sifra_proizvoda": 797,
+    "naziv_proizvoda": "Amerikan kutija 400x300x260 - V slojna, ART.10",
+    "stanje_erp": "6005.825",
+    "stanje_ziralni": "3713.825"
+  },
+  {
+    "sifra_proizvoda": 798,
+    "naziv_proizvoda": "Amerikan kutija 400x230x315 - V slojna, ART.05",
+    "stanje_erp": "2271.000",
+    "stanje_ziralni": "1773.000"
+  },
+  {
+    "sifra_proizvoda": 799,
+    "naziv_proizvoda": "Amerikan kutija 410x400x150 - V slojna, ART.07",
+    "stanje_erp": "20630.000",
+    "stanje_ziralni": "14633.000"
+  },
+  {
+    "sifra_proizvoda": 800,
+    "naziv_proizvoda": "Amerikan kutija 410x400x190 - V slojna, ART.12",
+    "stanje_erp": "24509.400",
+    "stanje_ziralni": "23011.400"
+  },
+  {
+    "sifra_proizvoda": 802,
+    "naziv_proizvoda": "Victoria puree de tomates 1l",
+    "stanje_erp": "253.000",
+    "stanje_ziralni": "37.000"
+  },
+  {
+    "sifra_proizvoda": 807,
+    "naziv_proizvoda": "Export-NATRON k.220+90x350 / LOGO",
+    "stanje_erp": "508.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 823,
+    "naziv_proizvoda": "BOPP folija 100 mm, 20 my",
+    "stanje_erp": "544.400",
+    "stanje_ziralni": "468.200"
+  },
+  {
+    "sifra_proizvoda": 824,
+    "naziv_proizvoda": "BOPP folija 140 mm, 20 my",
+    "stanje_erp": "54.100",
+    "stanje_ziralni": "35.050"
+  },
+  {
+    "sifra_proizvoda": 825,
+    "naziv_proizvoda": "EPS hamburger box 6 / PANAPAC (500/1)",
+    "stanje_erp": "43.700",
+    "stanje_ziralni": "33.700"
+  },
+  {
+    "sifra_proizvoda": 826,
+    "naziv_proizvoda": "EPS menu box 1 / PANAPAC (200/1)",
+    "stanje_erp": "303.200",
+    "stanje_ziralni": "251.200"
+  },
+  {
+    "sifra_proizvoda": 827,
+    "naziv_proizvoda": "EPS menu box 2 / PANAPAC (200/1)",
+    "stanje_erp": "11.730",
+    "stanje_ziralni": "12.330"
+  },
+  {
+    "sifra_proizvoda": 828,
+    "naziv_proizvoda": "EPS menu box 12 / PANAPAC (200/1)",
+    "stanje_erp": "46.600",
+    "stanje_ziralni": "43.200"
+  },
+  {
+    "sifra_proizvoda": 837,
+    "naziv_proizvoda": "ALU OVAL V3-117 (25/1)",
+    "stanje_erp": "0.200",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 842,
+    "naziv_proizvoda": "EPS podložak bijeli 70 LT (750/1)",
+    "stanje_erp": "15.250",
+    "stanje_ziralni": "6.250"
+  },
+  {
+    "sifra_proizvoda": 848,
+    "naziv_proizvoda": "Natron kesa hamburger 17x21",
+    "stanje_erp": "190.000",
+    "stanje_ziralni": "173.000"
+  },
+  {
+    "sifra_proizvoda": 851,
+    "naziv_proizvoda": "BOPP folija 180 mm, 20 my",
+    "stanje_erp": "1059.950",
+    "stanje_ziralni": "845.750"
+  },
+  {
+    "sifra_proizvoda": 852,
+    "naziv_proizvoda": "PLOČA 0835-1325 BT/E",
+    "stanje_erp": "22631.358",
+    "stanje_ziralni": "19453.858"
+  },
+  {
+    "sifra_proizvoda": 854,
+    "naziv_proizvoda": "Export-BIJELA k.170(window 100)+60x350 / LOGO",
+    "stanje_erp": "60.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 861,
+    "naziv_proizvoda": "Vreće za smeće 150 l LDPE",
+    "stanje_erp": "170.000",
+    "stanje_ziralni": "120.000"
+  },
+  {
+    "sifra_proizvoda": 869,
+    "naziv_proizvoda": "Amerikan kutija 400x260x140 - V slojna",
+    "stanje_erp": "398.000",
+    "stanje_ziralni": "210.100"
+  },
+  {
+    "sifra_proizvoda": 875,
+    "naziv_proizvoda": "BIJELA k.170+80x290 / LOGO (1000/1)",
+    "stanje_erp": "2.000",
+    "stanje_ziralni": "62.000"
+  },
+  {
+    "sifra_proizvoda": 878,
+    "naziv_proizvoda": "BIJELA k.170+80x290 (1000/1)",
+    "stanje_erp": "78.000",
+    "stanje_ziralni": "77.000"
+  },
+  {
+    "sifra_proizvoda": 880,
+    "naziv_proizvoda": "Amerikan kutija 400x180x250 - V slojna, ART.03",
+    "stanje_erp": "4634.000",
+    "stanje_ziralni": "3318.000"
+  },
+  {
+    "sifra_proizvoda": 886,
+    "naziv_proizvoda": "BIJELA k.140+60x290 (1000/1)",
+    "stanje_erp": "6.000",
+    "stanje_ziralni": "27.000"
+  },
+  {
+    "sifra_proizvoda": 892,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 42 cm",
+    "stanje_erp": "12301.700",
+    "stanje_ziralni": "7054.750"
+  },
+  {
+    "sifra_proizvoda": 893,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 52 cm",
+    "stanje_erp": "17408.200",
+    "stanje_ziralni": "10689.800"
+  },
+  {
+    "sifra_proizvoda": 901,
+    "naziv_proizvoda": "Papir za pečenje 40x60 cm, 500/1 (5kg)",
+    "stanje_erp": "97.000",
+    "stanje_ziralni": "81.000"
+  },
+  {
+    "sifra_proizvoda": 904,
+    "naziv_proizvoda": "BIJELA k.100+70x220 (2000/1)",
+    "stanje_erp": "2.000",
+    "stanje_ziralni": "1.000"
+  },
+  {
+    "sifra_proizvoda": 905,
+    "naziv_proizvoda": "Export-NATRON k.170+70x310 / LOGO",
+    "stanje_erp": "540.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 909,
+    "naziv_proizvoda": "NATRON k.100(BOPP 40)+40x350",
+    "stanje_erp": "42.000",
+    "stanje_ziralni": "38.000"
+  },
+  {
+    "sifra_proizvoda": 910,
+    "naziv_proizvoda": "NATRON k.100(BOPP 40)+50x210",
+    "stanje_erp": "104.000",
+    "stanje_ziralni": "84.000"
+  },
+  {
+    "sifra_proizvoda": 911,
+    "naziv_proizvoda": "BIJELA k.100+70x290 (2000/1)",
+    "stanje_erp": "22.000",
+    "stanje_ziralni": "18.000"
+  },
+  {
+    "sifra_proizvoda": 912,
+    "naziv_proizvoda": "Vreće za smeće 120 l LDP",
+    "stanje_erp": "270.000",
+    "stanje_ziralni": "280.000"
+  },
+  {
+    "sifra_proizvoda": 919,
+    "naziv_proizvoda": "Tartar sos 5/1 / SENNA",
+    "stanje_erp": "34.000",
+    "stanje_ziralni": "9.000"
+  },
+  {
+    "sifra_proizvoda": 922,
+    "naziv_proizvoda": "Krastavci 4.25 kg / Kiroga",
+    "stanje_erp": "43.000",
+    "stanje_ziralni": "67.000"
+  },
+  {
+    "sifra_proizvoda": 926,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 64 cm",
+    "stanje_erp": "5376.000",
+    "stanje_ziralni": "5084.100"
+  },
+  {
+    "sifra_proizvoda": 927,
+    "naziv_proizvoda": "Vodotopiva boja ZELENA 361",
+    "stanje_erp": "32.920",
+    "stanje_ziralni": "29.920"
+  },
+  {
+    "sifra_proizvoda": 928,
+    "naziv_proizvoda": "PET torta kutija 31DX30 dno crno / VELIKA",
+    "stanje_erp": "0.297",
+    "stanje_ziralni": "0.257"
+  },
+  {
+    "sifra_proizvoda": 929,
+    "naziv_proizvoda": "PET torta kutija 31DX04E poklopac prozirni / VELIKA",
+    "stanje_erp": "0.297",
+    "stanje_ziralni": "0.257"
+  },
+  {
+    "sifra_proizvoda": 930,
+    "naziv_proizvoda": "NATRON k.140(BOPP 60)+80x430 / LOGO",
+    "stanje_erp": "-50.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 933,
+    "naziv_proizvoda": "NATRON k.140(BOPP 60)+80x210",
+    "stanje_erp": "51.000",
+    "stanje_ziralni": "56.000"
+  },
+  {
+    "sifra_proizvoda": 934,
+    "naziv_proizvoda": "NATRON k.140(BOPP 60)+80x290",
+    "stanje_erp": "49.000",
+    "stanje_ziralni": "52.000"
+  },
+  {
+    "sifra_proizvoda": 938,
+    "naziv_proizvoda": "NATRON k.120(BOPP 40)+50x350",
+    "stanje_erp": "0.000",
+    "stanje_ziralni": "3.000"
+  },
+  {
+    "sifra_proizvoda": 942,
+    "naziv_proizvoda": "Ljepilo 100G / PACOL",
+    "stanje_erp": "4.132",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 944,
+    "naziv_proizvoda": "Barbecue sauce 5/1 / SENNA",
+    "stanje_erp": "13.000",
+    "stanje_ziralni": "11.000"
+  },
+  {
+    "sifra_proizvoda": 946,
+    "naziv_proizvoda": "Papir BELPAK 280g 710x1010",
+    "stanje_erp": "4731.500",
+    "stanje_ziralni": "4179.000"
+  },
+  {
+    "sifra_proizvoda": 948,
+    "naziv_proizvoda": "MG WS smeđi-rebrasti(40 g/m2)-62 cm",
+    "stanje_erp": "38299.400",
+    "stanje_ziralni": "18061.000"
+  },
+  {
+    "sifra_proizvoda": 949,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-46 cm",
+    "stanje_erp": "1740.600",
+    "stanje_ziralni": "1488.300"
+  },
+  {
+    "sifra_proizvoda": 952,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-70 cm",
+    "stanje_erp": "3363.200",
+    "stanje_ziralni": "2216.600"
+  },
+  {
+    "sifra_proizvoda": 954,
+    "naziv_proizvoda": "MG smeđi-rebrasti(35 g/m2)-30 cm",
+    "stanje_erp": "5719.000",
+    "stanje_ziralni": "4279.000"
+  },
+  {
+    "sifra_proizvoda": 955,
+    "naziv_proizvoda": "PLOČA 0815-1200 2K/E - kraft",
+    "stanje_erp": "40945.000",
+    "stanje_ziralni": "39585.000"
+  },
+  {
+    "sifra_proizvoda": 957,
+    "naziv_proizvoda": "Vodotopiva boja Žuta (Pantone 7408 U)",
+    "stanje_erp": "200.000",
+    "stanje_ziralni": "1.200"
+  },
+  {
+    "sifra_proizvoda": 968,
+    "naziv_proizvoda": "Masline zelene bez košpe 3700 g / TREND",
+    "stanje_erp": "56.000",
+    "stanje_ziralni": "34.000"
+  },
+  {
+    "sifra_proizvoda": 976,
+    "naziv_proizvoda": "BOPP folija 120 mm, 20 my",
+    "stanje_erp": "100.950",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 984,
+    "naziv_proizvoda": "BOPP folija 150 mm, 20 my",
+    "stanje_erp": "598.100",
+    "stanje_ziralni": "373.100"
+  },
+  {
+    "sifra_proizvoda": 5005,
+    "naziv_proizvoda": "CKB NUDE AQUA 220g 720x860",
+    "stanje_erp": "2261.820",
+    "stanje_ziralni": "1340.220"
+  },
+  {
+    "sifra_proizvoda": 5008,
+    "naziv_proizvoda": "CKB NUDE AQUA 245g 660x850",
+    "stanje_erp": "6777.600",
+    "stanje_ziralni": "4834.560"
+  },
+  {
+    "sifra_proizvoda": 5016,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 56 cm",
+    "stanje_erp": "5878.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5029,
+    "naziv_proizvoda": "NATRON k.200(BOPP 100)+70x210",
+    "stanje_erp": "92.000",
+    "stanje_ziralni": "95.000"
+  },
+  {
+    "sifra_proizvoda": 5032,
+    "naziv_proizvoda": "Hamburger kutija SMEĐA 9 x 9 x 8 (200/1)",
+    "stanje_erp": "-400.200",
+    "stanje_ziralni": "50800.000"
+  },
+  {
+    "sifra_proizvoda": 5034,
+    "naziv_proizvoda": "Vodotopiva boja CRVENA (PMS 1795 U)",
+    "stanje_erp": "60.000",
+    "stanje_ziralni": "0.230"
+  },
+  {
+    "sifra_proizvoda": 5037,
+    "naziv_proizvoda": "Sir FETICO 5/1 - EKO BEHAR",
+    "stanje_erp": "295.000",
+    "stanje_ziralni": "165.000"
+  },
+  {
+    "sifra_proizvoda": 5042,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 44 cm",
+    "stanje_erp": "5034.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5043,
+    "naziv_proizvoda": "Bijeli KRAFT papir 35 GSM / 48 cm",
+    "stanje_erp": "8706.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5059,
+    "naziv_proizvoda": "NATRON k.240(BOPP 120)+90x430 / LOGO",
+    "stanje_erp": "-150.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5070,
+    "naziv_proizvoda": "CKB NUDE AQUA 245g 550x860",
+    "stanje_erp": "35422.800",
+    "stanje_ziralni": "32926.200"
+  },
+  {
+    "sifra_proizvoda": 5071,
+    "naziv_proizvoda": "CKB NUDE AQUA 245g 550x980",
+    "stanje_erp": "16721.600",
+    "stanje_ziralni": "13121.600"
+  },
+  {
+    "sifra_proizvoda": 5073,
+    "naziv_proizvoda": "EPS hamburger box 9 / PANAPAC ( 400/1)",
+    "stanje_erp": "24.800",
+    "stanje_ziralni": "24.400"
+  },
+  {
+    "sifra_proizvoda": 5078,
+    "naziv_proizvoda": "Greasproof brown 38 gsm-60 cm",
+    "stanje_erp": "5782.700",
+    "stanje_ziralni": "5048.100"
+  },
+  {
+    "sifra_proizvoda": 5079,
+    "naziv_proizvoda": "Greasproof brown 40 gsm-132 cm",
+    "stanje_erp": "89.600",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5080,
+    "naziv_proizvoda": "MG WS smeđi-rebrasti(35 g/m2)-170 cm",
+    "stanje_erp": "17104.050",
+    "stanje_ziralni": "14796.850"
+  },
+  {
+    "sifra_proizvoda": 5081,
+    "naziv_proizvoda": "MG WS smeđi-rebrasti(35 g/m2)-54 cm",
+    "stanje_erp": "21629.900",
+    "stanje_ziralni": "16254.800"
+  },
+  {
+    "sifra_proizvoda": 5082,
+    "naziv_proizvoda": "Tray 185x130x40, CKB 245 g/m2",
+    "stanje_erp": "-171.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5083,
+    "naziv_proizvoda": "Tray 185x200x40, CKB 245 g/m2",
+    "stanje_erp": "-84.480",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5084,
+    "naziv_proizvoda": "Tray 185x240x40, CKB 245 g/m2",
+    "stanje_erp": "-144.000",
+    "stanje_ziralni": "0.000"
+  },
+  {
+    "sifra_proizvoda": 5085,
+    "naziv_proizvoda": "Štancanje materijala",
+    "stanje_erp": "5320.000",
+    "stanje_ziralni": "20.000"
+  },
+  {
+    "sifra_proizvoda": 5087,
+    "naziv_proizvoda": "Export-NATRON k.120(pergamin 60)+60x660 / LOGO",
+    "stanje_erp": "80.000",
+    "stanje_ziralni": "0.000"
+  }
+]

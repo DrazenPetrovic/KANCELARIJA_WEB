@@ -12,6 +12,7 @@ export const getTrgovackaKnjigaVeleprodaja = async (req, res) => {
     const data = await TrgovackeKnjigeService.getTrgovackaKnjigaVeleprodaja(
       datumOd,
       datumDo,
+      req.arhivskaGodina,
     );
     return res.json({ success: true, data, count: data.length });
   } catch (error) {

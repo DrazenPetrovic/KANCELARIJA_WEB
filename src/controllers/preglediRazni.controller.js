@@ -1,8 +1,8 @@
 import * as PreglediRazniService from "../services/preglediRazni.service.js";
 
-export const getKif = async (_req, res) => {
+export const getKif = async (req, res) => {
   try {
-    const data = await PreglediRazniService.getKif();
+    const data = await PreglediRazniService.getKif(req.arhivskaGodina);
     return res.json({ success: true, data, count: data.length });
   } catch (error) {
     console.error("Pregled KIF error:", error);
@@ -13,9 +13,9 @@ export const getKif = async (_req, res) => {
   }
 };
 
-export const getKuf = async (_req, res) => {
+export const getKuf = async (req, res) => {
   try {
-    const data = await PreglediRazniService.getKuf();
+    const data = await PreglediRazniService.getKuf(req.arhivskaGodina);
     return res.json({ success: true, data, count: data.length });
   } catch (error) {
     console.error("Pregled KUF error:", error);

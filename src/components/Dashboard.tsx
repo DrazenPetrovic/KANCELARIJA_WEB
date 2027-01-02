@@ -36,6 +36,8 @@ import { KarticaProizvoda } from "./KarticaProizvoda";
 import { TrgovackaKnjigaVeleprodaja } from "./TrgovackaKnjigaVeleprodaja";
 import { MjesecniPrihodi } from "./MjesecniPrihodi";
 import { Kif } from "./Kif";
+import { IzborGodine } from "./IzborGodine";
+import { TEKUCA_GODINA } from "../utils/godina";
 import { PoslovanjeDnevno } from "./PoslovanjeDnevno";
 import { PoslovanjeMjesecno } from "./PoslovanjeMjesecno";
 import { Kuf } from "./Kuf";
@@ -343,6 +345,14 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "analitika-kretanje-proizvoda": "Kretanje proizvoda",
 };
 
+// Izvještaji na kojima se bira godina.
+const SEKCIJE_SA_GODINOM: NonNullable<MenuSection>[] = [
+  "trgovacke-knjige-veleprodaja",
+  "analitika-mjesecni-prihodi",
+  "analitika-kif",
+  "analitika-kuf",
+];
+
 export function Dashboard({
   username,
   vrstaRadnika,
@@ -528,6 +538,8 @@ export function Dashboard({
   const isStandardUser = vrstaRadnika === 3;
   const roleLabel = isAdministrator ? "Administrator" : "Korisnik";
 
+  // Godina za izvještaje koji imaju arhivu (KIF, KUF, prihodi, trgovačka VP).
+  const [godinaIzvjestaja, setGodinaIzvjestaja] = useState(TEKUCA_GODINA);
   const isArhiva = activeSection?.startsWith("file-arhiva-") ?? false;
   const aktivnaGodina = isArhiva
     ? activeSection!.replace("file-arhiva-", "")
@@ -4067,8 +4079,17 @@ export function Dashboard({
 
           {activeSection === "ugovorene-cijene" && <UgovoreneCijenePregled />}
 
+          {activeSection && SEKCIJE_SA_GODINOM.includes(activeSection) && (
+            <div className="flex justify-end mb-3">
+              <IzborGodine
+                godina={godinaIzvjestaja}
+                onChange={setGodinaIzvjestaja}
+              />
+            </div>
+          )}
+
           {activeSection === "trgovacke-knjige-veleprodaja" && (
-            <TrgovackaKnjigaVeleprodaja />
+            <TrgovackaKnjigaVeleprodaja key={godinaIzvjestaja} godina={godinaIzvjestaja} />
           )}
 
           {activeSection === "trgovacke-knjige-maloprodaja" && (
@@ -4155,12 +4176,12 @@ export function Dashboard({
           {activeSection === "racuni-knjizna-virmanski" && <KnjiznaVirmanski />}
 
           {activeSection === "analitika-mjesecni-prihodi" && (
-            <MjesecniPrihodi />
+            <MjesecniPrihodi key={godinaIzvjestaja} godina={godinaIzvjestaja} />
           )}
 
-          {activeSection === "analitika-kif" && <Kif />}
+          {activeSection === "analitika-kif" && <Kif key={godinaIzvjestaja} godina={godinaIzvjestaja} />}
 
-          {activeSection === "analitika-kuf" && <Kuf />}
+          {activeSection === "analitika-kuf" && <Kuf key={godinaIzvjestaja} godina={godinaIzvjestaja} />}
 
           {activeSection === "analitika-poslovanje-dnevno" && (
             <PoslovanjeDnevno />

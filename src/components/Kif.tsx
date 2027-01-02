@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { usePrint } from "../context/PrintContext";
 import { KifPregledTemplate } from "../print/templates/KifPregledTemplate";
+import { pocetniPeriod } from "../utils/godina";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
 const PRIMARY = "#785E9E";
@@ -48,20 +49,6 @@ const formatIznos = (v: number | null | undefined) =>
       maximumFractionDigits: 2,
     })
     .replace(/,/g, " ")} KM`;
-
-// Formatira lokalni datum kao yyyy-MM-dd (bez prolaska kroz UTC, jer
-// toISOString() pomjera datum unazad za korisnike u zonama ispred UTC-a).
-const formatDatumISO = (d: Date): string => {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-const prviDanMjeseca = () => {
-  const d = new Date();
-  return formatDatumISO(new Date(d.getFullYear(), d.getMonth(), 1));
-};
-
-const danas = () => formatDatumISO(new Date());
 
 const formatSifru = (v: string | number | null | undefined): string =>
   v && String(v) !== "0" ? String(v) : "";
@@ -194,10 +181,10 @@ const TD = ({
   </td>
 );
 
-export function Kif() {
+export function Kif({ godina }: { godina: number }) {
   const { openPrint } = usePrint();
-  const [datumOd, setDatumOd] = useState(prviDanMjeseca());
-  const [datumDo, setDatumDo] = useState(danas());
+  const [datumOd, setDatumOd] = useState(pocetniPeriod(godina).od);
+  const [datumDo, setDatumDo] = useState(pocetniPeriod(godina).do);
   // Primijenjeni period — mijenja se samo na klik "Prikaži", da odabir datuma
   // sam po sebi ne filtrira tabelu.
   const [primenjeniOd, setPrimenjeniOd] = useState(datumOd);
@@ -227,7 +214,7 @@ export function Kif() {
   const ucitaj = () => {
     setLoading(true);
     setGreska(null);
-    fetch(`${API_URL}/api/pregledi-razni/kif`, { credentials: "include" })
+    fetch(`${API_URL}/api/pregledi-razni/kif?godina=${godina}`, { credentials: "include" })
       .then((res) => {
         if (!res.ok) throw new Error("Greška pri učitavanju KIF-a");
         return res.json();
