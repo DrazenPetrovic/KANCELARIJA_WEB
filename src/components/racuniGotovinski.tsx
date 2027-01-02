@@ -132,13 +132,23 @@ interface Artikal {
   mpc: number | string;
   nabavna_cijena: number | string;
   barkod: string;
+  // Stanje magacina 2 (erp.artikli).
   kolicina_proizvoda: number | string;
+  // Stanje magacina 3; undefined = nije učitano.
+  kolicina_m3?: number;
   kolicinaNaStanju: number;
   grupa_proizvoda: string;
   naziv_grupe: string;
   vrsta_proizvoda: number;
   [key: string]: unknown;
 }
+
+// Koliko se može prodati na MP računu: M3 + M2, jer erp.racuni_unos ono što
+// fali u M3 sam prebaci iz M2 (ista provjera stanja je i u proceduri).
+const raspolozivo = (a: Artikal) =>
+  Number(
+    ((Number(a.kolicina_proizvoda) || 0) + (a.kolicina_m3 ?? 0)).toFixed(3),
+  );
 
 interface ArtikalGrupa {
   sifra_grupe: string | number;
@@ -472,9 +482,6 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
   // traje handleSacuvajRacun, da operater vidi u kojoj je fazi (0 = neaktivno).
   const [korakCuvanja, setKorakCuvanja] = useState(0);
 
-  const [statusKase, setStatusKase] = useState<
-    "provjera" | "dostupna" | "nedostupna"
-  >("provjera");
 
   const searchRef = useRef<HTMLDivElement>(null);
   const terenRef = useRef<HTMLDivElement>(null);
@@ -530,21 +537,15 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    // Dostupnost kase se vidi u zaglavlju (Dashboard); ovdje se samo javlja PIN.
     const provjeriKasu = async () => {
-      setStatusKase("provjera");
       try {
-        const status = await preuzmiStatusEsira("gotovinski");
-        if (!cancelled) setStatusKase("dostupna");
-        javiStatusPina?.(status);
+        javiStatusPina?.(await preuzmiStatusEsira("gotovinski"));
       } catch {
-        if (!cancelled) setStatusKase("nedostupna");
+        // Kasa nije dostupna — prikazuje indikator u zaglavlju.
       }
     };
     void provjeriKasu();
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(() => {
@@ -718,13 +719,37 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
   useEffect(() => {
     const fetchArtikli = async () => {
       try {
-        const [artikliRes, grupeRes] = await Promise.all([
+        const [artikliRes, grupeRes, stanjeM3] = await Promise.all([
           fetch(`${API_URL}/api/artikli`, { credentials: "include" }),
           fetch(`${API_URL}/api/artikli/grupe`, { credentials: "include" }),
+          // Bez stanja M3 račun i dalje radi, samo se umjesto broja vidi "–".
+          fetch(`${API_URL}/api/magacini/lager/3`, { credentials: "include" })
+            .then(async (res) => {
+              if (!res.ok) return null;
+              const lager: {
+                sifra_proizvoda: number | string;
+                kolicina_proizvoda: number | string;
+              }[] = (await res.json()).data ?? [];
+              return new Map(
+                lager.map((l) => [
+                  String(l.sifra_proizvoda),
+                  Number(l.kolicina_proizvoda) || 0,
+                ]),
+              );
+            })
+            .catch(() => null),
         ]);
         if (artikliRes.ok) {
           const d = await artikliRes.json();
-          setArtikli(d.data ?? []);
+          const lista: Artikal[] = d.data ?? [];
+          setArtikli(
+            stanjeM3
+              ? lista.map((a) => ({
+                  ...a,
+                  kolicina_m3: stanjeM3.get(String(a.sifra_proizvoda)) ?? 0,
+                }))
+              : lista,
+          );
         }
         if (grupeRes.ok) {
           const d = await grupeRes.json();
@@ -804,7 +829,7 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
         String(a.sifra_proizvoda).includes(q);
       const matchStanje = rezimUsluga
         ? Number(a.vrsta_proizvoda) === 3
-        : !samoNaStanju || Number(a.kolicina_proizvoda) > 0;
+        : !samoNaStanju || raspolozivo(a) > 0;
       return matchGrupa && matchQ && matchStanje;
     });
   }, [artikli, pretragaArtikala, odabranaGrupa, samoNaStanju, rezimUsluga]);
@@ -955,7 +980,7 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
     // Ne dozvoljava unos veće količine od stvarnog stanja na zalihama — ni pri
     // dodavanju nove stavke, ni pri sabiranju sa već unesenom količinom istog
     // artikla na računu.
-    const stanjeNaZalihama = Number(artikalZaUnos.kolicina_proizvoda) || 0;
+    const stanjeNaZalihama = raspolozivo(artikalZaUnos);
     const postojecaStavka = stavke.find(
       (s) => s.sifra_proizvoda === artikalZaUnos.sifra_proizvoda,
     );
@@ -1588,7 +1613,7 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
       const bezProvjereStanja = jePodgrupaUsluga(odabranaPodgrupa);
       if (
         !artikal ||
-        (!bezProvjereStanja && Number(artikal.kolicina_proizvoda) <= 0)
+        (!bezProvjereStanja && raspolozivo(artikal) <= 0)
       ) {
         preskoceniProizvodi.push(p.naziv_proizvoda);
         return;
@@ -1596,7 +1621,7 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
       // Sa terena zna doći više nego što stvarno ima na stanju (npr. dvostruki
       // unos, izmjena stanja u međuvremenu) — količina se ograničava na stvarno
       // raspoloživo stanje, operater se posebno obavještava o ograničenju.
-      const stanjeNaZalihama = Number(artikal.kolicina_proizvoda) || 0;
+      const stanjeNaZalihama = raspolozivo(artikal);
       const kolicinaZaUnos = bezProvjereStanja
         ? p.kolicina
         : Math.min(p.kolicina, stanjeNaZalihama);
@@ -1951,10 +1976,16 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
         prev.map((a) => {
           const prodato = prodateKolicine.get(a.sifra_proizvoda);
           if (!prodato) return a;
+          // Prvo se troši M3, a ostatak je prebačen iz M2.
+          const izM3 = Math.min(Math.max(a.kolicina_m3 ?? 0, 0), prodato);
           const trenutnoStanje = Number(a.kolicina_proizvoda) || 0;
           return {
             ...a,
-            kolicina_proizvoda: round2(trenutnoStanje - prodato),
+            kolicina_proizvoda: round2(trenutnoStanje - (prodato - izM3)),
+            kolicina_m3:
+              a.kolicina_m3 === undefined
+                ? undefined
+                : round2(a.kolicina_m3 - izM3),
           };
         }),
       );
@@ -2277,33 +2308,7 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
               className="text-sm font-extrabold uppercase tracking-widest"
               style={{ color: PRIMARY }}
             >
-              Gotovinski račun
-            </span>
-            <span
-              className={`flex items-center gap-1.5 text-[10px] font-semibold ${
-                statusKase === "dostupna"
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : statusKase === "nedostupna"
-                    ? "text-rose-600 dark:text-rose-400"
-                    : "text-gray-400 dark:text-[#7d7498]"
-              }`}
-            >
-              <span
-                className="inline-block w-1.5 h-1.5 rounded-full"
-                style={{
-                  background:
-                    statusKase === "dostupna"
-                      ? "#22c55e"
-                      : statusKase === "nedostupna"
-                        ? "#ef4444"
-                        : "#f59e0b",
-                }}
-              />
-              {statusKase === "provjera"
-                ? "Provjera kase..."
-                : statusKase === "dostupna"
-                  ? "Kasa dostupna"
-                  : "Kasa nije dostupna"}
+              MP Magacin (M3)
             </span>
           </div>
         </div>
@@ -2333,11 +2338,16 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
             )}
 
             {/* Header */}
-            <div className="px-3 py-2 border-b border-gray-100 dark:border-[#2d2648] flex items-center gap-1.5 flex-shrink-0">
+            <div className="px-3 py-2 border-b border-gray-100 dark:border-[#2d2648] flex flex-wrap items-center gap-1.5 flex-shrink-0">
               <Package size={13} style={{ color: PRIMARY }} />
               <span className="text-xs font-bold text-gray-700 dark:text-[#c5bfd8]">
-                Artikli{!loadingArtikli && `(${filtriranihArtikli.length})`}
+                Artikli{!loadingArtikli && ` (${filtriranihArtikli.length})`}
               </span>
+              {!rezimUsluga && (
+                <span className="ml-4 text-xs font-bold whitespace-nowrap text-[#4d7c0f] dark:text-[#8FC74A]">
+                  MAGACIN MALOPRODAJE (M3)
+                </span>
+              )}
               {rezimUsluga ? (
                 <span
                   className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-semibold text-white flex-shrink-0"
@@ -2459,7 +2469,7 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
                 filtriranihArtikli.map((a) => {
                   // Na računu usluga artikal bez stanja nije blokiran.
                   const nemaStanje =
-                    !rezimUsluga && Number(a.kolicina_proizvoda) <= 0;
+                    !rezimUsluga && raspolozivo(a) <= 0;
                   const nivelacija = nivelacijeMap.get(
                     String(a.sifra_proizvoda),
                   );
@@ -2506,7 +2516,10 @@ export function GotovinskiRacuni({ javiStatusPina }: GotovinskiRacuniProps = {})
                             className="text-[11px] font-bold mt-0.5"
                             style={{ color: nemaStanje ? undefined : ACCENT }}
                           >
-                            {Number(a.kolicina_proizvoda).toFixed(3)}
+                            M3: {a.kolicina_m3?.toFixed(3) ?? "–"}
+                            <span className="ml-2 text-[10px] font-normal text-gray-400 dark:text-[#7d7498]">
+                              M2: {Number(a.kolicina_proizvoda).toFixed(3)}
+                            </span>
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-1 flex-shrink-0">

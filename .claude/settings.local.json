@@ -86,7 +86,8 @@
       "Bash(node _tmp_create_view.mjs)"
     ],
     "additionalDirectories": [
-      "\\mnt\\d\\WEB_KOMERCIJALA\\KANCELARIJA_WEB"
+      "\\mnt\\d\\WEB_KOMERCIJALA\\KANCELARIJA_WEB",
+      "d:\\WEB_KOMERCIJALA\\KANCELARIJA_WEB"
     ]
   }
 }

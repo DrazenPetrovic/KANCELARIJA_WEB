@@ -28,7 +28,7 @@ CREATE DEFINER=`root`@`%` PROCEDURE erp.magacin_promet_knjizenje(
 )
 BEGIN
   -- Zove se iz drugih procedura, unutar njihove transakcije (nema COMMIT) i
-  -- tek kad su ziralni.proizvodi / radni_nalog_prenos vec azurirani.
+  -- tek kad su erp.artikli / ziralni.radni_nalog_prenos vec azurirani.
   DECLARE v_cijena DECIMAL(13,5);
 
   -- Usluge nemaju zalihe
@@ -37,7 +37,7 @@ BEGIN
     IF p_magacin = 1 THEN
       SET v_cijena = (SELECT MAX(proizvodna_cijena) FROM ziralni.radni_nalog_prenos WHERE sifra_proizvoda = p_sifra);
     ELSEIF p_magacin = 2 THEN
-      SET v_cijena = (SELECT MAX(cijena_bez) FROM ziralni.proizvodi WHERE sifra_proizvoda = p_sifra);
+      SET v_cijena = (SELECT MAX(cijena_bez) FROM erp.artikli WHERE sifra_proizvoda = p_sifra);
     END IF;
 
     INSERT INTO erp.magacin_zalihe (magacin_id, sifra_proizvoda, kolicina, nabavna_cijena)
@@ -52,7 +52,7 @@ BEGIN
     VALUES
       (YEAR(CURDATE()), p_datum, p_magacin, p_veza, p_sifra, p_vrsta,
        p_dokument, p_broj, p_ulaz, p_izlaz, COALESCE(p_nabavna, 0),
-       COALESCE(p_prodajna, (SELECT MAX(VPC) FROM ziralni.proizvodi WHERE sifra_proizvoda = p_sifra), 0));
+       COALESCE(p_prodajna, (SELECT MAX(vpc) FROM erp.artikli WHERE sifra_proizvoda = p_sifra), 0));
   END IF;
 END$$
 
@@ -1952,9 +1952,9 @@ BEGIN
   END IF;
 
   -- 3) Magacin 2 (zaključavamo red)
-  SELECT 1, IFNULL(kolicina_proizvoda, 0), IFNULL(cijena_bez, 0), IFNULL(VPC, 0)
+  SELECT 1, IFNULL(kolicina_proizvoda, 0), IFNULL(cijena_bez, 0), IFNULL(vpc, 0)
     INTO v_m2_postoji, v_m2_kolicina, v_m2_cijena_bez, v_m2_vpc
-    FROM ziralni.proizvodi
+    FROM erp.artikli
    WHERE sifra_proizvoda = v_sifra
    FOR UPDATE;
 

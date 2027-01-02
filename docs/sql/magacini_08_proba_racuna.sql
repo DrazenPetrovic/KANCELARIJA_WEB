@@ -122,12 +122,13 @@ BEGIN
     SELECT COUNT(*)
     INTO v_broj_redova
     FROM tmp_racun_roba t
+    JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
     JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
     FOR UPDATE;
 
     -- Vrsta artikla uzima se ISKLJUCIVO iz erp.artikli.
     -- Za vrsta = 3 (USLUGA) ne provjerava se stanje.
-    -- Za ostale artikle stanje se provjerava u ziralni.proizvodi (magacin 2);
+    -- Za ostale artikle stanje se provjerava u erp.artikli (magacin 2);
     -- za MP racun dodaje se i ono sto je vec u magacinu 3.
 
     SET v_nema_stanja = 0;
@@ -140,7 +141,7 @@ BEGIN
         1,
         x.sifra_proizvoda,
         x.ukupna_kolicina,
-        IFNULL(p.kolicina_proizvoda, 0) + IF(v_mp = 1, IFNULL(m3.kolicina, 0), 0),
+        IFNULL(a.kolicina_proizvoda, 0) + IF(v_mp = 1, IFNULL(m3.kolicina, 0), 0),
         IF(a.sifra_proizvoda IS NULL OR p.sifra_proizvoda IS NULL, 0, 1)
     INTO
         v_nema_stanja,
@@ -177,7 +178,7 @@ BEGIN
         OR p.sifra_proizvoda IS NULL
         OR (
             a.vrsta <> 3
-            AND IFNULL(p.kolicina_proizvoda, 0) + IF(v_mp = 1, IFNULL(m3.kolicina, 0), 0) < x.ukupna_kolicina
+            AND IFNULL(a.kolicina_proizvoda, 0) + IF(v_mp = 1, IFNULL(m3.kolicina, 0), 0) < x.ukupna_kolicina
         )
     LIMIT 1;
 
@@ -552,9 +553,9 @@ BEGIN
 
     -- Artikli otvoreni poslije pocetnog stanja jos nemaju red u zalihama
     INSERT IGNORE INTO erp.magacin_zalihe (magacin_id, sifra_proizvoda, kolicina, nabavna_cijena)
-    SELECT 2, t.sifra_proizvoda, 0, IFNULL(p.cijena_bez, 0)
+    SELECT 2, t.sifra_proizvoda, 0, IFNULL(a.cijena_bez, 0)
     FROM tmp_racun_roba t
-    JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda;
+    JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda;
 
     IF v_mp = 1 THEN
         INSERT IGNORE INTO erp.magacin_zalihe (magacin_id, sifra_proizvoda, kolicina, nabavna_cijena)
@@ -562,26 +563,26 @@ BEGIN
         FROM tmp_racun_roba t;
 
         UPDATE tmp_racun_roba t
-        JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
+        JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
         JOIN erp.magacin_zalihe m3
             ON m3.sifra_proizvoda = t.sifra_proizvoda AND m3.magacin_id = 3
-        SET t.vpc_artikla = IFNULL(p.VPC, 0),
-            t.nabavna_m2  = IFNULL(p.cijena_bez, 0),
+        SET t.vpc_artikla = IFNULL(a.vpc, 0),
+            t.nabavna_m2  = IFNULL(a.cijena_bez, 0),
             t.prenos      = GREATEST(t.kolicina - m3.kolicina, 0),
             t.izlaz_m2    = GREATEST(t.kolicina - m3.kolicina, 0),
             t.nabavna_m3  = CASE
                 WHEN t.kolicina <= m3.kolicina THEN m3.nabavna_cijena
-                WHEN m3.kolicina <= 0 THEN IFNULL(p.cijena_bez, 0)
+                WHEN m3.kolicina <= 0 THEN IFNULL(a.cijena_bez, 0)
                 ELSE ROUND(
                     (m3.kolicina * m3.nabavna_cijena
-                     + (t.kolicina - m3.kolicina) * IFNULL(p.cijena_bez, 0))
+                     + (t.kolicina - m3.kolicina) * IFNULL(a.cijena_bez, 0))
                     / t.kolicina, 5)
             END;
     ELSE
         UPDATE tmp_racun_roba t
-        JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
-        SET t.vpc_artikla = IFNULL(p.VPC, 0),
-            t.nabavna_m2  = IFNULL(p.cijena_bez, 0),
+        JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
+        SET t.vpc_artikla = IFNULL(a.vpc, 0),
+            t.nabavna_m2  = IFNULL(a.cijena_bez, 0),
             t.izlaz_m2    = t.kolicina;
     END IF;
 
@@ -900,13 +901,14 @@ BEGIN
     SELECT COUNT(*)
     INTO v_broj_redova
     FROM tmp_storno_roba t
+    JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
     JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
     FOR UPDATE;
 
     UPDATE tmp_storno_roba t
-    JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
-    SET t.vpc_artikla = IFNULL(p.VPC, 0),
-        t.nabavna_m2  = IFNULL(p.cijena_bez, 0);
+    JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
+    SET t.vpc_artikla = IFNULL(a.vpc, 0),
+        t.nabavna_m2  = IFNULL(a.cijena_bez, 0);
 
     SET v_datum = CURDATE();
     SET v_broj_dokumenta = CONCAT(

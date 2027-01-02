@@ -27,6 +27,7 @@ import { ArtikliPregled } from "./ArtikliPregled";
 import { ArtikliUnos } from "./ArtikliUnos";
 import { NivelacijaUnos } from "./NivelacijaUnos";
 import { LagerListe } from "./LagerListe";
+import { PrenosiMagacin23 } from "./PrenosiMagacin23";
 import { NivelacijePregled } from "./NivelacijePregled";
 import { UgovoreneCijenePregled } from "./UgovoreneCijenePregled";
 import { KarticaPartnera } from "./KarticaPartnera";
@@ -98,6 +99,7 @@ import {
   FolderArchive,
   Landmark,
   Layers,
+  ArrowLeftRight,
   ClipboardList,
   Lock,
   LogOut,
@@ -233,6 +235,7 @@ type MenuSection =
   | "artikli-pregled"
   | "artikli-kartica"
   | "artikli-lager-liste"
+  | "artikli-prenosi-m2-m3"
   | "artikli-nivelacija-unos"
   | "artikli-nivelacija-pregled"
   | "ulazi-kalkulacija-unos"
@@ -309,6 +312,7 @@ const SECTION_LABELS: Partial<Record<Exclude<MenuSection, null>, string>> = {
   "partneri-drzave-gradovi": "Unos država - gradova",
   "artikli-kartica": "Kartica artikla",
   "artikli-lager-liste": "Lager liste",
+  "artikli-prenosi-m2-m3": "Prenosi M2 → M3",
   "trgovacke-knjige-veleprodaja": "Trgovačka knjiga – veleprodaja",
   "trgovacke-knjige-maloprodaja": "Trgovačka knjiga – maloprodaja",
   "narudzbe-pregled": "Pregled narudžbi",
@@ -1947,6 +1951,45 @@ export function Dashboard({
                           </span>
                           Lager liste
                           <OpenInNewTabIcon section={"artikli-lager-liste"} />
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            handleSectionChange("artikli-prenosi-m2-m3")
+                          }
+                          className={dropdownItemClass(
+                            activeSection === "artikli-prenosi-m2-m3",
+                          )}
+                          style={
+                            activeSection === "artikli-prenosi-m2-m3"
+                              ? { background: PRIMARY }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 ${
+                              activeSection === "artikli-prenosi-m2-m3"
+                                ? ""
+                                : "bg-[#ede8f5] dark:bg-[#312a50]"
+                            }`}
+                            style={
+                              activeSection === "artikli-prenosi-m2-m3"
+                                ? { background: "rgba(255,255,255,0.2)" }
+                                : {}
+                            }
+                          >
+                            <ArrowLeftRight
+                              size={13}
+                              style={{
+                                color:
+                                  activeSection === "artikli-prenosi-m2-m3"
+                                    ? "#fff"
+                                    : PRIMARY,
+                              }}
+                            />
+                          </span>
+                          Prenosi M2 → M3
+                          <OpenInNewTabIcon section={"artikli-prenosi-m2-m3"} />
                         </button>
 
                         {/* Nivelacija toggle */}
@@ -3897,6 +3940,7 @@ export function Dashboard({
                   ? "pt-[5px] pb-8"
                   : activeSection === "artikli-pregled" ||
                       activeSection === "artikli-lager-liste" ||
+                      activeSection === "artikli-prenosi-m2-m3" ||
                       activeSection === "racuni-knjizna-virmanski" ||
                       activeSection === "ulazi-kalkulacija-storno" ||
                       activeSection === "analitika-kuf" ||
@@ -4062,6 +4106,8 @@ export function Dashboard({
           )}
 
           {activeSection === "artikli-lager-liste" && <LagerListe />}
+
+          {activeSection === "artikli-prenosi-m2-m3" && <PrenosiMagacin23 />}
 
           {activeSection === "artikli-nivelacija-unos" && <NivelacijaUnos />}
 

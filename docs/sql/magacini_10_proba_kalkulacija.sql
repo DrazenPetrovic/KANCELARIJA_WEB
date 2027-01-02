@@ -1883,9 +1883,9 @@ BEGIN
   END IF;
 
   -- 3) Magacin 2 (zaključavamo red)
-  SELECT 1, IFNULL(kolicina_proizvoda, 0), IFNULL(cijena_bez, 0), IFNULL(VPC, 0)
+  SELECT 1, IFNULL(kolicina_proizvoda, 0), IFNULL(cijena_bez, 0), IFNULL(vpc, 0)
     INTO v_m2_postoji, v_m2_kolicina, v_m2_cijena_bez, v_m2_vpc
-    FROM ziralni.proizvodi
+    FROM erp.artikli
    WHERE sifra_proizvoda = v_sifra
    FOR UPDATE;
 

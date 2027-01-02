@@ -25,6 +25,8 @@ const PRIMARY = "#785E9E";
 // - erp.artikli_poluproizvodi_pregled (/api/artikli/poluproizvodi):
 //   proizvodna_cijena, transferna_cijena, Proizvodna_vrijednost,
 //   Transferna_vrijednos
+// - erp.magacin_lager_pregled(3) (/api/magacini/lager/3): kao pregled-sve, ali
+//   proizvodi i roba, količina iz magacina 3, uz mpc
 interface Artikal {
   sifra_proizvoda: number | string;
   naziv_proizvoda: string;
@@ -35,12 +37,17 @@ interface Artikal {
   [key: string]: unknown;
 }
 
-type LagerVrsta = "sirovine" | "proizvodi-m1" | "proizvodi-m2" | "roba";
-type Izvor = "pregled-sve" | "poluproizvodi";
+type LagerVrsta =
+  | "sirovine"
+  | "proizvodi-m1"
+  | "magacin-2"
+  | "magacin-3";
+type Izvor = "pregled-sve" | "poluproizvodi" | "magacin-3";
 
 const IZVOR_URL: Record<Izvor, string> = {
   "pregled-sve": "/api/artikli/pregled-sve",
   poluproizvodi: "/api/artikli/poluproizvodi",
+  "magacin-3": "/api/magacini/lager/3",
 };
 
 // Kolona iza "Količina". zbir = sabira se u red Ukupno.
@@ -52,13 +59,13 @@ interface KolonaDef {
   zbir?: boolean;
 }
 
-// izvor null = lager još nije urađen. vrsta = filter po vrsta_proizvoda
+// izvor null = lager još nije urađen. vrste = filter po vrsta_proizvoda
 // (samo za pregled-sve: 0 sirovina, 1 proizvodi, 2 roba).
 interface LagerDef {
   id: LagerVrsta;
   naziv: string;
   izvor: Izvor | null;
-  vrsta?: number;
+  vrste?: number[];
   imaGrupu: boolean;
   kolone: KolonaDef[];
 }
@@ -70,7 +77,7 @@ const LAGERI: LagerDef[] = [
     id: "sirovine",
     naziv: "Lager sirovine",
     izvor: "pregled-sve",
-    vrsta: 0,
+    vrste: [0],
     imaGrupu: true,
     kolone: [
       {
@@ -89,7 +96,7 @@ const LAGERI: LagerDef[] = [
   },
   {
     id: "proizvodi-m1",
-    naziv: "Lager proizvoda – magacin 1",
+    naziv: "Lager proizvoda (M1)",
     izvor: "poluproizvodi",
     imaGrupu: false,
     kolone: [
@@ -120,10 +127,10 @@ const LAGERI: LagerDef[] = [
     ],
   },
   {
-    id: "proizvodi-m2",
-    naziv: "Lager proizvoda – magacin 2",
+    id: "magacin-2",
+    naziv: "VP Magacin (M2)",
     izvor: "pregled-sve",
-    vrsta: 1,
+    vrste: [1, 2],
     imaGrupu: true,
     kolone: [
       { naslov: "VPC", vrijednost: (a) => br(a.vpc), decimale: 2 },
@@ -137,16 +144,15 @@ const LAGERI: LagerDef[] = [
     ],
   },
   {
-    id: "roba",
-    naziv: "Lager robe",
-    izvor: "pregled-sve",
-    vrsta: 2,
+    id: "magacin-3",
+    naziv: "MP Magacin (M3)",
+    izvor: "magacin-3",
     imaGrupu: true,
     kolone: [
-      { naslov: "VPC", vrijednost: (a) => br(a.vpc), decimale: 2 },
+      { naslov: "MPC", vrijednost: (a) => br(a.mpc), decimale: 2 },
       {
         naslov: "Ukupno",
-        vrijednost: (a) => br(a.kolicina_proizvoda) * br(a.vpc),
+        vrijednost: (a) => br(a.kolicina_proizvoda) * br(a.mpc),
         decimale: 2,
         bold: true,
         zbir: true,
@@ -302,9 +308,10 @@ export function LagerListe() {
   const stavkeLagera = useMemo(() => {
     if (!lager.izvor) return [];
     const sve = podaci[lager.izvor] ?? [];
-    return lager.vrsta === undefined
-      ? sve
-      : sve.filter((a) => Number(a.vrsta_proizvoda) === lager.vrsta);
+    const { vrste } = lager;
+    return vrste
+      ? sve.filter((a) => vrste.includes(Number(a.vrsta_proizvoda)))
+      : sve;
   }, [podaci, lager]);
 
   const grupe = useMemo(

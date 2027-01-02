@@ -512,10 +512,6 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
   const [odabraniTeren, setOdabraniTeren] = useState<Teren | null>(null);
   const [pokaziDropdownTeren, setPokazuiDropdownTeren] = useState(false);
 
-  const [statusKase, setStatusKase] = useState<
-    "provjera" | "dostupna" | "nedostupna"
-  >("provjera");
-
   const [podgrupeRacuna, setPodgrupeRacuna] = useState<RacunPodgrupa[]>([]);
   const [loadingPodgrupeRacuna, setLoadingPodgrupeRacuna] = useState(true);
   const [odabranaPodgrupa, setOdabranaPodgrupa] =
@@ -854,21 +850,15 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    // Dostupnost kase se vidi u zaglavlju (Dashboard); ovdje se samo javlja PIN.
     const provjeriKasu = async () => {
-      setStatusKase("provjera");
       try {
-        const status = await preuzmiStatusEsira("ziralni");
-        if (!cancelled) setStatusKase("dostupna");
-        javiStatusPina?.(status);
+        javiStatusPina?.(await preuzmiStatusEsira("ziralni"));
       } catch {
-        if (!cancelled) setStatusKase("nedostupna");
+        // Kasa nije dostupna — prikazuje indikator u zaglavlju.
       }
     };
     void provjeriKasu();
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(() => {
@@ -3096,30 +3086,10 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
             style={{ borderColor: PRIMARY }}
           >
             <span
-              className={`flex items-center gap-1.5 text-[10px] font-semibold ${
-                statusKase === "dostupna"
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : statusKase === "nedostupna"
-                    ? "text-rose-600 dark:text-rose-400"
-                    : "text-gray-400 dark:text-[#7d7498]"
-              }`}
+              className="text-sm font-extrabold uppercase tracking-widest"
+              style={{ color: PRIMARY }}
             >
-              <span
-                className="inline-block w-1.5 h-1.5 rounded-full"
-                style={{
-                  background:
-                    statusKase === "dostupna"
-                      ? "#22c55e"
-                      : statusKase === "nedostupna"
-                        ? "#ef4444"
-                        : "#f59e0b",
-                }}
-              />
-              {statusKase === "provjera"
-                ? "Provjera kase..."
-                : statusKase === "dostupna"
-                  ? "Kasa dostupna"
-                  : "Kasa nije dostupna"}
+              VP Magacin (M2)
             </span>
           </div>
         </div>
@@ -3129,11 +3099,16 @@ export function ZiralniRacuni({ javiStatusPina }: ZiralniRacuniProps = {}) {
           {/* Lijevi panel — artikli */}
           <div className="relative w-[37%] flex-shrink-0 flex flex-col bg-white dark:bg-[#261f38] rounded-2xl border border-gray-100 dark:border-[#2d2648] shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="px-3 py-2 border-b border-gray-100 dark:border-[#2d2648] flex items-center gap-1.5 flex-shrink-0">
+            <div className="px-3 py-2 border-b border-gray-100 dark:border-[#2d2648] flex flex-wrap items-center gap-1.5 flex-shrink-0">
               <Package size={13} style={{ color: PRIMARY }} />
               <span className="text-xs font-bold text-gray-700 dark:text-[#c5bfd8]">
-                Artikli{!loadingArtikli && `(${filtriranihArtikli.length})`}
+                Artikli{!loadingArtikli && ` (${filtriranihArtikli.length})`}
               </span>
+              {!rezimUsluga && (
+                <span className="ml-4 text-xs font-bold whitespace-nowrap text-[#4d7c0f] dark:text-[#8FC74A]">
+                  MAGACIN VELEPRODAJE (M2)
+                </span>
+              )}
               {rezimUsluga ? (
                 <span
                   className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-semibold text-white flex-shrink-0"

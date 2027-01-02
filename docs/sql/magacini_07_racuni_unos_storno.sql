@@ -234,13 +234,14 @@ BEGIN
     SELECT COUNT(*)
     INTO v_broj_redova
     FROM tmp_storno_roba t
+    JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
     JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
     FOR UPDATE;
 
     UPDATE tmp_storno_roba t
-    JOIN ziralni.proizvodi p ON p.sifra_proizvoda = t.sifra_proizvoda
-    SET t.vpc_artikla = IFNULL(p.VPC, 0),
-        t.nabavna_m2  = IFNULL(p.cijena_bez, 0);
+    JOIN erp.artikli a ON a.sifra_proizvoda = t.sifra_proizvoda
+    SET t.vpc_artikla = IFNULL(a.vpc, 0),
+        t.nabavna_m2  = IFNULL(a.cijena_bez, 0);
 
     SET v_datum = CURDATE();
     SET v_broj_dokumenta = CONCAT(

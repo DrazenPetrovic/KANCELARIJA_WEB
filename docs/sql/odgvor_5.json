@@ -1,0 +1,93 @@
+[
+  {
+    "rb": "1",
+    "provjera": "06 racuni_unos cita erp",
+    "treba": "1",
+    "ima": "1",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "2",
+    "provjera": "07 racuni_unos_storno cita erp",
+    "treba": "1",
+    "ima": "1",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "3",
+    "provjera": "09 knjizenje i prenos M1-M2 citaju erp",
+    "treba": "2",
+    "ima": "2",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "4",
+    "provjera": "09 kalkulacije i proizvodnja pisu promet",
+    "treba": "5",
+    "ima": "5",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "5",
+    "provjera": "11 pregledi M3 i prenosa",
+    "treba": "2",
+    "ima": "2",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "6",
+    "provjera": "13 pregledi i nivelacija koriste erp",
+    "treba": "5",
+    "ima": "5",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "7",
+    "provjera": "probne procedure obrisane",
+    "treba": "0",
+    "ima": "0",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "8",
+    "provjera": "erp i ziralni: artikli sa razlikom (kolicina, cijene, vrsta)",
+    "treba": "0",
+    "ima": "0",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "9",
+    "provjera": "artikli koji postoje samo u jednoj bazi",
+    "treba": "0",
+    "ima": "0",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "10",
+    "provjera": "M2: zalihe se razlikuju od erp.artikli (bez usluga)",
+    "treba": "0",
+    "ima": "0",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "11",
+    "provjera": "zalihe se razlikuju od zbira prometa",
+    "treba": "0",
+    "ima": "0",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "12",
+    "provjera": "artikala sa kolicinom u M3",
+    "treba": "0",
+    "ima": "0",
+    "ocjena": "OK"
+  },
+  {
+    "rb": "13",
+    "provjera": "promjena poslije pocetnog stanja (0 ako nije bilo unosa)",
+    "treba": null,
+    "ima": "0",
+    "ocjena": "INFO"
+  }
+]
